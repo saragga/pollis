@@ -95,7 +95,7 @@ The size of a matrix input is fixed by the panel.
 | Any other value | Its text, as in the Julia REPL |
 | A last line that ends with a semicolon | Nothing |
 | An error | Its message, with the line of the code |
-| A map, or a chart no page draws | A line that says it is in the Plots pane or its own tab |
+| A map, or a chart no page draws | A line that says it is in the Plots tab or its own tab |
 
 ## Which Notebook Files Does Pollis Read?
 

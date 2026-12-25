@@ -22,6 +22,7 @@ import { ILanguageService } from '../../../../editor/common/languages/language.j
 import { IThemeService } from '../../../../platform/theme/common/themeService.js';
 import { IRequestService } from '../../../../platform/request/common/request.js';
 import { DSTATS_PANEL } from '../../model/browser/commands/dstats.command.js';
+import { INTERACTIVE_MAPS_PANEL } from '../../model/browser/commands/interactiveMaps.command.js';
 import { PIVOT_TABLES_PANEL } from '../../model/browser/commands/pivotTables.command.js';
 import { OA_PANEL } from '../../model/browser/commands/oa.command.js';
 import { openScaffoldWebview } from '../../model/browser/commands/scaffold.command.js';
@@ -67,6 +68,7 @@ import { SHOW_MEDIA_COVERAGE_COMMAND_ID } from '../../monitor/browser/mediaCover
 import { SHOW_EVENT_STUDIES_COMMAND_ID } from '../../monitor/browser/eventStudiesService.js';
 import { JOURNAL_METRICS_COMMAND_ID, NEW_AZURE_SQL_CONNECTION_COMMAND_ID, NEW_CONNECTION_COMMAND_ID, SHOW_CONNECTIONS_COMMAND_ID, WRDS_PAGE_COMMAND_ID } from '../../databases/common/databaseDrivers.js';
 import { ASK_POLLIS_OPEN_PDF_COMMAND_ID } from '../../compose/common/askPollis.js';
+import { OCR_FILES_COMMANDS } from '../../compose/common/ocrFiles.js';
 import { PDF_VIEWER_OPEN_COMMAND_ID } from '../../../common/pdfViewer.js';
 import { ATR_MODELS_PAGE_COMMAND_ID } from './atrModelsPage.js';
 import './zenodoPage.js';
@@ -90,6 +92,7 @@ import { REMOTECOMPUTING_PANEL } from '../../model/browser/commands/remoteComput
 
 export const EXPL_COMMAND_ID = 'workbench.action.showExplore';
 const DSTATS_ID = 'chiara.explore.dstats';
+const INTERACTIVE_MAPS_ID = 'pollis.explore.interactiveMaps';
 const PIVOT_TABLES_ID = 'pollis.explore.pivotTables';
 const OA_ID = 'chiara.explore.oa';
 const NOD_ID = 'chiara.explore.nod';
@@ -158,6 +161,7 @@ CommandsRegistry.registerCommand(EXPL_COMMAND_ID, () => {
 	alert?.('Explore command executed!');
 });
 
+CommandsRegistry.registerCommand(INTERACTIVE_MAPS_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, INTERACTIVE_MAPS_PANEL));
 CommandsRegistry.registerCommand(PIVOT_TABLES_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, PIVOT_TABLES_PANEL));
 CommandsRegistry.registerCommand(DSTATS_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, DSTATS_PANEL));
 CommandsRegistry.registerCommand(OA_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, OA_PANEL));
@@ -1041,12 +1045,12 @@ CommandsRegistry.registerCommand(TSVIZ_OHLC_ID, (accessor: ServicesAccessor) => 
 	);
 });
 
-// Explore > Access Data Sources (its id kept from its earlier name, for the panel index and the Views)
+// Explore > Online Data Sources (its id kept from its earlier name, for the panel index and the Views)
 const ADRSubmenuId = new MenuId('menubarADRSubmenu');
 
 // "Access Model Repositories" (Hugging Face and Kaggle Models) moved to Compose > Local AI Models (compose.contribution.ts)
 
-// Explore > Access Data Files (its id kept from its earlier name, for the panel index and the Views)
+// Explore > Data Files (its id kept from its earlier name, for the panel index and the Views)
 const CONNSubmenuId = new MenuId('menubarCONNSubmenu');
 
 // Define a new submenu ID for "Data Visualization"
@@ -1062,19 +1066,20 @@ const ANSubmenuId = new MenuId('menubarANSubmenu');
 MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
 	group: '1_explore',
 	submenu: ADRSubmenuId,
-	title: localize('showExplore.adr', 'Access Data Sources'),
+	title: localize('showExplore.adr', 'Online Data Sources'),
 	order: 2,
 });
 
 MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
 	group: '1_explore',
 	submenu: CONNSubmenuId,
-	title: localize('showExplore.files', 'Access Data Files'),
+	title: localize('showExplore.files', 'Data Files'),
 	order: 4,
 });
 
-// Explore > Automatic Text Transcription, below OCR Files and Snippets (compose.contribution.ts, order 6): a manuscript page read line by
-// line by automatic text recognition, with Seshat.jl in the Julia REPL (the Time Arrow panel transcription.toml); pages of
+// Explore > Automatic Text Transcription, below PDF Files (compose.contribution.ts, order 5): a manuscript page read line by
+// line by automatic text recognition, with Seshat.jl in the Julia REPL (the Time Arrow panel transcription.toml); the text
+// read checked and corrected by hand beside its pages (compose/browser/ocrFilesPage.ts); pages of
 // print read region by region and written as Markdown (the Time Arrow panel parseDocument.toml); a layout analysis
 // model trained further on pages with their regions (the Time Arrow panel fineTuneLayoutAnalysis.toml), a line
 // detection model trained further on pages with their lines and regions (the Time Arrow panel fineTuneLayout.toml), a
@@ -1123,7 +1128,7 @@ MenuRegistry.appendMenuItem(ScoreTranscriptionSubmenuId, {
 	order: 3,
 });
 
-// Four groups: transcribing a document, parsing one into Markdown and comparing other systems on it; training its models further, the layout analysis model
+// Four groups: transcribing a document, checking and correcting its text, parsing one into Markdown and comparing other systems on it; training its models further, the layout analysis model
 // first, then the line detection model, in the order the Transcribe a Document panel runs them; Seshat.jl's settings for a GPU, timed on another computer, and its benchmark run on this computer; and the catalogues, the models first, then the corpora and benchmarks they are
 // trained and scored on
 MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {
@@ -1134,14 +1139,20 @@ MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {
 
 MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {
 	group: '1_transcribe',
-	command: { id: PARSE_DOCUMENT_COMMAND_ID, title: localize('showExplore.parseDocument', "Parse a Document...") },
+	command: { id: OCR_FILES_COMMANDS.works, title: localize('showExplore.checkTranscription', "Check and Correct a Transcription...") },
 	order: 2,
 });
 
 MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {
 	group: '1_transcribe',
-	command: { id: COMPARE_ATR_SYSTEMS_COMMAND_ID, title: localize('showExplore.compareAtrSystems', "Compare Text Recognition Systems...") },
+	command: { id: PARSE_DOCUMENT_COMMAND_ID, title: localize('showExplore.parseDocument', "Parse a Document...") },
 	order: 3,
+});
+
+MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {
+	group: '1_transcribe',
+	command: { id: COMPARE_ATR_SYSTEMS_COMMAND_ID, title: localize('showExplore.compareAtrSystems', "Compare Text Recognition Systems...") },
+	order: 4,
 });
 
 MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {
@@ -1204,25 +1215,25 @@ MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {
 	order: 4,
 });
 
-// Explore > Access Databases, below Access Data Files, in a place of its own, as Pollis keeps its own databases (the
-// Databases view): the connection form opened on each database engine, in alphabetical order; then on Microsoft's,
+// Explore > Databases, between Online Data Sources and Data Files, in a place of its own, as Pollis keeps its own databases (the
+// SQL pane): the connection form opened on each database engine, in alphabetical order; then on Microsoft's,
 // Azure SQL Database (the SQL Server form filled in for it) and SQL Server, and on ODBC, which reaches the others; then
-// the Connections of the Databases view and the SQL Databases panel
+// the Connections of the SQL pane and the SQL Databases panel
 const ADBSubmenuId = new MenuId('menubarADBSubmenu');
 
 MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
 	group: '1_explore',
 	submenu: ADBSubmenuId,
-	title: localize('showExplore.databases', "Access Databases"),
+	title: localize('showExplore.databases', "Databases"),
 	order: 3,
 });
 
-// Explore > Remote Computing..., right below Access Databases: a Julia job run on another computer, by SSH, on Kaggle or
+// Explore > Remote Computing..., last of its group, below Data Files: a Julia job run on another computer, by SSH, on Kaggle or
 // in Google Colab, and its results brought back to the Pollis Cabinet
 MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
 	group: '1_explore',
 	command: { id: 'pollis.remoteComputing', title: localize('showExplore.remoteComputing', "Remote Computing...") },
-	order: 3.5,
+	order: 5,
 });
 
 MenuRegistry.appendMenuItem(ADBSubmenuId, {
@@ -1273,7 +1284,7 @@ MenuRegistry.appendMenuItem(ADBSubmenuId, {
 	order: 2,
 });  // DuckDB.jl
 
-// Explore > RSS and Explore > Alerts: what Pollis watches for the user, after Access Databases.
+// Explore > RSS and Explore > Alerts: what Pollis watches for the user, after PDF Files and the transcriptions.
 const RssSubmenuId = new MenuId('menubarRssSubmenu');
 const AlertsSubmenuId = new MenuId('menubarAlertsSubmenu');
 
@@ -1328,7 +1339,8 @@ MenuRegistry.appendMenuItem(AlertsSubmenuId, {
 	order: 2,
 });
 
-// Looking at the data: Visualise, Interactive Pivot Tables, a panel of PiTables.jl whose pivot table is dragged and
+// Looking at the data: Visualise, Interactive Maps, a place or the features of a file on an OpenStreetMap base map drawn by
+// MapLibre GL JS in Pollis' browser, Interactive Pivot Tables, a panel of PiTables.jl whose pivot table is dragged and
 // dropped in Pollis' browser, Descriptive Statistics and Online Statistics
 MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
 	group: '3_explore',
@@ -1336,6 +1348,12 @@ MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
 	title: localize('showExplore.dv', 'Visualise'),
 	order: 1,
 });
+
+MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
+	group: '3_explore',
+	command: { id: INTERACTIVE_MAPS_ID, title: localize('eda.interactiveMaps', "Interactive Maps") },
+	order: 1.5,
+}); // DuckDB.jl + Tables.jl
 
 MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
 	group: '3_explore',
@@ -1455,7 +1473,7 @@ MenuRegistry.appendMenuItem(ADRSubmenuId, {
 	order: 4,
 }); // LibPQ.jl
 MenuRegistry.appendMenuItem(MenuId.CommandPalette, {
-	command: { id: WRDS_PAGE_COMMAND_ID, title: localize('ft.wrds', "Wharton Research Data Services (WRDS)"), category: localize('ft.wrdsCategory', "Databases") },
+	command: { id: WRDS_PAGE_COMMAND_ID, title: localize('ft.wrds', "Wharton Research Data Services (WRDS)"), category: localize('ft.wrdsCategory', "SQL") },
 });
 
 // Regulatory filings
@@ -1535,7 +1553,7 @@ MenuRegistry.appendMenuItem(CONNSubmenuId, {
 	order: 4,
 });  // DuckDB.jl + JSON.jl
 
-// Access Data Files > Audio, Music and Speech: recordings, scores, and the annotations of speech recordings
+// Data Files > Audio, Music and Speech: recordings, scores, and the annotations of speech recordings
 const AudioMusicSpeechSubmenuId = new MenuId('menubarAudioMusicSpeechSubmenu');
 MenuRegistry.appendMenuItem(CONNSubmenuId, {
 	group: '6_fields',
@@ -1562,7 +1580,7 @@ MenuRegistry.appendMenuItem(AudioMusicSpeechSubmenuId, {
 	order: 2,
 });  // MIDI.jl + Hathor.jl
 
-// Access Data Files > Life Sciences: a few of the most common formats of each family, the rest to come with the toolboxes
+// Data Files > Life Sciences: a few of the most common formats of each family, the rest to come with the toolboxes
 // of their fields, which can add theirs to this submenu
 const LifeSciencesSubmenuId = new MenuId('menubarLifeSciencesSubmenu');
 MenuRegistry.appendMenuItem(CONNSubmenuId, {

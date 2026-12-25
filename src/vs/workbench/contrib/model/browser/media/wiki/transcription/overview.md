@@ -74,7 +74,7 @@ Four sub-steps of Step 7 score the text read as text recognition benchmarks scor
 
 ## Next Steps of Transcribe a Document
 
-Next Steps, after the steps, opens other panels of Explore > Automatic Text Transcription on the same document. **Compare** opens Compare Text Recognition Systems, which measures Kraken 7.2, other programs' transcriptions, other recognition models and vision-language models on the same pages against the same benchmark, in the same Julia REPL. **Improve** opens Fine-Tune a Recognition Model and Fine-Tune a Line Detection Model, which train the two models further on pages transcribed by hand, and Fine-Tune a Character Language Model, which makes a language model of characters from transcribed pages or text files for Step 5.2.
+Next Steps, after the steps, opens other panels of Explore > Automatic Text Transcription on the same document. **Compare** opens Compare Text Recognition Systems, which measures Kraken 7.2, other programs' transcriptions, other recognition models and vision-language models on the same pages against the same benchmark, in the same Julia REPL. **Improve** opens Check and Correct a Transcription, which shows the text saved in Step 6.2 page by page beside the images, with the doubtful words marked, to correct them by hand; Fine-Tune a Recognition Model and Fine-Tune a Line Detection Model, which train the two models further on pages transcribed by hand, and Fine-Tune a Character Language Model, which makes a language model of characters from transcribed pages or text files for Step 5.2.
 
 ## What the Character and Word Error Rates Measure
 

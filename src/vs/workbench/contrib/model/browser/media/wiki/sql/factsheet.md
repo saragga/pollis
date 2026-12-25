@@ -20,7 +20,7 @@ A **SQL database** stores tables and answers questions about them in SQL, the st
 
 ## What It Is Not
 
-DuckDB is built for analysis, not for many users writing at once: only **one process** can open a database file for writing. For shared, transactional data use a server database such as PostgreSQL (add it in the Databases view). For quick one-off reads of a single file, CSV Files may be simpler.
+DuckDB is built for analysis, not for many users writing at once: only **one process** can open a database file for writing. For shared, transactional data use a server database such as PostgreSQL (add it in the SQL pane). For quick one-off reads of a single file, CSV Files may be simpler.
 
 ## See Also
 - [Overview](overview.md) · [Decision Guide](decision-guide.md) · [SQL Basics](sql-basics.md)

@@ -2324,6 +2324,14 @@ id = "improve"
 label = "Improve"
 
 [[actionGroups.actions]]
+id = "checkTranscription"
+label = "Check and Correct the Transcription"
+desc = "Opens the text saved in Step 6.2 in Check and Correct a Transcription: each page beside its text, with the words in no dictionary of its language and those read with a low confidence marked, to correct them by hand."
+command = "pollis.ocrFiles.openTranscription"
+commandInput = "page"
+code = ""
+
+[[actionGroups.actions]]
 id = "fineTuneRecognition"
 label = "Fine-Tune a Recognition Model"
 desc = "Opens Fine-Tune a Recognition Model: trains the recognition model further on pages transcribed by hand."

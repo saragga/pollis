@@ -15,6 +15,7 @@
 
 import { Color } from '../../../../../base/common/color.js';
 import { FileAccess, type AppResourcePath } from '../../../../../base/common/network.js';
+import { URI } from '../../../../../base/common/uri.js';
 import { asWebviewUri } from '../../../webview/common/webview.js';
 import type { IOwnSkin, IPanelLayout, PanelSkin, SkinFont } from '../common/model.types.js';
 import { POLLIS_SKIN_LOOKS } from '../common/ownSkins.js';
@@ -22,10 +23,31 @@ import { POLLIS_SKIN_LOOKS } from '../common/ownSkins.js';
 /** The folder of the fonts of the skins. */
 export const PANEL_FONTS: AppResourcePath = 'vs/workbench/contrib/model/browser/media/fonts';
 
-/** A font of a skin: a file of PANEL_FONTS, as the weight and style of `family`. */
-function fontFace(family: string, file: string, weight: string, style = 'normal'): string {
-	const address = asWebviewUri(FileAccess.asFileUri(`${PANEL_FONTS}/${file}.woff2`)).toString(true);
-	return `@font-face { font-family: '${family}'; src: url("${address}") format('woff2'); font-weight: ${weight}; font-style: ${style}; font-display: swap; }`;
+/** The address of a file for a page whose folders hold it. */
+function fontUri(file: URI): string {
+	return asWebviewUri(file).toString(true);
+}
+
+/** A font of a skin: a file of PANEL_FONTS, as the weight and style of `family`, for some characters alone when they are given. */
+function fontFace(family: string, file: string, weight: string, style = 'normal', characters?: string, uri = fontUri): string {
+	const address = uri(FileAccess.asFileUri(`${PANEL_FONTS}/${file}.woff2`));
+	return `@font-face { font-family: '${family}'; src: url("${address}") format('woff2'); font-weight: ${weight}; font-style: ${style};${characters ? ` unicode-range: ${characters};` : ''} font-display: swap; }`;
+}
+
+/**
+ * The fonts of the characters of medieval manuscripts, which those of the system may lack: "Junicode Pollis", Junicode 2
+ * (SIL Open Font License, media/fonts/Junicode-OFL.txt), and "Pollis Medieval Supplement" (SIL Open Font License,
+ * media/fonts/PollisMedievalSupplement-OFL.txt), the characters of CATMuS Medieval's character set that Junicode lacks,
+ * built from its outlines (docs/fonts/source/pollis_medieval_supplement.py). U+F1AC, the abbreviation sign of -bus, -que
+ * and sed, is in the supplement's 3 rather than Junicode's semicolon: a face of "Junicode Pollis" for it alone, declared
+ * after Junicode's, which the browser tries first. `uri` gives a file's address, for a page that adds the folders it reads
+ * as it needs them.
+ */
+export function medievalFontsCss(uri = fontUri): string {
+	const supplement = 'PollisMedievalSupplement-Regular';
+	return fontFace('Junicode Pollis', 'JunicodeVF-Roman', '300 700', undefined, undefined, uri)
+		+ fontFace('Pollis Medieval Supplement', supplement, '400', undefined, undefined, uri)
+		+ fontFace('Junicode Pollis', supplement, '300 700', undefined, 'U+F1AC', uri);
 }
 
 /** What is read on a page: the text of a Wild panel, and the introductions, texts, lists and fold-out boxes of the steps of a Time Arrow one. */

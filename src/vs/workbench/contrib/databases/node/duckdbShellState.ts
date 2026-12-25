@@ -3,7 +3,7 @@
  *  Licensed under the GNU Affero General Public License v3.0. See LICENSE.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-// What the duckdb> shell holds, for the DuckDB REPL and Extensions views of the Databases pane: its tables and views,
+// What the duckdb> shell holds, for the DuckDB REPL and Extensions views of the SQL pane: its tables and views,
 // with their columns and rows, those the last command made or changed marked; its variables (SET VARIABLE) and
 // macros; the databases the user attached, with their tables; and the extensions installed, loaded or not. Written
 // after each command to ~/.pollis/duckdb/shells/PID.json, removed when the shell ends. Read on the shell's own

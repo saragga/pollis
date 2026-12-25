@@ -30,6 +30,7 @@ import { activeContrastBorder, asCssVariable } from '../../../../platform/theme/
 import { IThemeService, Themable } from '../../../../platform/theme/common/themeService.js';
 import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
 import { CompositeDragAndDropObserver, toggleDropEffect } from '../../dnd.js';
+import { CONTENT_SIZED_CONTAINERS, ContentSizedPanes } from './contentSizedPanes.js';
 import { ViewPane } from './viewPane.js';
 import { IViewletViewOptions } from './viewsViewlet.js';
 import { Component } from '../../../common/component.js';
@@ -301,6 +302,8 @@ export class ViewPaneContainer<MementoType extends object = object> extends Comp
 	private areExtensionsReady: boolean = false;
 
 	private didLayout = false;
+	/** Shares the height among the open sections, in the containers that size them by their rows. */
+	private contentSizedPanes: ContentSizedPanes<ViewPane> | undefined;
 	private dimension: Dimension | undefined;
 	private _boundarySashes: IBoundarySashes | undefined;
 
@@ -513,6 +516,16 @@ export class ViewPaneContainer<MementoType extends object = object> extends Comp
 		}
 
 		this._register(this.onDidSashChange(() => this.saveViewSizes()));
+		if (CONTENT_SIZED_CONTAINERS.has(this.viewContainer.id)) {
+			const container = this;
+			this.contentSizedPanes = this._register(new ContentSizedPanes<ViewPane>({
+				get panes() { return container.panes; },
+				onDidAddViews: this.onDidAddViews,
+				onDidRemoveViews: this.onDidRemoveViews,
+				onDidSashChange: this.onDidSashChange,
+				height: () => this.dimension?.height,
+			}));
+		}
 		this._register(this.viewContainerModel.onDidAddVisibleViewDescriptors(added => this.onDidAddViewDescriptors(added)));
 		this._register(this.viewContainerModel.onDidRemoveVisibleViewDescriptors(removed => this.onDidRemoveViewDescriptors(removed)));
 		const addedViews: IAddedViewDescriptorRef[] = this.viewContainerModel.visibleViewDescriptors.map((viewDescriptor, index) => {
@@ -638,6 +651,7 @@ export class ViewPaneContainer<MementoType extends object = object> extends Comp
 			this.didLayout = true;
 			this.restoreViewSizes();
 		}
+		this.contentSizedPanes?.schedule();
 	}
 
 	setBoundarySashes(sashes: IBoundarySashes): void {
@@ -1054,6 +1068,7 @@ export class ViewPaneContainer<MementoType extends object = object> extends Comp
 		this.paneItems.splice(toIndex, 0, paneItem);
 
 		assertReturnsDefined(this.paneview).movePane(from, to);
+		this.contentSizedPanes?.schedule();
 
 		this.viewContainerModel.move(fromViewDescriptor.id, toViewDescriptor.id);
 

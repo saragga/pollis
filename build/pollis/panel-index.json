@@ -71,7 +71,6 @@
 			"menubarNewPanelsMenu",
 			"menubarOCSubmenu",
 			"menubarODESubmenu",
-			"menubarOcrFilesMenu",
 			"menubarOrchestrationMenu",
 			"menubarPMSubmenu",
 			"menubarPPLSubmenu",
@@ -766,44 +765,6 @@
 			"packages": [
 				"Flux.jl",
 				"Distributions.jl"
-			]
-		},
-		{
-			"id": "basemaps",
-			"title": "OpenStreetMap Base Maps",
-			"source": "toolbox:pollis-toolbox-smart-regions",
-			"commands": [
-				{
-					"id": "pollis.smartRegions.basemaps",
-					"menuTitles": [
-						"OpenStreetMap Base Map"
-					]
-				}
-			],
-			"portable": true,
-			"defaultModel": "place",
-			"decisionFirstColumn": "Map",
-			"toml": "toolboxes/pollis-toolbox-smart-regions/panels/basemaps.toml",
-			"wikiRoot": "toolboxes/pollis-toolbox-smart-regions/wiki",
-			"notebookRoot": "toolboxes/pollis-toolbox-smart-regions/notebooks",
-			"wikis": [
-				"basemaps/base-map-styles.md",
-				"basemaps/colour-by-column.md",
-				"basemaps/decision-guide.md",
-				"basemaps/factsheet.md",
-				"basemaps/features.md",
-				"basemaps/overview.md",
-				"basemaps/place.md",
-				"basemaps/tile-usage-and-attribution.md",
-				"basemaps/vector-and-raster-tiles.md",
-				"basemaps/web-mercator.md"
-			],
-			"notebooks": [
-				"basemaps/tutorial-01-features-on-a-base-map.ipynb"
-			],
-			"packages": [
-				"DuckDB.jl",
-				"Tables.jl"
 			]
 		},
 		{
@@ -5676,6 +5637,44 @@
 				"HCubature.jl",
 				"FastGaussQuadrature.jl",
 				"Giac.jl"
+			]
+		},
+		{
+			"id": "interactiveMaps",
+			"title": "Interactive Maps",
+			"source": "pollis",
+			"commands": [
+				{
+					"id": "pollis.explore.interactiveMaps",
+					"menuTitles": [
+						"Interactive Maps"
+					]
+				}
+			],
+			"portable": true,
+			"defaultModel": "place",
+			"decisionFirstColumn": "Map",
+			"toml": "src/vs/workbench/contrib/model/browser/webviews/interactiveMaps.toml",
+			"wikiRoot": "src/vs/workbench/contrib/model/browser/media/wiki",
+			"notebookRoot": "src/vs/workbench/contrib/model/browser/media/notebooks",
+			"wikis": [
+				"interactiveMaps/base-map-styles.md",
+				"interactiveMaps/colour-by-column.md",
+				"interactiveMaps/decision-guide.md",
+				"interactiveMaps/factsheet.md",
+				"interactiveMaps/features.md",
+				"interactiveMaps/overview.md",
+				"interactiveMaps/place.md",
+				"interactiveMaps/tile-usage-and-attribution.md",
+				"interactiveMaps/vector-and-raster-tiles.md",
+				"interactiveMaps/web-mercator.md"
+			],
+			"notebooks": [
+				"interactiveMaps/tutorial-01-features-on-a-base-map.ipynb"
+			],
+			"packages": [
+				"DuckDB.jl",
+				"Tables.jl"
 			]
 		},
 		{

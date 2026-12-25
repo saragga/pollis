@@ -112,7 +112,7 @@
 		});
 	});
 
-	// POLLIS: where the pages of the tab begin in the page loaded, such as the pages of OCR Files and Snippets in a Gutenberg
+	// POLLIS: where the pages of the tab begin in the page loaded, such as the pages of Check and Correct a Transcription in a Gutenberg
 	// ebook, and which is in view as it is scrolled
 	interface IPageStart {
 		readonly range: Range;

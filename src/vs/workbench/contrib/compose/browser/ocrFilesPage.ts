@@ -3,12 +3,13 @@
  *  Licensed under the GNU Affero General Public License v3.0. See LICENSE.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-// OCR Files and Snippets, a page in the Time Arrow style of the scaffold: a
-// scanned work read page by page beside its text, passages cut out and corrected as snippets, translated by a local
+// Check and Correct a Transcription, a page in the Time Arrow style of the scaffold: what Transcribe a Document read, or a
+// scanned work with its text, read page by page beside its text, passages cut out and corrected as snippets, translated by a local
 // model, in six steps, and read aloud, from Next Steps. A work is a folder, ~/.pollis/works/<id>/ (../common/ocrFiles.ts): the page
 // reads and writes its record and snippets, and the process of ../node/ocrFiles.ts downloads its source and checks its
 // words. A work added to the Pollis Cabinet keeps its record and snippets in the Pollis Cabinet's works folder, and its
-// source in ~/.pollis/works. The menu items of Explore > OCR Files and Snippets open the page at a step.
+// source in ~/.pollis/works. Its item in Explore > Automatic Text Transcription opens it at
+// Open a Work, and its commands in the Command Palette each at a step.
 
 import { VSBuffer } from '../../../../base/common/buffer.js';
 import { DeferredPromise } from '../../../../base/common/async.js';
@@ -16,12 +17,13 @@ import { safeIntl } from '../../../../base/common/date.js';
 import { CancellationTokenSource } from '../../../../base/common/cancellation.js';
 import { Event } from '../../../../base/common/event.js';
 import { DisposableStore } from '../../../../base/common/lifecycle.js';
-import { basename, joinPath } from '../../../../base/common/resources.js';
+import { FileAccess } from '../../../../base/common/network.js';
+import { basename, dirname, joinPath } from '../../../../base/common/resources.js';
 import { URI } from '../../../../base/common/uri.js';
 import { localize, localize2 } from '../../../../nls.js';
 import { Action2, registerAction2 } from '../../../../platform/actions/common/actions.js';
 import { IClipboardService } from '../../../../platform/clipboard/common/clipboardService.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
+import { CommandsRegistry, ICommandService } from '../../../../platform/commands/common/commands.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
 import { IFileDialogService } from '../../../../platform/dialogs/common/dialogs.js';
 import { IFileService } from '../../../../platform/files/common/files.js';
@@ -36,8 +38,10 @@ import { IPathService } from '../../../services/path/common/pathService.js';
 import { openPdfInViewer } from '../../../common/pdfViewer.js';
 import { archivePageImages, archiveReaderUrl } from '../../browserView/common/internetArchive.js';
 import { registerScaffoldPageHandlers } from '../../model/browser/handlers/scaffoldPage.handler.js';
+import { pollisNamedFolder } from '../../model/browser/handlers/scaffoldViews.js';
 import { parseToml } from '../../model/browser/common/tomlPanelData.js';
 import { OCRFILES_METADATA } from '../../model/browser/webviews/ocrFiles.data.js';
+import { medievalFontsCss, PANEL_FONTS } from '../../model/browser/webviews/panelSkins.js';
 import { buildWebviewHtml, ONE_BLUE_BUTTON_JS, pageNextSteps, voiceSpeakerSvg } from '../../model/browser/webviews/webviewScaffold.js';
 import { CellEditType, CellKind } from '../../notebook/common/notebookCommon.js';
 import { INotebookEditorModelResolverService } from '../../notebook/common/notebookEditorModelResolverService.js';
@@ -71,6 +75,7 @@ type OcrMessage =
 	| { readonly command: 'openSource'; readonly source: string }
 	// Not `openPdf`, which the page's Ask Pollis answers by opening a PDF in the PDF Viewer
 	| { readonly command: 'openScannedPdf' }
+	| { readonly command: 'openTranscription' }
 	| { readonly command: 'selectWork'; readonly id: string }
 	| { readonly command: 'saveRecord'; readonly record: IRecordFields }
 	| { readonly command: 'downloadScan' }
@@ -225,10 +230,12 @@ type OcrPlace = 'source' | 'glossary';
 interface IOcrPageActions {
 	readonly addToCabinet: () => Promise<void>;
 	readonly show: (step: OcrStep, place?: OcrPlace) => Promise<void>;
+	/** Opens what Transcribe a Document read of a folder of page images, or of one image. */
+	readonly openTranscription: (path: string) => Promise<void>;
 }
 
 /**
- * The function that opens OCR Files and Snippets at a step, or shows it again there when it is open, then does what
+ * The function that opens Check and Correct a Transcription at a step, or shows it again there when it is open, then does what
  * `then` asks of it: its services taken from `accessor` now, so it can be called after an await.
  */
 function ocrFilesPageOpener(accessor: ServicesAccessor): (step: OcrStep, then?: (page: IOcrPageActions) => Promise<void>) => Promise<void> {
@@ -264,13 +271,13 @@ async function openOcrFilesPage(services: IOcrPageServices, step: OcrStep, then?
 	}
 	const home = pathService.userHome({ preferLocal: true });
 	const worksRoot = joinPath(home, OCR_WORKS_FOLDER);
-	const title = localize('ocrFiles.title', "OCR Files and Snippets");
+	const title = localize('ocrFiles.title', "Check and Correct a Transcription");
 	const webviewInput = webviewWorkbenchService.openWebview(
 		{
 			title,
 			options: { retainContextWhenHidden: true },
-			// The page images, in the works' source folders
-			contentOptions: { allowScripts: true, localResourceRoots: [worksRoot] },
+			// The page images, in the works' source folders, and the fonts of the medieval characters
+			contentOptions: { allowScripts: true, localResourceRoots: [worksRoot, FileAccess.asFileUri(PANEL_FONTS)] },
 			extension: undefined,
 		},
 		'pollis.ocrFiles',
@@ -564,10 +571,14 @@ async function openOcrFilesPage(services: IOcrPageServices, step: OcrStep, then?
 	 */
 	const ensureSource = async (work: IOcrWork): Promise<boolean> => {
 		const folder = sourceFolder(work.id);
+		const { archive, gutenberg, sha256, path, transcription } = work.scan;
 		if (await fileService.exists(joinPath(folder, 'source.json'))) {
+			if (transcription) {
+				// Read again when its pages were transcribed again since; as it was when they are no longer there
+				await ocrFilesService.openTranscription(transcription, folder.fsPath);
+			}
 			return true;
 		}
-		const { archive, gutenberg, sha256, path } = work.scan;
 		post({ command: 'opening', source: work.title ?? work.id });
 		if (archive) {
 			await ocrFilesService.openArchive(archive, folder.fsPath);
@@ -576,6 +587,9 @@ async function openOcrFilesPage(services: IOcrPageServices, step: OcrStep, then?
 		if (gutenberg) {
 			await ocrFilesService.openGutenberg(gutenberg, folder.fsPath);
 			return true;
+		}
+		if (transcription) {
+			return readTranscription(work, transcription, folder);
 		}
 		if (!sha256) {
 			return false;
@@ -600,6 +614,98 @@ async function openOcrFilesPage(services: IOcrPageServices, step: OcrStep, then?
 		}
 		await readPdf(file, folder);
 		return true;
+	};
+
+	/** What is wrong with a folder or an image that Transcribe a Document read nothing of. */
+	const noTranscription = (path: string) => localize('ocrFiles.noTranscription', "{0} has no page read by Transcribe a Document: its step Display and Save the Transcription writes the text beside each page image, as .transcription.json. Run it first, or choose another folder.", path);
+
+	/** The source of a transcription's work whose record came from another computer: at its path, or asked for. */
+	const readTranscription = async (work: IOcrWork, path: string, folder: URI): Promise<boolean> => {
+		if (await ocrFilesService.openTranscription(path, folder.fsPath)) {
+			return true;
+		}
+		const picked = await pickTranscription(localize('ocrFiles.findTranscription', "Find the Pages of {0}", work.title ?? work.id));
+		if (!picked) {
+			post({ command: 'error', message: localize('ocrFiles.noPages.transcription', "The pages of {0} are not on this computer: choose the work again in Works when you have them, and Pollis asks for them.", work.title ?? work.id) });
+			return false;
+		}
+		if (!await ocrFilesService.openTranscription(picked.fsPath, folder.fsPath)) {
+			throw new Error(noTranscription(picked.fsPath));
+		}
+		const entry = works.find(item => item.work.id === work.id);
+		if (entry) {
+			await writeWork(entry, { ...work, scan: { ...work.scan, transcription: picked.fsPath } });
+		}
+		return true;
+	};
+
+	/** A folder of page images, or one image, chosen by the user, from the data of the Pollis Cabinet. */
+	const pickTranscription = async (title: string): Promise<URI | undefined> => {
+		const picked = await fileDialogService.showOpenDialog({
+			title,
+			defaultUri: await pollisNamedFolder('data', fileService, pathService, contextService, configurationService),
+			canSelectFiles: true,
+			canSelectFolders: true,
+			canSelectMany: false,
+			filters: [{ name: localize('ocrFiles.pageImages', "Page Images"), extensions: ['jpg', 'jpeg', 'png'] }],
+		});
+		return picked?.[0];
+	};
+
+	/** What Step 1.1 of Transcribe a Document wrote of the document, document.toml beside its pages, when it is of these pages. */
+	const describedDocument = async (path: string): Promise<{ title?: string; language?: string; year?: number }> => {
+		const uri = URI.file(path);
+		const isFolder = await fileService.stat(uri).then(stat => stat.isDirectory, () => true);
+		const content = await fileService.readFile(joinPath(isFolder ? uri : dirname(uri), 'document.toml')).then(file => file.value.toString(), () => undefined);
+		if (content === undefined) {
+			return {};
+		}
+		try {
+			const description = parseToml(content) as { readonly source?: unknown; readonly language?: unknown; readonly period?: unknown; readonly pages?: unknown };
+			// A folder of single images keeps the description of the last one read
+			if (!isFolder && !(Array.isArray(description.pages) && description.pages.includes(basename(uri)))) {
+				return {};
+			}
+			const textOf = (value: unknown) => typeof value === 'string' && value.trim() ? value.trim() : undefined;
+			const language = textOf(description.language);
+			const year = /^(?<year>1\d{3}|20\d{2})$/.exec(textOf(description.period) ?? '')?.groups?.year;
+			return { title: textOf(description.source), language: language === 'und' ? undefined : language, year: year ? Number(year) : undefined };
+		} catch {
+			return {};
+		}
+	};
+
+	const openTranscription = async (chosen: string) => {
+		const path = chosen.replace(/(?<=.)[\\/]+$/, '');
+		post({ command: 'opening', source: basename(URI.file(path)) });
+		let id: string | undefined;
+		try {
+			const existing = works.find(entry => entry.work.scan.transcription === path);
+			if (existing) {
+				await selectWork(existing.work.id);
+				await sendState();
+				showStep('read');
+				await showPage(shownPage);
+				return;
+			}
+			const name = basename(URI.file(path)).replace(/\.(?:jpe?g|png)$/i, '');
+			id = newWorkId(name);
+			const folder = sourceFolder(id);
+			const source = await ocrFilesService.openTranscription(path, folder.fsPath);
+			if (!source) {
+				throw new Error(noTranscription(path));
+			}
+			const { title, language, year } = await describedDocument(path);
+			printed = await ocrFilesService.printedPages(folder.fsPath);
+			// The language Step 1.1 of Transcribe a Document was given, else that of the text's commonest words
+			const info = { ...source, title: title ?? name, year, ...(language ? { languages: [language], textLanguages: undefined } : {}) };
+			await finishOpening({ ...recordFrom(id, info, { transcription: path }), entryType: undefined });
+		} catch (error) {
+			if (id && !works.some(entry => entry.work.id === id)) {
+				await fileService.del(joinPath(worksRoot, id), { recursive: true }).catch(() => undefined);
+			}
+			fail(error);
+		}
 	};
 
 	const openPdf = async () => {
@@ -1065,6 +1171,13 @@ async function openOcrFilesPage(services: IOcrPageServices, step: OcrStep, then?
 				case 'openScannedPdf':
 					await openPdf();
 					break;
+				case 'openTranscription': {
+					const picked = await pickTranscription(localize('ocrFiles.pickTranscription', "Open a Transcription"));
+					if (picked) {
+						await openTranscription(picked.fsPath);
+					}
+					break;
+				}
 				case 'selectWork':
 					if (typeof message.id === 'string') {
 						await selectWork(message.id);
@@ -1249,7 +1362,7 @@ async function openOcrFilesPage(services: IOcrPageServices, step: OcrStep, then?
 							: archiveReaderUrl(archive, undefined, shownPage - 1));
 					} else if (current?.work.scan.gutenberg) {
 						// The ebook's HTML version, at the words that begin the page read, where Previous Page and Next Page go
-						// through the pages of OCR Files and Snippets; its page at Project Gutenberg when it has no HTML version
+						// through the pages of Check and Correct a Transcription; its page at Project Gutenberg when it has no HTML version
 						const ebook = current.work.scan.gutenberg;
 						const html = await ocrFilesService.ebookPages(sourceFolder(current.work.id).fsPath);
 						const title = localize('ocrFiles.ebookTitle', "{0}, Page {1} of the Ebook", current.work.title ?? current.work.id, '{page}');
@@ -1260,6 +1373,12 @@ async function openOcrFilesPage(services: IOcrPageServices, step: OcrStep, then?
 						// The PDF read, the copy in the work's folder, at the page read, in the PDF Viewer, whose toolbar goes
 						// through its pages, numbered from 1 there, as here
 						await openPdfInViewer(commandService, joinPath(sourceFolder(current.work.id), 'source.pdf'), { page: shownPage });
+					} else if (current?.work.scan.transcription) {
+						// The page image, the copy in the work's folder, in the editor of images
+						const { image } = await ocrFilesService.page(sourceFolder(current.work.id).fsPath, shownPage, check(), false);
+						if (image) {
+							await editorService.openEditor({ resource: URI.file(image) });
+						}
 					}
 					break;
 				case 'addToCabinet':
@@ -1284,7 +1403,7 @@ async function openOcrFilesPage(services: IOcrPageServices, step: OcrStep, then?
 		disposables.dispose();
 	}));
 
-	const actions: IOcrPageActions = { addToCabinet, show };
+	const actions: IOcrPageActions = { addToCabinet, show, openTranscription };
 	openPage = { input: webviewInput, actions };
 	if (then) {
 		await whenReady.p;
@@ -1295,12 +1414,16 @@ async function openOcrFilesPage(services: IOcrPageServices, step: OcrStep, then?
 /** The page: its texts come from here, the works and the pages from the messages of the page's handler. */
 function pageHtml(): string {
 	const text = {
-		intro: localize('ocrFiles.intro', "Scanned works read page by page beside their text: a record for each work, its pages with the words the scan may have misread highlighted, passages cut out and corrected as snippets, translated by a local model you choose and read aloud. Open a work from the Internet Archive, Project Gutenberg or a PDF."),
+		intro: localize('ocrFiles.intro', "A text read from page images, checked page by page beside them: the words that may be misread highlighted, passages cut out and corrected as snippets, translated by a local model you choose and read aloud. Open what Transcribe a Document read, or a work from the Internet Archive, Project Gutenberg or a PDF."),
 		// Open a Work
 		sourceLabel: localize('ocrFiles.sourceLabel', "Internet Archive or Project Gutenberg"),
 		sourcePlaceholder: localize('ocrFiles.sourcePlaceholder', "An identifier or link, such as brievenaanzijnbr03gogh, or a Gutenberg number, such as 16659"),
 		open: localize('ocrFiles.open', "Open"),
 		openPdf: localize('ocrFiles.openPdf', "Open a PDF..."),
+		openTranscription: localize('ocrFiles.openTranscription', "Open a Transcription..."),
+		openTranscriptionHint: localize('ocrFiles.openTranscriptionHint', "Choose the folder of page images that Transcribe a Document read, or one page image"),
+		transcription: localize('ocrFiles.transcriptionSource', "Transcribe a Document"),
+		openPageImage: localize('ocrFiles.openPageImage', "Open the Page Image"),
 		openExample: localize('ocrFiles.openExample', "Open the Example"),
 		openExampleHint: localize('ocrFiles.openExampleHint', "Open Van Gogh's letters to his brother of 1886 to 1890, Brieven aan zijn broeder, volume 3 (1914), a scan of the Internet Archive with its text, to try each step"),
 		exampleSource: EXAMPLE_SOURCE,
@@ -1345,6 +1468,7 @@ function pageHtml(): string {
 		next: localize('ocrFiles.next', "Next"),
 		pageOf: localize('ocrFiles.pageOf', "of {0}"),
 		printedPage: localize('ocrFiles.printedPage', "printed page {0}"),
+		labelledPage: localize('ocrFiles.labelledPage', "page {0}"),
 		noPrinted: localize('ocrFiles.noPrinted', "no printed number"),
 		setPrinted: localize('ocrFiles.setPrinted', "Printed number of this page"),
 		setOffset: localize('ocrFiles.setOffset', "Set"),
@@ -1359,7 +1483,7 @@ function pageHtml(): string {
 		removeEntry: localize('ocrFiles.removeEntry', "Remove"),
 		noPagesYet: localize('ocrFiles.noPagesYet', "pages not set"),
 		flagDictionary: localize('ocrFiles.flagDictionary', "In no dictionary of the work's languages"),
-		flagConfidence: localize('ocrFiles.flagConfidence', "The OCR was unsure of it: confidence {0}"),
+		flagConfidence: localize('ocrFiles.flagConfidence', "Its reading was unsure: confidence {0} of 100"),
 		flagSecondScan: localize('ocrFiles.flagSecondScan', "Another copy reads it otherwise"),
 		flagModel: localize('ocrFiles.flagModel', "The language model finds it misread"),
 		flagName: localize('ocrFiles.flagName', "In no dictionary, with a capital: most often a name"),
@@ -1378,7 +1502,7 @@ function pageHtml(): string {
 		suggestions: localize('ocrFiles.suggestionsLabel', "Suggestions: {0}"),
 		acceptWord: localize('ocrFiles.acceptWord', "Accept as the Work's Word"),
 		accepted: localize('ocrFiles.accepted', "{0} is one of the work's words now."),
-		legend: localize('ocrFiles.legend', "Underlined: in no dictionary of the work's languages. Dashed: the same, with a capital, most often a name. Dotted: the OCR was unsure of it, which Extract and Correct leaves out. Click a word to see why, and to accept a name or an old spelling as the work's word."),
+		legend: localize('ocrFiles.legend', "Underlined: in no dictionary of the work's languages. Dashed: the same, with a capital, most often a name. Dotted: its reading was unsure, which Extract and Correct leaves out but for a transcription of Transcribe a Document. Click a word to see why, and to accept a name or an old spelling as the work's word."),
 		// Choose parts
 		partsHelp: localize('ocrFiles.partsHelp', "Choose one or more contents entries, or give pages of the scan, or both."),
 		pagesLabel: localize('ocrFiles.pagesRange', "Pages of the Scan"),
@@ -1454,10 +1578,13 @@ function pageHtml(): string {
 	};
 	const step = (id: string, stepTitle: string, bodyHtml: string, headHtml?: string) => ({ id, title: stepTitle, bodyHtml, headHtml });
 	return buildWebviewHtml({
-		title: localize('ocrFiles.title', "OCR Files and Snippets"),
+		title: localize('ocrFiles.title', "Check and Correct a Transcription"),
 		omitPoweredBy: !OCRFILES_METADATA.ocrFiles.packages.length,
 		introHtml: text.intro,
 		extraCss: `${compareCss}
+		${medievalFontsCss()}
+		/* The text of a transcription, with the medieval characters that the fonts of the system may lack */
+		body.medieval .ocr :is(.pageText, .snippetText, .flagWord, .context, .checkBody input, .unit .source) { font-family: "Junicode Pollis", "Pollis Medieval Supplement", var(--vscode-font-family); font-size: 14px; }
 		.ocr * { box-sizing: border-box; }
 		.ocr input[type=text], .ocr input[type=number], .ocr textarea, .ocr select { font: inherit; color: var(--vscode-input-foreground); background: var(--vscode-input-background); border: 1px solid var(--vscode-input-border, transparent); border-radius: 2px; padding: 4px 6px; }
 		.ocr input:focus, .ocr textarea:focus, .ocr select:focus { outline: 1px solid var(--vscode-focusBorder); }
@@ -1645,6 +1772,8 @@ function pageHtml(): string {
 		bar.appendChild(input);
 		bar.appendChild(button(TEXT.open, send));
 		bar.appendChild(button(TEXT.openPdf, () => { errorText = ''; vscode.postMessage({ command: 'openScannedPdf' }); }));
+		const transcription = bar.appendChild(button(TEXT.openTranscription, () => { errorText = ''; vscode.postMessage({ command: 'openTranscription' }); }));
+		transcription.title = TEXT.openTranscriptionHint;
 		const example = bar.appendChild(button(TEXT.openExample, () => { errorText = ''; vscode.postMessage({ command: 'openSource', source: TEXT.exampleSource }); }));
 		example.title = TEXT.openExampleHint;
 		box.appendChild(bar);
@@ -1671,7 +1800,7 @@ function pageHtml(): string {
 				row.appendChild(element('td', '', work.author || ''));
 				row.appendChild(element('td', '', work.year ? String(work.year) : ''));
 				row.appendChild(element('td', '', (work.languages || []).join(', ')));
-				const source = work.scan.archive ? 'Internet Archive' : work.scan.gutenberg ? 'Project Gutenberg' : 'PDF';
+				const source = work.scan.archive ? 'Internet Archive' : work.scan.gutenberg ? 'Project Gutenberg' : work.scan.transcription ? TEXT.transcription : 'PDF';
 				row.appendChild(element('td', '', source + (work.inCabinet ? ' · ' + TEXT.inCabinet : '')));
 				row.addEventListener('click', () => { errorText = ''; vscode.postMessage({ command: 'selectWork', id: work.id }); });
 				table.appendChild(row);
@@ -1722,6 +1851,8 @@ function pageHtml(): string {
 			saveBar.appendChild(button(TEXT.openGutenberg, () => vscode.postMessage({ command: 'openOnline' })));
 		} else if (work.scan.sha256) {
 			saveBar.appendChild(button(TEXT.openPdfViewer, () => vscode.postMessage({ command: 'openScan' })));
+		} else if (work.scan.transcription) {
+			saveBar.appendChild(button(TEXT.openPageImage, () => vscode.postMessage({ command: 'openScan' })));
 		}
 		if (!state.inCabinet) { saveBar.appendChild(button(TEXT.addToCabinet, () => vscode.postMessage({ command: 'addToCabinet' }))); }
 		recordBox.appendChild(saveBar);
@@ -1771,7 +1902,7 @@ function pageHtml(): string {
 		nav.appendChild(element('span', 'small', format(TEXT.pageOf, state.pages || '\\u2013')));
 		nav.appendChild(button(TEXT.next, () => vscode.postMessage({ command: 'page', page: (page ? page.page : 0) + 1 })));
 		if (page && !noWork) {
-			nav.appendChild(element('span', 'small', page.printed ? format(TEXT.printedPage, page.printed) : TEXT.noPrinted));
+			nav.appendChild(element('span', 'small', page.printed ? format(state.current.scan.transcription ? TEXT.labelledPage : TEXT.printedPage, page.printed) : TEXT.noPrinted));
 			head.textContent = (state.current.title || state.current.id) + ' · ' + page.page + '/' + state.pages;
 		}
 		if (noWork) {
@@ -2095,7 +2226,7 @@ function pageHtml(): string {
 		row.appendChild(crop(flag));
 		const body = element('div', 'checkBody');
 		const why = element('div');
-		why.appendChild(element('span', 'flagWord ' + (flag.flag === 'name' ? 'name' : 'dictionary'), flag.word));
+		why.appendChild(element('span', 'flagWord ' + (flag.flag === 'name' || flag.flag === 'confidence' ? flag.flag : 'dictionary'), flag.word));
 		if (group.length > 1) { why.appendChild(element('span', 'count', format(TEXT.occurrences, group.length))); }
 		why.appendChild(document.createTextNode(' · ' + flagText(flag)));
 		body.appendChild(why);
@@ -2404,6 +2535,7 @@ function pageHtml(): string {
 				if (!message.current) { page = undefined; }
 				else if (page && state.current && page.work !== state.current.id) { page = undefined; }
 				glossaryRows = undefined;
+				document.body.classList.toggle('medieval', !!(state.current && state.current.scan && state.current.scan.transcription));
 				drawAll();
 				break;
 			case 'step':
@@ -2534,7 +2666,7 @@ function pageHtml(): string {
 
 // ---- Commands and the menu items' actions
 
-const CATEGORY = localize2('ocrFiles.category', "OCR Files and Snippets");
+const CATEGORY = localize2('ocrFiles.category', "Check and Correct a Transcription");
 
 registerAction2(class extends Action2 {
 	constructor() {
@@ -2544,6 +2676,12 @@ registerAction2(class extends Action2 {
 		// The page at Open a Work, the cursor in the field of its source
 		return ocrFilesPageOpener(accessor)('open', page => page.show('open', 'source'));
 	}
+});
+
+// Not in the Command Palette: a Next Step of Transcribe a Document, given the page image or the folder of its Step 1.1
+CommandsRegistry.registerCommand(OCR_FILES_COMMANDS.openTranscription, (accessor, path: unknown) => {
+	const open = ocrFilesPageOpener(accessor);
+	return typeof path === 'string' && path ? open('read', page => page.openTranscription(path)) : open('open');
 });
 
 for (const [id, step, title] of [

@@ -1,22 +1,24 @@
-# OCR Files and Snippets — Factsheet
+# Check and Correct a Transcription — Factsheet
 
-## Sources OCR Files and Snippets Opens
+## Sources Check and Correct a Transcription Opens
 | Source | What is given | What Pollis downloads or reads | Contents from |
 |---|---|---|---|
 | Internet Archive | An item's identifier, or a link to it | The item's metadata, its hOCR file (every word with its box on the page and a confidence), its page-numbers file and its contents file | The contents file, the OCR of the book's own contents page |
 | Project Gutenberg | An ebook's number, or a link to it | The ebook's plain text, cut into pages of about 3,000 characters | The headings of the text |
+| Transcribe a Document | A folder of page images it read, or one image | The text of each line, from `.transcription.json` beside the image; the place and confidence of each word, from the ALTO XML or PAGE XML in the folder `transcription`; the language and the source, from `document.toml` | None: entries are added by hand |
 | A local PDF | A PDF file with a text layer | The words and their boxes, by Poppler's `pdftotext -bbox-layout`; the document's details, by `pdfinfo` | The PDF's outline, by `pdftohtml -xml` |
 
 A Project Gutenberg text has no scan, so Read shows its text without page images. A PDF without a text layer, a scan of images only, has no words to show: such a page needs OCR first.
 
-## The Checks of a Word in OCR Files and Snippets
+## The Checks of a Word in Check and Correct a Transcription
 | Check | What it flags | Shown as |
 |---|---|---|
 | A dictionary of the language | A word in no dictionary of the work's languages | Wavy underline, In no dictionary of the work's languages |
 | A dictionary, and a capital | A word in no dictionary that begins with a capital, most often a name | Dashed underline, and Names in Extract and Correct |
 | Word lists and rules of the work's time | Nothing itself: an old spelling found in them is not flagged | — |
 | The work's own words | Nothing itself: a word accepted once is not flagged again | — |
-| The OCR's own confidence | A word the dictionaries know, read with a confidence below 20 of 100, marked in Read only | Dotted underline, The OCR was unsure of it |
+| The OCR's own confidence | A word the dictionaries know, read with a confidence below 20 of 100, marked in Read only | Dotted underline, Its reading was unsure |
+| The confidence of Transcribe a Document | A word read with a confidence below 95 of 100, whether a dictionary knows it or not, in Read and in Extract and Correct | Dotted underline, Its reading was unsure |
 | Common OCR confusions | Nothing itself: they give the suggestions for a flagged word | Suggestions |
 | A second scan | A word another copy of the same edition reads otherwise | Another copy reads it otherwise |
 | The language model | A word the model finds misread in its sentence, as a suggestion only | The language model finds it misread |
@@ -31,7 +33,7 @@ The dictionaries are the free Hunspell dictionaries that LibreOffice uses, downl
 | af, bg, br, ca, cs, da, de, el, en, eo, es, et, fr, gd, gl, he, hr, hu, is, it |
 | lt, lv, nb, nl, nn, oc, pl, pt, pt-BR, ro, ru, sk, sl, sv, uk |
 
-A work in a language with no dictionary, Latin for one, has its words marked by the OCR's confidence only, in Read; Extract and Correct then flags only what a second scan or the language model finds. The English dictionary is that of British English.
+A work in a language with no dictionary, Latin for one, has its words marked by the confidence of the reading only: in Read, and for a transcription of Transcribe a Document in Extract and Correct too. For other works Extract and Correct then flags only what a second scan or the language model finds. The English dictionary is that of British English.
 
 ## Old Spellings and the Work's Year
 Modern dictionaries flag the spellings of older works, so the record's **Year** brings in the spelling of the work's time. For European Portuguese before the Orthographic Agreement of 1990, Pollis downloads a dictionary of the earlier spelling from the Natura project of the University of Minho. For spellings that no list holds, rules respell a word the modern way before it is looked up again:
@@ -59,7 +61,7 @@ The Internet Archive often holds more than one scan of a book, from different li
 | `languages` | The languages of the text, as codes, the language of most of it first; those the text's commonest words show when they differ from the source's |
 | `entryType`, `referenceKey` | The BibTeX entry type, and the work's key in PollisReferences |
 | `summary`, `summarySource` | A few sentences on the work, and where they come from |
-| `[scan]` | `archive`, `gutenberg`, or `sha256` and `path` for a PDF; `offset`, the difference between scan and printed pages |
+| `[scan]` | `archive`, `gutenberg`, `sha256` and `path` for a PDF, or `transcription`, the folder or image, for pages Transcribe a Document read; `offset`, the difference between scan and printed pages |
 | `[[contents]]` | Each entry's `label` and `pages` |
 | `[[words]]` | The work's own words, each a `word` |
 | `[[glossary]]` | Each `term`, with its translation under each language code |
@@ -91,8 +93,8 @@ A snippet is one TOML file in the `snippets` folder of its work, named after its
 
 The record and snippets are a few kilobytes each. The source folder is large: the page images of a volume take a hundred megabytes or more, and they can be downloaded again from the source.
 
-## Limits of OCR Files and Snippets
-The checks are for printed text in a script with a Hunspell dictionary, whose scan already has its text. A page that is only an image needs OCR before it can be read here, and an inscription in an ancient script needs an OCR or a vision model that reads that script. A misread that is itself a real word passes the dictionary; a second scan or the language model may find it. A translation is made by a local model and can be wrong in a sentence, which is why each translation is labelled with its model and the date it was made.
+## Limits of Check and Correct a Transcription
+The dictionaries are for a language of today or of the last centuries: a medieval text, with its abbreviations and its own spellings, is checked by the confidence of its reading. A page that is only an image has to be read first, by Transcribe a Document or by OCR. A word read wrong with a high confidence, in a language without a dictionary, is marked by nothing. A misread that is itself a real word passes the dictionary; a second scan or the language model may find it. A translation is made by a local model and can be wrong in a sentence, which is why each translation is labelled with its model and the date it was made.
 
 ## See Also
 - [Overview](overview.md)

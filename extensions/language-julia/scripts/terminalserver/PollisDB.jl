@@ -6,7 +6,7 @@
 """
     PollisDB
 
-Pollis' bridge between the Julia REPL and the Databases view, loaded when the REPL starts. A
+Pollis' bridge between the Julia REPL and the SQL pane, loaded when the REPL starts. A
 connection shows up in the view once it is handed to PollisDB: `PollisDB.show(con)` for any
 connection you opened yourself, `register` for the saved connections the view connects. PollisDB
 then writes a JSON snapshot of its schemas, tables and columns to `SESSIONS`, which the view
@@ -56,7 +56,7 @@ const DUCKDB_HOME = joinpath(homedir(), ".pollis", "duckdb")
 const FTS = joinpath(DUCKDB_HOME, "fts.duckdb_extension")
 
 
-"""The id of the built-in database's saved profile in the Databases view."""
+"""The id of the built-in database's saved profile in the SQL pane."""
 const BUILTIN = "pollis"
 
 """PollisDatasets.jl, whose datasets `build` makes the built-in database from."""
@@ -217,11 +217,11 @@ Transcription, a copy Pollis makes after each change of `~/.pollis/atr/PollisATR
 """
 const ATR_DB = joinpath(homedir(), ".pollis", "databases", "PollisATR.duckdb")
 
-"""The folder of the snapshots, one `<id>.<window>.json` per connection, watched by the Databases view."""
+"""The folder of the snapshots, one `<id>.<window>.json` per connection, watched by the SQL pane."""
 const SESSIONS = joinpath(homedir(), ".pollis", "databases", "sessions")
 
 """
-A connection shown in the Databases view, the name it is shown with, and the schemas whose tables were read when
+A connection shown in the SQL pane, the name it is shown with, and the schemas whose tables were read when
 opened in the view, of a database too large to read whole (`LAZY_TABLES`).
 """
 struct Entry
@@ -234,7 +234,7 @@ Entry(con, name::AbstractString) = Entry(con, name, Set{String}())
 const CONNECTIONS = Dict{String,Entry}()
 const COUNTER = Ref(0)
 
-# The Pollis window whose REPL this is: each window's Databases view shows only the snapshots of its own REPL.
+# The Pollis window whose REPL this is: each window's SQL pane shows only the snapshots of its own REPL.
 const WINDOW = get(ENV, "POLLIS_WINDOW", "")
 snapshot_path(id::AbstractString) = joinpath(SESSIONS, isempty(WINDOW) ? "$id.json" : "$id.$WINDOW.json")
 
@@ -305,7 +305,7 @@ function odbc_catalog(con)
 end
 
 """
-The number of tables above which the Databases view lists the schemas of a PostgreSQL database first, and reads the
+The number of tables above which the SQL pane lists the schemas of a PostgreSQL database first, and reads the
 tables of a schema when it is opened: WRDS, for one, holds thousands of tables in hundreds of schemas.
 """
 const LAZY_TABLES = 500
@@ -413,7 +413,7 @@ end
 """Write the snapshot of connection `id`, or of its introspection error. Written atomically."""
 function write_snapshot(id::AbstractString, entry::Entry)
     snapshot = Dict{String,Any}("id" => id, "name" => entry.name, "engine" => engine(entry.con), "updated" => string(now()), "pid" => getpid(), "window" => WINDOW)
-    # The Shared Session, whose hover in the Databases view says what is attached to it
+    # The Shared Session, whose hover in the SQL pane says what is attached to it
     entry.con === SQL_CONNECTION[] && (snapshot["shared"] = true)
     try
         snapshot["schemas"] = introspect(entry.con; opened = entry.opened)
@@ -432,7 +432,7 @@ end
 """
     register(id, con; name = "")
 
-Show `con` in the Databases view as the connection of its saved profile `id`.
+Show `con` in the SQL pane as the connection of its saved profile `id`.
 """
 function register(id::AbstractString, con; name::AbstractString = "")
     entry = Entry(con, name)
@@ -444,7 +444,7 @@ end
 """
     show(con; name = "<engine> Connection")
 
-Show `con`, a DBInterface connection to DuckDB, an ODBC data source, PostgreSQL or SQLite, in the Databases view, and
+Show `con`, a DBInterface connection to DuckDB, an ODBC data source, PostgreSQL or SQLite, in the SQL pane, and
 return it. Showing it again renames it and re-reads its schemas.
 
 ```julia
@@ -476,7 +476,7 @@ end
 """
     open_schema(id, schema)
 
-Read the tables of `schema` of the connection shown as `id`, a database whose schemas the Databases view lists first,
+Read the tables of `schema` of the connection shown as `id`, a database whose schemas the SQL pane lists first,
 and show them below the schema; they are read again on each refresh.
 """
 function open_schema(id::AbstractString, schema::AbstractString)
@@ -490,7 +490,7 @@ end
     disconnect(id)
     disconnect(con)
 
-Close the connection shown as `id`, or the connection `con`, and remove it from the Databases view.
+Close the connection shown as `id`, or the connection `con`, and remove it from the SQL pane.
 """
 function disconnect(con)
     id = findfirst(e -> e.con === con, CONNECTIONS)
@@ -585,8 +585,8 @@ builtins() = filter(isfile, [DATASETS_DB, RSS_DB, JOURNALS_DB, (brought("PollisB
 
 Open the DuckDB database `path` with the engine of Pollis and return it, ready for
 `DBInterface.execute`. The built-in databases are attached read-only as `PollisDatasets`,
-`PollisRSS`, `PollisJournals`, `PollisReferences`, `PollisBenchmarks` and `PollisDocuments`, and the fts extension, full-text search, is loaded. The connection is shown in the Databases
-view as `name`. DuckDB never downloads extensions here: those that Pollis brings are all there is.
+`PollisRSS`, `PollisJournals`, `PollisReferences`, `PollisBenchmarks` and `PollisDocuments`, and the fts extension, full-text search, is loaded. The connection is shown in the SQL
+pane as `name`. DuckDB never downloads extensions here: those that Pollis brings are all there is.
 
 ```julia
 con = PollisDB.connect()
@@ -701,13 +701,13 @@ function query_tables(query::AbstractString; tables...)
     end
 end
 
-"""The connection of the REPL, Shared Session in the Databases view: the Pollis REPL terminal, `sql` and `publish` share it."""
+"""The connection of the REPL, Shared Session in the SQL pane: the Pollis REPL terminal, `sql` and `publish` share it."""
 const SQL_CONNECTION = Ref{Any}(nothing)
 
-"""Whether this Julia is the kernel of a notebook, whose connection the Databases view does not show."""
+"""Whether this Julia is the kernel of a notebook, whose connection the SQL pane does not show."""
 const NOTEBOOK = Ref(false)
 
-"""Statements that change what the Databases view shows, and the rows a `Table` holds."""
+"""Statements that change what the SQL pane shows, and the rows a `Table` holds."""
 const CHANGING = r"\b(create|drop|alter|attach|detach|insert|update|delete|copy|import)\b"i
 
 """How many queries of `sql` have changed tables: a `Table` reads its rows again when the count has moved since."""
@@ -958,7 +958,7 @@ function serve_client(io, token::AbstractString)
 end
 
 """
-Run `query` for the Pollis REPL terminal (`pollis_query`), and log it in the History of the Databases view
+Run `query` for the Pollis REPL terminal (`pollis_query`), and log it in the History of the SQL pane
 without its `name :=`; return `("ok", the result drawn in width characters)` or `("error", the error)`, or
 `("julia", "")` when `query` is Julia code (`is_sql`), which runs in the Julia REPL.
 """
@@ -994,7 +994,7 @@ function terminal_query(query::AbstractString, width::Integer)
 end
 
 """
-What is attached to the Shared Session through the quack extension, for its hover in the Databases view: `("ok", json)`
+What is attached to the Shared Session through the quack extension, for its hover in the SQL pane: `("ok", json)`
 with one entry for each client attached, the duckdb> terminal or a notebook, `query`, its last query, `running`, and
 `seconds` since it began; or `("error", the error)`. Read on a connection of its own, so that it never waits for a
 query of the REPL.
@@ -1092,7 +1092,7 @@ function sql(query::AbstractString; con = nothing)
         result === nothing ? NamedTuple() : Tables.columntable(result)
     end
     columns = lock(run, SQL_LOCK)
-    # Statements such as CREATE TABLE change what the Databases view shows, and the rows of tables.
+    # Statements such as CREATE TABLE change what the SQL pane shows, and the rows of tables.
     if occursin(CHANGING, query)
         GENERATION[] += 1
         refresh()
@@ -1106,7 +1106,7 @@ end
 Run `query`, one statement, into the table `name` of the connection's database in memory, made again if it is there,
 and return it as a `Table`: Julia reads it as a Tables.jl table, and SQL takes it by its name, in an interpolation too.
 In an SQL cell of a Julia notebook, `feeds := SELECT * FROM PollisRSS.feeds` does the same. The table is an ordinary
-one, not a temporary one, so that whatever reads the connection's tables sees it, the Databases view among them; it
+one, not a temporary one, so that whatever reads the connection's tables sees it, the SQL pane among them; it
 goes with the connection, as the database in memory does.
 
 ```julia
@@ -1167,7 +1167,7 @@ complete(query::AbstractString) = blank(query) || blank(last(pieces(query)))
 """
 The words that start a statement of SQL. In the Pollis REPL terminal, input that starts with one of them and a blank, after
 blanks and comments, is SQL, as is one that starts with `name :=`; any other is Julia. A name that is both, such as
-`describe`, `values` or `show`, is Julia when `(` follows it. The History of the Databases view tells them apart in
+`describe`, `values` or `show`, is Julia when `(` follows it. The History of the SQL pane tells them apart in
 the same way (duckdbSql.ts, isSql).
 """
 const SQL_WORDS = Set(["select", "with", "from", "create", "insert", "update", "delete", "drop", "alter", "copy",
@@ -1498,7 +1498,7 @@ end
 """`name :=` at the start of a statement, after blanks and comments: the statement makes the table `name`."""
 const ASSIGNMENT = r"^(?<lead>(?:\s|--[^\n]*(?:\n|$)|/\*.*?\*/)*)(?<name>[A-Za-z_][A-Za-z0-9_]*)\s*:=(?<query>.*)$"s
 
-"""The log of the duckdb> terminal and of the notebooks, which the History of the Databases view reads."""
+"""The log of the duckdb> terminal and of the notebooks, which the History of the SQL pane reads."""
 const QUERY_LOG = joinpath(DUCKDB_HOME, "query_log.jsonl")
 
 """Add to `QUERY_LOG` the queries of an SQL cell of the notebook `file`, begun at `begun`."""
@@ -1579,7 +1579,7 @@ that starts with `name :=`, such as `feeds := SELECT * FROM PollisRSS.feeds`, ma
 table `feeds`, as `sql("feeds", query)` does, and binds the Julia variable `feeds` to it, a `Table`. While the
 window's Julia REPL runs, its Shared Session is attached as `SharedSession`: `SELECT * FROM SharedSession.stock_returns`
 reads a table made in the REPL, and `CREATE TABLE SharedSession.results AS ...` makes one there. The cell's
-statements, without their `name :=`, are logged in the History of the Databases view, with the notebook `file`.
+statements, without their `name :=`, are logged in the History of the SQL pane, with the notebook `file`.
 """
 function cell(code::AbstractString; file::AbstractString = "")
     begun = now(UTC)
@@ -1632,7 +1632,7 @@ const VALUE_LENGTH = 200
 """
     notebook_state()
 
-What the connection of this notebook holds, as JSON, for the SQL Workspace of the Databases pane, or `nothing`
+What the connection of this notebook holds, as JSON, for the SQL Workspace of the SQL pane, or `nothing`
 while no query of `sql` has run since the last call. It is the state that Pollis reads of each SQL> terminal and DuckDB
 SQL notebook (`IShellState` and `ShellState.read`, in duckdbShellState.ts), with the same queries: tables and views,
 those made or changed since the last call marked, variables, macros and the databases the user attached. Its extensions
@@ -1736,7 +1736,7 @@ function publish(table, name::AbstractString; con = nothing)
             Base.invokelatest(DuckDB.unregister_table, con, INCOMING)
         end
     end
-    # The copy refreshed the Databases view while INCOMING was there; once more, without it
+    # The copy refreshed the SQL pane while INCOMING was there; once more, without it
     refresh()
     return table
 end

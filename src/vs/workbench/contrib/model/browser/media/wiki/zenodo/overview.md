@@ -1,6 +1,6 @@
 # Zenodo Repository: Overview
 
-The Zenodo Repository page, from Explore > Access Data Sources > Zenodo Repository, searches Zenodo for datasets, trained models, software and publications, and downloads the files of the records picked.
+The Zenodo Repository page, from Explore > Online Data Sources > Zenodo Repository, searches Zenodo for datasets, trained models, software and publications, and downloads the files of the records picked.
 
 ## What Zenodo Holds
 

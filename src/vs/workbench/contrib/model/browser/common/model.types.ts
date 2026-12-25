@@ -160,6 +160,8 @@ export interface IModelAction {
 	 * Transcribe a Document. Only a command an action of the panel names is run.
 	 */
 	readonly command?: string;
+	/** The id of an input whose value the command is given, a file's as its full path. */
+	readonly commandInput?: string;
 	/** List the action only for these model toggles. Default: all. */
 	readonly models?: string[];
 	/** List the action only while an input matches, as `id=a|b` or `id!=a|b`. */
@@ -226,7 +228,7 @@ export interface IModelInput {
 	readonly playInterval?: number;
 	readonly playRepeat?: boolean;
 	/**
-	 * Of a `library` input: the name of the connection of the Databases view whose libraries (schemas) are its choices,
+	 * Of a `library` input: the name of the connection of the SQL pane whose libraries (schemas) are its choices,
 	 * as the code of a step shows it (`PollisDB.show(con; name = "WRDS")`). A `table` input's choices are the tables of
 	 * the library chosen in the input `of`; a `columns` input's, tick boxes, the columns of the table chosen in `of`, its
 	 * value those ticked joined by commas, or `*` when none is; a `column` input's, the columns of that table whose type

@@ -36,7 +36,6 @@
         "onNotebook:jupyter-notebook",
         "onCommand:language-julia.pollisTypesetMath",
         "onView:REPLVariables",
-        "onView:julia-plot-navigator",
         "onView:julia-packages",
         "workspaceContains:Project.toml"
     ],
@@ -175,10 +174,6 @@
                 "title": "Julia: Interrupt Execution",
                 "icon": "$(debug-pause)",
                 "enablement": "julia.isEvaluating"
-            },
-            {
-                "command": "language-julia.show-plot-navigator",
-                "title": "Plots: Show Plots"
             },
             {
                 "command": "language-julia.show-plotpane",
@@ -1133,11 +1128,6 @@
                     ],
                     "markdownDescription": "Enable name hints for function parameters:\n```julia\nfoo(#= bar: =# 42)\n```"
                 },
-                "julia.focusPlotNavigator": {
-                    "type": "boolean",
-                    "default": false,
-                    "description": "Whether to automatically show the plot navigator when plotting."
-                },
                 "julia.useProgressFrontend": {
                     "type": "boolean",
                     "default": true,
@@ -1360,12 +1350,6 @@
                     "type": "tree",
                     "id": "REPLVariables",
                     "name": "Julia Workspace",
-                    "when": "julia.isActive"
-                },
-                {
-                    "type": "webview",
-                    "id": "julia-plot-navigator",
-                    "name": "Plots",
                     "when": "julia.isActive"
                 },
                 {

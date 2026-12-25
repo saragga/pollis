@@ -355,7 +355,7 @@ export interface IBrowserViewService {
 	getSelectedText(id: string): Promise<string>;
 
 	/**
-	 * POLLIS: finds where pages begin in the page loaded, such as the pages of OCR Files and Snippets in a Gutenberg ebook,
+	 * POLLIS: finds where pages begin in the page loaded, such as the pages of Check and Correct a Transcription in a Gutenberg ebook,
 	 * and from then on tells, by {@link onDynamicDidChangePageInView}, which of them is in view as the page is scrolled: the
 	 * last whose start is above the middle of the view. Each page is given by runs of its first words, any of which marks
 	 * its start, the earliest found after the start of the page before. Again after each load.

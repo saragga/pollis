@@ -262,7 +262,7 @@ function pageHtml(): string {
 		usingSection: localize('journalMetrics.usingSection', "Using the Metrics"),
 		usingTags: localize('journalMetrics.usingTags', "<b>Tags:</b> each item of a journal on the RSS Feeds page and the welcome page has a tag with the journal's Norwegian level, OpenAlex's 2-year mean citedness and, once imported, its SJR or Impact Factor quartile; the pointer on the tag shows every value, with its source and year."),
 		usingFilter: localize('journalMetrics.usingFilter', "<b>Journals filter:</b> on the RSS Feeds page, Academic, Leading and Open Access from the start; SJR Q1, SJR Q1-Q2 and SNIP Above 1 once SCImago or CWTS are imported."),
-		usingSql: localize('journalMetrics.usingSql', "<b>SQL:</b> the metrics and journal_metrics views of PollisJournals have every row imported, and norwegian_levels every level since 2004. Query them in an SQL&gt; terminal ({0}).", menuPath(localize('journalMetrics.duckdbPath', "Databases > New SQL REPL"))),
+		usingSql: localize('journalMetrics.usingSql', "<b>SQL:</b> the metrics and journal_metrics views of PollisJournals have every row imported, and norwegian_levels every level since 2004. Query them in an SQL&gt; terminal ({0}).", menuPath(localize('journalMetrics.duckdbPath', "SQL > New SQL REPL"))),
 		licence: localize('journalMetrics.licence', "Downloaded for your own use: Pollis keeps its copy on this computer, and never shares it."),
 	};
 	const builtIn: ISourceText[] = [
@@ -495,7 +495,7 @@ registerAction2(class extends Action2 {
 		super({
 			id: JOURNAL_METRICS_COMMAND_ID,
 			title: localize2('journalMetrics.action', "Journal Metrics"),
-			category: localize2('databases.category', "Databases"),
+			category: localize2('databases.category', "SQL"),
 			f1: true,
 			menu: [{ id: DatabaseConnectionContextMenu, when: ContextKeyExpr.and(DatabaseItemKind.isEqualTo('connection'), DatabaseItemId.isEqualTo(JOURNALS_DATABASE_ID)), group: '4_import', order: 0 }],
 		});

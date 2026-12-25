@@ -45,6 +45,7 @@ import { getVoiceLanguage, getVoiceWriteIn, setVoiceLanguage, setVoiceWriteIn } 
 import { IFileDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
 import { joinPath } from '../../../../../base/common/resources.js';
 import { URI } from '../../../../../base/common/uri.js';
+import { untildify } from '../../../../../base/common/labels.js';
 import { findPollisCabinet, NEW_POLLIS_CABINET_COMMAND_ID, PollisCabinetFolder, pollisCabinetFolder, pollisCabinetFolderPath } from '../../../pollisCabinet/browser/pollisCabinet.contribution.js';
 import { juliaString } from '../../../databases/common/databaseDrivers.js';
 import { IRequestService } from '../../../../../platform/request/common/request.js';
@@ -99,7 +100,7 @@ type ScaffoldWebviewMessage =
 	| { command: 'openWiki'; target: string }
 	| { command: 'openUrl'; url: string }
 	| { command: 'openSeeAlso'; target: string }
-	| { command: 'openActionCommand'; target: string }
+	| { command: 'openActionCommand'; target: string; value?: string }
 	| { command: 'openDataset'; id: string }
 	| { command: 'runCode'; target: 'newFile' | 'juliaRepl' | 'notebook' | 'pluto' | 'duckdbRepl'; code: string; setup?: string; language?: string; before?: IStepsRunMessage['before']; stepCode?: boolean; name?: string; box?: string; scattered?: boolean }
 	| { command: 'colorize'; code: string; target?: string; language?: string }
@@ -292,7 +293,7 @@ export function registerScaffoldWebviewHandlers(
 	};
 	const apiKey = apiKeyProvider ? createApiKeyWiring(webviewInput.webview, apiKeyProvider, secretStorageService, quickInputService, webviewService) : undefined;
 	// The file inputs and the views of the steps of a Time Arrow panel
-	// The inputs filled from a connection of the Databases view
+	// The inputs filled from a connection of the SQL pane
 	const connectionInputs = createConnectionInputsWiring(webviewInput.webview, disposables, data, databaseConnectionsService, commandService);
 	const stepFiles = createStepFilesWiring(webviewInput.webview, disposables, data, fileService, pathService, workspaceContextService, configurationService, fileDialogService, requestService, commandService);
 
@@ -534,8 +535,11 @@ export function registerScaffoldWebviewHandlers(
 			}
 			case 'openActionCommand': {
 				// A card of Next Steps that opens another panel: only a command an action of the panel names is run
-				if (data.actionGroups?.some(group => group.actions.some(action => action.command === msg.target))) {
-					await commandService.executeCommand(msg.target);
+				const action = data.actionGroups?.flatMap(group => group.actions).find(action => action.command === msg.target);
+				if (action?.command) {
+					// The path of a file from the home folder (~) in full, as the panel's code expands it
+					const value = action.commandInput && typeof msg.value === 'string' ? untildify(msg.value, (await pathService.userHome({ preferLocal: true })).fsPath) : undefined;
+					await commandService.executeCommand(action.command, ...(value ? [value] : []));
 				}
 				break;
 			}

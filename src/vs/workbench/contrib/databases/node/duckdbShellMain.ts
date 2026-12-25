@@ -324,7 +324,7 @@ async function main(): Promise<void> {
 	for (const note of await shell.prepare()) {
 		console.log(note);
 	}
-	// What the shell holds, for the DuckDB REPL and Extensions views of the Databases pane: written now and after each command
+	// What the shell holds, for the DuckDB REPL and Extensions views of the SQL pane: written now and after each command
 	const state = new ShellState(connection, process.argv[2] || '');
 	await state.update();
 	process.on('exit', () => state.remove());

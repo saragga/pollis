@@ -88,7 +88,7 @@ function buildActionsJs(data: IScaffoldPanelData): string {
 			const codeTitle = a.codeTitle !== undefined ? `, codeTitle: '${jsEscape(a.codeTitle)}'` : '';
 			// A card that runs a command of Pollis, as one opening another panel, has no code
 			if (a.command) {
-				return `\t\t\t{ id: '${jsEscape(a.id)}', label: '${jsEscape(a.label)}', desc: '${jsEscape(a.desc)}'${models}${when}, command: '${jsEscape(a.command)}', code: function() { return ''; } }`;
+				return `\t\t\t{ id: '${jsEscape(a.id)}', label: '${jsEscape(a.label)}', desc: '${jsEscape(a.desc)}'${models}${when}, command: '${jsEscape(a.command)}'${a.commandInput ? `, commandInput: '${jsEscape(a.commandInput)}'` : ''}, code: function() { return ''; } }`;
 			}
 			return `\t\t\t{ id: '${jsEscape(a.id)}', label: '${jsEscape(a.label)}', desc: '${jsEscape(a.desc)}'${models}${when}${perModel}${language}${codeTitle}, code: function() { return ${codeLinesJs(a.code)}; } }`;
 		}).join(',\n');

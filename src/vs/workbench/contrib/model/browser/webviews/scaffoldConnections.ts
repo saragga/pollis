@@ -7,13 +7,13 @@ import { localize } from '../../../../../nls.js';
 import { IModelInput } from '../common/model.types.js';
 
 /**
- * The inputs of a panel filled from a connection of the Databases view (see `IModelInput.connection`): a library of the
+ * The inputs of a panel filled from a connection of the SQL pane (see `IModelInput.connection`): a library of the
  * connection, a table of the library chosen, the columns of the table chosen as tick boxes, and one of its columns. The
  * panel's handler (handlers/scaffoldConnections.ts) sends their choices as the connection is read, and again when it
  * changes; each input reads like any other, `{{id}}` in the code being the name chosen, or the columns ticked.
  */
 
-/** Whether `input` is filled from a connection of the Databases view. */
+/** Whether `input` is filled from a connection of the SQL pane. */
 export function isConnectionInput(input: IModelInput): boolean {
 	return input.kind === 'library' || input.kind === 'table' || input.kind === 'columns' || input.kind === 'column';
 }

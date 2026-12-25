@@ -92433,6 +92433,28 @@
 			]
 		},
 		{
+			"id": "interactiveMaps",
+			"title": "Interactive Maps",
+			"description": "Place · Features · Colour by Column",
+			"commands": [
+				"pollis.explore.interactiveMaps"
+			],
+			"keys": [
+				"MLC2026a",
+				"Ero2026a",
+				"OMTC2026a",
+				"RM2026a",
+				"DDBL2026b",
+				"Qui2023c",
+				"HW2008a",
+				"BFUY2014a",
+				"RM2019a",
+				"M2016a",
+				"BDDGH...2016a",
+				"OSMF2026a"
+			]
+		},
+		{
 			"id": "jdp",
 			"title": "Jump-Diffusion Processes",
 			"description": "Compound Poisson · Gaussian Jumps · Custom Rate",

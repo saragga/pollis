@@ -123,7 +123,7 @@ export class PollisDatasetsNotificationContribution extends Disposable implement
 		const message = added.length === 1
 			? localize('pollis.datasetAdded', "A new dataset in PollisDatasets: {0}. It is a table of the built-in database, and is loaded in Julia with dataset(\"{1}\").", added[0].title, added[0].id)
 			: localize('pollis.datasetsAdded', "{0} new datasets in PollisDatasets. Each is a table of the built-in database, and is loaded in Julia with dataset(\"id\").", added.length);
-		const choices = [{ label: localize('pollis.openDatabases', "Open Databases View"), run: () => this.commandService.executeCommand(DATABASES_VIEW_COMMAND) }];
+		const choices = [{ label: localize('pollis.openDatabases', "Open SQL Pane"), run: () => this.commandService.executeCommand(DATABASES_VIEW_COMMAND) }];
 		if (added.length > 1) {
 			choices.unshift({ label: localize('pollis.showDatasets', "Show Datasets"), run: () => this.showDatasets(added) });
 		}
@@ -132,7 +132,7 @@ export class PollisDatasetsNotificationContribution extends Disposable implement
 	}
 
 	/**
-	 * Lists the new `datasets` with their ids; picking one opens the Databases view, where it is a table.
+	 * Lists the new `datasets` with their ids; picking one opens the SQL pane, where it is a table.
 	 */
 	private async showDatasets(datasets: IPollisDataset[]): Promise<void> {
 		const items: IQuickPickItem[] = datasets.map(d => ({ label: d.title, description: `dataset("${d.id}")` }));

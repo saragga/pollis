@@ -107,7 +107,7 @@ registerAction2(class extends Action2 {
 		super({
 			id: BRITANNICA_COMMAND_ID,
 			title: localize2('britannica.action', "Britannica Through the Editions"),
-			category: localize2('databases.category', "Databases"),
+			category: localize2('databases.category', "SQL"),
 			menu: [
 				// In the Command Palette while a toolbox brings PollisBritannica: the Historical Geography Toolbox, whose menu opens the page
 				{ id: MenuId.CommandPalette, when: ContextKeyExpr.has(toolboxDatabaseContextKey('PollisBritannica')) },

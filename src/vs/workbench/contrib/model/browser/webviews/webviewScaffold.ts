@@ -2795,7 +2795,7 @@ ${parts.inputsChangedJs ?? ''}			if (panelAction && !panelEditing && document.ge
 			actions.forEach(function(a) {
 				var btn = rightPanel.querySelector('[data-id="' + a.id + '"]');
 				// A card with a command of Pollis, as one opening another panel, runs it in place of showing code
-				if (btn) { btn.addEventListener('click', function() { if (a.command) { vscode.postMessage({ command: 'openActionCommand', target: a.command }); } else { renderRightCode(a, actions, title); } }); }
+				if (btn) { btn.addEventListener('click', function() { if (a.command) { vscode.postMessage({ command: 'openActionCommand', target: a.command, value: a.commandInput ? inputRaw(a.commandInput) : undefined }); } else { renderRightCode(a, actions, title); } }); }
 			});
 		}
 

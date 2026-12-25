@@ -11,7 +11,7 @@
 // and last parts (German, Dutch), which a stem has or an affix gives it. It reads the files of LibreOffice's
 // dictionaries: flags of one character, two characters, numbers or UTF-8, aliases of flags, conversions of the input,
 // and words that need an affix, are only in compounds or are forbidden. It only says whether a word is in the
-// dictionary: OCR Files and Snippets uses it to flag the words a scan may have misread (ocrFiles.ts).
+// dictionary: Check and Correct a Transcription uses it to flag the words a scan may have misread (ocrFiles.ts).
 
 /** An affix: a prefix or a suffix, the flag of the stems that take it, what it strips and adds, and on what condition. */
 interface IAffix {

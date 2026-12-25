@@ -10,7 +10,7 @@ import { InstantiationType, registerSingleton } from '../../../../platform/insta
 import { IUtilityProcessWorkerWorkbenchService } from '../../../services/utilityProcess/electron-browser/utilityProcessWorkerWorkbenchService.js';
 import { IOcrCheck, IOcrCopy, IOcrDisagreement, IOcrEbookPages, IOcrExtract, IOcrFiles, IOcrFilesService, IOcrFlagCount, IOcrFlagged, IOcrPage, IOcrProgress, IOcrScanSize, IOcrSourceInfo } from '../common/ocrFiles.js';
 
-/** The downloads and checks of OCR Files and Snippets, which a utility process does: started when first asked, and again when it has ended. */
+/** The downloads and checks of Check and Correct a Transcription, which a utility process does: started when first asked, and again when it has ended. */
 class OcrFilesService extends Disposable implements IOcrFilesService {
 
 	declare readonly _serviceBrand: undefined;
@@ -52,6 +52,10 @@ class OcrFilesService extends Disposable implements IOcrFilesService {
 
 	async openPdf(folder: string, info: string): Promise<IOcrSourceInfo> {
 		return (await this.get()).proxy.openPdf(folder, info);
+	}
+
+	async openTranscription(path: string, folder: string): Promise<IOcrSourceInfo | undefined> {
+		return (await this.get()).proxy.openTranscription(path, folder);
 	}
 
 	async fingerprint(path: string): Promise<string> {

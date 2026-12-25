@@ -10,7 +10,7 @@
 | Any Journal | | Nothing |
 | 2-Year Mean Citedness Above | OpenAlex's measure, close to an impact factor | Nothing |
 | Norwegian register's levels | The PollisJournals database | The database |
-| SJR quartiles | SCImago's file | Databases: Import Journal Metrics... |
+| SJR quartiles | SCImago's file | SQL: Import Journal Metrics... |
 
 The last two are checked on the articles listed, not in the search itself, so a page of results may shrink.
 

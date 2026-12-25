@@ -5,8 +5,8 @@
 
 // allow-any-unicode-comment-file
 
-// The work of OCR Files and Snippets (../common/ocrFiles.ts) that the page leaves to a process of its own: downloading
-// a work's source into its folder, ~/.pollis/works/<id>/source, reading the words of its pages, and checking them
+// The work of Check and Correct a Transcription (../common/ocrFiles.ts) that the page leaves to a process of its own: downloading
+// a work's source into its folder, ~/.pollis/works/<id>/source, or copying there what Transcribe a Document read, reading the words of its pages, and checking them
 // against the dictionaries of its languages.
 //
 // The source folder holds `source.json`, what the source is and what it gave; `printed.json`, the printed number of
@@ -18,11 +18,11 @@
 // period whose spelling no list holds is looked up again spelled by the rules of the reforms since.
 
 import { createHash } from 'crypto';
-import { createReadStream, promises as fs } from 'fs';
+import { constants, createReadStream, promises as fs } from 'fs';
 import { homedir } from 'os';
 import { gunzipSync } from 'zlib';
 import { Emitter } from '../../../../base/common/event.js';
-import { join } from '../../../../base/common/path.js';
+import { basename, dirname, extname, join } from '../../../../base/common/path.js';
 import { IOcrCheck, IOcrContentsEntry, IOcrCopy, IOcrDisagreement, IOcrEbookPages, IOcrExtract, IOcrFiles, IOcrFlagCount, IOcrFlagged, IOcrPage, IOcrProgress, IOcrScanSize, IOcrSourceInfo, IOcrWord, OcrFlag } from '../common/ocrFiles.js';
 import { Hunspell } from './hunspell.js';
 
@@ -31,6 +31,11 @@ const ARCHIVE = 'https://archive.org';
 const IMAGE_WIDTH = 1000;
 /** A word the dictionaries know is marked in the Read step when the OCR's confidence in it is below this, not extracted for correction. */
 const LOW_CONFIDENCE = 20;
+/**
+ * The same for a word Seshat.jl read, whose confidences are nearly all above 90: on the seven pages of Leipzig, Ms 758,
+ * 8 words of 100 are below it, and two in three of them differ from the pages' benchmark.
+ */
+const LOW_TRANSCRIPTION_CONFIDENCE = 95;
 /** The characters of a page of a Gutenberg ebook, which has no pages of its own. */
 const GUTENBERG_PAGE = 3000;
 /** The most suggestions given for a word. */
@@ -176,11 +181,13 @@ interface IStoredPage {
 	readonly width: number;
 	readonly height: number;
 	readonly words: IStoredWord[];
+	/** The file of the page's image in the folder `images`, when it is not `<page>.jpg`: a PNG a transcription was read from. */
+	readonly image?: string;
 }
 
 /** What a source folder's source.json says. */
 interface ISourceRecord {
-	readonly kind: 'archive' | 'gutenberg' | 'pdf';
+	readonly kind: 'archive' | 'gutenberg' | 'pdf' | 'transcription';
 	readonly identifier: string;
 	readonly info: IOcrSourceInfo;
 }
@@ -195,7 +202,7 @@ interface ITextWord {
 	readonly confidence?: number;
 }
 
-/** The OCR Files process: the methods of IOcrFiles, for the page (../browser/ocrFilesPage.ts). */
+/** The process of Check and Correct a Transcription: the methods of IOcrFiles, for the page (../browser/ocrFilesPage.ts). */
 export class OcrFiles implements IOcrFiles {
 
 	private readonly _onDidProgress = new Emitter<IOcrProgress>();
@@ -376,6 +383,44 @@ export class OcrFiles implements IOcrFiles {
 		return info;
 	}
 
+	async openTranscription(path: string, folder: string): Promise<IOcrSourceInfo | undefined> {
+		const pages = await transcribedPages(path);
+		if (!pages.length) {
+			return undefined;
+		}
+		// Already read, and nothing transcribed since
+		const read = await fs.stat(join(folder, 'source.json')).then(stat => stat.mtimeMs, () => 0);
+		if (read > Math.max(...pages.map(page => page.time))) {
+			const { info } = await sourceOf(folder);
+			if (info.pages === pages.length) {
+				return info;
+			}
+		}
+		for (const name of ['pages', 'images']) {
+			await fs.rm(join(folder, name), { recursive: true, force: true });
+			await fs.mkdir(join(folder, name), { recursive: true });
+		}
+		for (const [index, { image, page, name }] of pages.entries()) {
+			const copy = `${String(index + 1).padStart(4, '0')}${extname(image).toLowerCase()}`;
+			// A clone where the disk can make one, which takes no more room
+			const copied = await fs.copyFile(image, join(folder, 'images', copy), constants.COPYFILE_FICLONE).then(() => true, () => false);
+			const words = transcribedWords(page, await transcribedXml(join(dirname(name), 'transcription'), image));
+			const file = pageFile(folder, index + 1);
+			this.pageCache.delete(file);
+			await fs.writeFile(file, JSON.stringify({ width: page.width, height: page.height, words, image: copied ? copy : undefined } satisfies IStoredPage));
+		}
+		await fs.writeFile(join(folder, 'printed.json'), JSON.stringify(pageLabels(pages.map(({ image }) => basename(image, extname(image))))));
+		const info: IOcrSourceInfo = {
+			languages: [],
+			pages: pages.length,
+			contents: [],
+			images: true,
+			textLanguages: await textLanguages(folder, pages.length),
+		};
+		await fs.writeFile(join(folder, 'source.json'), JSON.stringify({ kind: 'transcription', identifier: '', info } satisfies ISourceRecord));
+		return info;
+	}
+
 	async fingerprint(path: string): Promise<string> {
 		const hash = createHash('sha256');
 		for await (const chunk of createReadStream(path)) {
@@ -390,8 +435,8 @@ export class OcrFiles implements IOcrFiles {
 		const source = await sourceOf(folder);
 		const stored = await this.storedPage(folder, page);
 		const printed = (await this.printedPages(folder))[page - 1] || undefined;
-		const words = await this.checkWords(stored.words.map(word => ({ text: word.t, confidence: word.c })), check);
-		let image: string | undefined = imageFile(folder, page);
+		const words = await this.checkWords(stored.words.map(word => ({ text: word.t, confidence: word.c })), check, lowConfidence(source));
+		let image: string | undefined = imageFile(folder, page, stored);
 		if (!await exists(image)) {
 			image = fetchImage && source.kind === 'archive' ? await this.fetchImage(source.identifier, folder, page).catch(() => undefined) : undefined;
 		}
@@ -445,7 +490,7 @@ export class OcrFiles implements IOcrFiles {
 		const { stored, text, words, flagged } = await this.flagged(folder, pages, check);
 		const images = [];
 		for (const { page, data } of stored) {
-			const image = imageFile(folder, page);
+			const image = imageFile(folder, page, data);
 			images.push({ page, image: await exists(image) ? image : source.kind === 'archive' ? await this.fetchImage(source.identifier, folder, page).catch(() => undefined) : undefined, width: data.width, height: data.height });
 		}
 		// The first word of each page: where its text starts
@@ -466,7 +511,8 @@ export class OcrFiles implements IOcrFiles {
 
 	/**
 	 * The text of `pages` and its words to correct: those in no dictionary, and names, but not those the dictionaries know
-	 * that the OCR was unsure of, which are mostly read right, as Je and Il at the start of letters.
+	 * that the OCR was unsure of, which are mostly read right, as Je and Il at the start of letters. In a transcription of
+	 * Transcribe a Document they are mostly misread, and in a language without a dictionary the only words to correct.
 	 */
 	private async flagged(folder: string, pages: readonly number[], check: IOcrCheck) {
 		const source = await sourceOf(folder);
@@ -476,12 +522,12 @@ export class OcrFiles implements IOcrFiles {
 				stored.push({ page, data: await this.storedPage(folder, page) });
 			}
 		}
-		const { text, words } = joinPages(stored, await this.printedPages(folder));
-		const checked = await this.checkWords(words.map(word => ({ text: word.word, confidence: word.confidence })), check);
+		const { text, words } = joinPages(stored, await this.printedPages(folder), source.kind === 'transcription');
+		const checked = await this.checkWords(words.map(word => ({ text: word.word, confidence: word.confidence })), check, lowConfidence(source));
 		const flagged: IOcrFlagged[] = [];
 		words.forEach((word, index) => {
 			const flag = checked[index].flag;
-			if (flag && flag !== 'confidence') {
+			if (flag && (flag !== 'confidence' || source.kind === 'transcription')) {
 				flagged.push({ start: word.start, end: word.end, word: word.word, page: word.page, box: word.box, confidence: word.confidence, flag, suggestions: checked[index].suggestions ?? [] });
 			}
 		});
@@ -660,7 +706,7 @@ export class OcrFiles implements IOcrFiles {
 	// ---- The checks
 
 	/** The flag and the suggestions of each word, by the work's dictionaries, period, own words and the OCR's confidence. */
-	private async checkWords(words: readonly { readonly text: string; readonly confidence?: number }[], check: IOcrCheck): Promise<{ flag?: OcrFlag; suggestions?: string[] }[]> {
+	private async checkWords(words: readonly { readonly text: string; readonly confidence?: number }[], check: IOcrCheck, low = LOW_CONFIDENCE): Promise<{ flag?: OcrFlag; suggestions?: string[] }[]> {
 		const dictionaries = (await Promise.all(check.languages.map(language => this.dictionary(language)))).filter((dictionary): dictionary is Hunspell => !!dictionary);
 		const periodLists = (await Promise.all(PERIOD_LISTS.filter(list => check.languages.includes(list.language) && check.year !== undefined && check.year < list.before).map(list => this.periodList(list.name, list.url))))
 			.filter((dictionary): dictionary is Hunspell => !!dictionary);
@@ -687,13 +733,13 @@ export class OcrFiles implements IOcrFiles {
 			}
 			// A language without a dictionary: only the OCR's confidence
 			if (!dictionaries.length) {
-				return confidence !== undefined && confidence < LOW_CONFIDENCE ? { flag: 'confidence' } : {};
+				return confidence !== undefined && confidence < low ? { flag: 'confidence' } : {};
 			}
-			const key = `${word}\u0000${confidence !== undefined && confidence < LOW_CONFIDENCE ? 'low' : ''}`;
+			const key = `${word}\u0000${confidence !== undefined && confidence < low ? 'low' : ''}`;
 			let result = results.get(key);
 			if (!result) {
 				if (accepted(word)) {
-					result = confidence !== undefined && confidence < LOW_CONFIDENCE ? { flag: 'confidence' } : {};
+					result = confidence !== undefined && confidence < low ? { flag: 'confidence' } : {};
 				} else {
 					// A word with a capital and small letters after it, most often a name: Gauguin, Arles
 					result = { flag: /^\p{Lu}\p{Ll}/u.test(word) ? 'name' : 'dictionary', suggestions: suggestions(word, accepted) };
@@ -835,12 +881,196 @@ function pageFile(folder: string, page: number): string {
 	return join(folder, 'pages', `${String(page).padStart(4, '0')}.json`);
 }
 
-function imageFile(folder: string, page: number): string {
-	return join(folder, 'images', `${String(page).padStart(4, '0')}.jpg`);
+function imageFile(folder: string, page: number, stored?: IStoredPage): string {
+	return join(folder, 'images', stored?.image ?? `${String(page).padStart(4, '0')}.jpg`);
+}
+
+/** The confidence below which a word of the source is marked. */
+function lowConfidence(source: ISourceRecord): number {
+	return source.kind === 'transcription' ? LOW_TRANSCRIPTION_CONFIDENCE : LOW_CONFIDENCE;
 }
 
 async function exists(path: string): Promise<boolean> {
 	return fs.access(path).then(() => true, () => false);
+}
+
+/** A line of a page as Seshat.jl's `write_predictions` saves it: its points, `[x, y]`, on the page image. */
+interface ITranscribedLine {
+	readonly id: string;
+	readonly baseline?: readonly (readonly [number, number])[] | null;
+	readonly boundary?: readonly (readonly [number, number])[] | null;
+	readonly text: string;
+}
+
+/** A page as Seshat.jl's `write_predictions` saves it, `<image>.transcription.json`, its lines in reading order. */
+interface ITranscribedPage {
+	readonly image: string;
+	readonly width: number;
+	readonly height: number;
+	readonly lines: readonly ITranscribedLine[];
+}
+
+/** The end of the name of the file of a page's text that Transcribe a Document saves. */
+const TRANSCRIPTION_FILE = '.transcription.json';
+
+/**
+ * The pages transcribed of `path`, a folder of page images or one image, in the order of their names: each with its image,
+ * the file of its text and when that was written. A page read twice, on lines found and on lines of a file, has two such
+ * files: the later one is taken.
+ */
+async function transcribedPages(path: string): Promise<{ image: string; name: string; time: number; page: ITranscribedPage }[]> {
+	const stat = await fs.stat(path).catch(() => undefined);
+	if (!stat) {
+		return [];
+	}
+	const folder = stat.isDirectory() ? path : dirname(path);
+	const pages = new Map<string, { image: string; name: string; time: number; page: ITranscribedPage }>();
+	for (const file of (await fs.readdir(folder)).filter(file => file.endsWith(TRANSCRIPTION_FILE))) {
+		const name = join(folder, file);
+		const page = await fs.readFile(name, 'utf8').then(content => JSON.parse(content) as ITranscribedPage).catch(() => undefined);
+		if (typeof page?.image !== 'string' || !Array.isArray(page.lines)) {
+			continue;
+		}
+		const key = basename(page.image);
+		if (!stat.isDirectory() && key !== basename(path)) {
+			continue;
+		}
+		// The image where it was read, or beside the text when the folder was moved since
+		const image = await exists(page.image) ? page.image : join(folder, key);
+		const time = (await fs.stat(name)).mtimeMs;
+		if (time > (pages.get(key)?.time ?? -1)) {
+			pages.set(key, { image, name, time, page });
+		}
+	}
+	return [...pages.values()].sort((a, b) => basename(a.image).localeCompare(basename(b.image), 'en', { numeric: true }));
+}
+
+/** The words of a line in an ALTO or PAGE file, and the block of the page it is in. */
+interface IXmlLine {
+	readonly block: number;
+	readonly words: { readonly text: string; readonly box: [number, number, number, number]; readonly confidence?: number }[];
+}
+
+/** The lines, by id, of the ALTO or else the PAGE file that Transcribe a Document saved for `image` in `folder`; none when it saved neither. */
+async function transcribedXml(folder: string, image: string): Promise<Map<string, IXmlLine>> {
+	const stem = join(folder, basename(image, extname(image)));
+	const alto = await fs.readFile(`${stem}.alto.xml`, 'utf8').catch(() => undefined);
+	return alto !== undefined ? altoLines(alto) : pageLines(await fs.readFile(`${stem}.page.xml`, 'utf8').catch(() => ''));
+}
+
+/** The value of an attribute of an XML tag, given the tag's text. */
+function attribute(tag: string, name: string): string | undefined {
+	const value = new RegExp(`\\s${name}="(?<value>[^"]*)"`).exec(tag)?.groups?.value;
+	return value === undefined ? undefined : decodeEntities(value);
+}
+
+/** The lines of an ALTO file, by id, each `String` a word. */
+export function altoLines(xml: string): Map<string, IXmlLine> {
+	const lines = new Map<string, IXmlLine>();
+	let block = 0;
+	let line: IXmlLine | undefined;
+	for (const [tag, name] of xml.matchAll(/<(TextBlock|TextLine|String)\b[^>]*>/g)) {
+		if (name === 'TextBlock') {
+			block++;
+		} else if (name === 'TextLine') {
+			line = { block, words: [] };
+			lines.set(attribute(tag, 'ID') ?? '', line);
+		} else {
+			const [left, top, width, height] = ['HPOS', 'VPOS', 'WIDTH', 'HEIGHT'].map(key => Number(attribute(tag, key) ?? 0));
+			const confidence = attribute(tag, 'WC');
+			line?.words.push({ text: attribute(tag, 'CONTENT') ?? '', box: [left, top, left + width, top + height], confidence: confidence === undefined ? undefined : 100 * Number(confidence) });
+		}
+	}
+	return lines;
+}
+
+/** The lines of a PAGE file, by id, each `Word` a word but those of a space. */
+export function pageLines(xml: string): Map<string, IXmlLine> {
+	const lines = new Map<string, IXmlLine>();
+	let block = 0;
+	for (const [part, name] of xml.matchAll(/<(TextRegion)\b[^>]*>|<TextLine\b[^>]*>[\s\S]*?<\/TextLine>/g)) {
+		if (name) {
+			block++;
+			continue;
+		}
+		const words: IXmlLine['words'] = [];
+		for (const [word] of part.matchAll(/<Word\b[^>]*>[\s\S]*?<\/Word>/g)) {
+			// The word's own text, after those of its letters
+			const own = word.slice(word.lastIndexOf('</Glyph>') + 1);
+			const text = decodeEntities(/<Unicode>(?<text>[^<]*)<\/Unicode>/.exec(own)?.groups?.text ?? '');
+			const points = [...(/<Coords\b[^>]*\bpoints="(?<points>[^"]*)"/.exec(word)?.groups?.points ?? '').matchAll(/(?<x>-?[\d.]+),(?<y>-?[\d.]+)/g)].map(match => [Number(match.groups!.x), Number(match.groups!.y)] as const);
+			const confidence = /<TextEquiv\b[^>]*\bconf="(?<conf>[\d.]+)"/.exec(own)?.groups?.conf;
+			if (text.trim() && points.length) {
+				words.push({ text, box: boundsOf(points), confidence: confidence === undefined ? undefined : 100 * Number(confidence) });
+			}
+		}
+		lines.set(attribute(part, 'id') ?? '', { block, words });
+	}
+	return lines;
+}
+
+function boundsOf(points: readonly (readonly [number, number])[]): [number, number, number, number] {
+	const xs = points.map(point => point[0]);
+	const ys = points.map(point => point[1]);
+	return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+}
+
+/**
+ * The words of a page transcribed, line by line in reading order: with their places and confidences from `xml` where its
+ * line has the same text, else each in the part of its line that its letters take, without a confidence.
+ */
+export function transcribedWords(page: ITranscribedPage, xml: ReadonlyMap<string, IXmlLine>): IStoredWord[] {
+	const result: IStoredWord[] = [];
+	let paragraph = 0;
+	let block: number | undefined;
+	page.lines.forEach((line, index) => {
+		const texts = line.text.split(/\s+/).filter(Boolean);
+		if (!texts.length) {
+			return;
+		}
+		const known = xml.get(line.id);
+		if (known && block !== undefined && known.block !== block) {
+			paragraph++;
+		}
+		block = known?.block ?? block;
+		if (known && known.words.map(word => word.text).join(' ') === texts.join(' ')) {
+			for (const word of known.words) {
+				result.push({ t: word.text, b: word.box, c: word.confidence === undefined ? undefined : Math.round(word.confidence), l: index, p: paragraph });
+			}
+			return;
+		}
+		const points = line.boundary?.length ? line.boundary : line.baseline ?? [];
+		const [left, top, right, bottom] = points.length ? boundsOf(points) : [0, 0, 0, 0];
+		// A column of vertical writing is cut from top to bottom, a line of Hebrew, Arabic or Syriac from the right
+		const vertical = bottom - top > 2 * (right - left) && line.text.length > 2;
+		const fromRight = /^[^\p{L}]*[\p{Script=Hebrew}\p{Script=Arabic}\p{Script=Syriac}]/u.test(line.text);
+		const length = texts.join(' ').length;
+		let at = 0;
+		for (const text of texts) {
+			const [from, to] = [at / length, (at + text.length) / length];
+			at += text.length + 1;
+			const box: IStoredWord['b'] = vertical ? [left, top + from * (bottom - top), right, top + to * (bottom - top)]
+				: fromRight ? [right - to * (right - left), top, right - from * (right - left), bottom]
+					: [left + from * (right - left), top, left + to * (right - left), bottom];
+			result.push({ t: text, b: box.map(Math.round) as IStoredWord['b'], l: index, p: paragraph });
+		}
+	});
+	return result;
+}
+
+/**
+ * The labels of the pages from the names of their images, without what all of them begin with: 228r and 228v of
+ * UBL_Ms758_228r and UBL_Ms758_228v. Their numbers from 1 when the names give none fit for a range of pages.
+ */
+export function pageLabels(names: readonly string[]): string[] {
+	let shared = names.length > 1 ? names[0] : '';
+	while (shared && !names.every(name => name.startsWith(shared))) {
+		shared = shared.slice(0, -1);
+	}
+	// Not a part of a number, nor of a word
+	shared = shared.replace(/[\p{L}\p{N}]+$/u, '');
+	const labels = names.map(name => name.slice(shared.length).replace(/^0+(?=\d)/, ''));
+	return names.length > 1 && new Set(labels).size === labels.length && labels.every(label => /^[^-\s]{1,12}$/.test(label)) ? labels : names.map((_, index) => String(index + 1));
 }
 
 /** The mirror of Project Gutenberg, for when the site is down for maintenance. */
@@ -1227,7 +1457,7 @@ function readDictionary(aff: Buffer, dic: Buffer): Hunspell {
  * The text of pages: their paragraphs, with the lines of each joined and a word broken at a line's end by a hyphen made
  * whole; a paragraph that runs on to the next page joined to it; the lines that are only a page's number left out.
  */
-function joinPages(pages: readonly { page: number; data: IStoredPage }[], printed: readonly string[]): { text: string; words: ITextWord[] } {
+function joinPages(pages: readonly { page: number; data: IStoredPage }[], printed: readonly string[], whole = false): { text: string; words: ITextWord[] } {
 	type Piece = { word: string; page: number; box?: [number, number, number, number]; confidence?: number };
 	const paragraphs: Piece[][] = [];
 	// The first part of a word broken by a hyphen at the end of a line, or of a page, which the next line ends
@@ -1243,7 +1473,7 @@ function joinPages(pages: readonly { page: number; data: IStoredPage }[], printe
 		const all = [...lines.keys()].sort((a, b) => a - b);
 		// The first or last line when it is the page's number, or a running head of a few words in capitals
 		const kept = all.filter((number, index) => {
-			if (index !== 0 && index !== all.length - 1) {
+			if (whole || (index !== 0 && index !== all.length - 1)) {
 				return true;
 			}
 			const lineText = lines.get(number)!.map(word => word.t).join(' ').trim();

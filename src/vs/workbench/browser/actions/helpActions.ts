@@ -568,7 +568,7 @@ const DOCUMENT_TITLES: Readonly<Record<string, string>> = {
 	'pollis-drilldown-prediction-challenges.pdf': localize('openDrillDownPredictionCompetitions', "Drill-down: Prediction Challenges"),
 	'pollis-drilldown-plotting.pdf': localize('openDrillDownPlotting', "Drill-down: Plotting"),
 	'pollis-drilldown-customisation.pdf': localize('openDrillDownCustomisation', "Drill-down: Customisation"),
-	'pollis-drilldown-ocr-files.pdf': localize('openDrillDownOcrFiles', "Drill-down: OCR Files and Snippets"),
+	'pollis-drilldown-ocr-files.pdf': localize('openDrillDownOcrFiles', "Drill-down: Check and Correct a Transcription"),
 	'pollis-drilldown-localisation.pdf': localize('openDrillDownLocalisation', "Drill-down: Localisation"),
 	'pollis-drilldown-transcription.pdf': localize('openDrillDownTranscription', "Drill-down: Automatic Transcription"),
 	'pollis-drilldown-pollistex.pdf': localize('openDrillDownPollisTeX', "Drill-down: PollisTeX and Tectonic"),
@@ -867,7 +867,7 @@ registerAction2(class extends Action2 {
 		super({
 			id: 'pollis.action.openDrillDownOcrFiles',
 			title: {
-				...localize2('openDrillDownOcrFiles', "Drill-down: OCR Files and Snippets"),
+				...localize2('openDrillDownOcrFiles', "Drill-down: Check and Correct a Transcription"),
 				mnemonicTitle: localize({ key: 'miDrillDownOcrFiles', comment: ['&& denotes a mnemonic'] }, "OC&&R Files and Snippets"),
 			},
 			category: Categories.Help,

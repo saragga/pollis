@@ -98,7 +98,7 @@ export function liveResultsJs(): string {
 		stopped: localize('liveResults.stopped', "Stopped"),
 		noRepl: localize('liveResults.noRepl', "The Julia REPL is not running, or stopped before the end. Run the code again by its triangle."),
 		nothing: localize('liveResults.nothing', "The code gives no result to show. Its last line shows what it gives when it does not end with a semicolon."),
-		elsewhere: localize('liveResults.elsewhere', "Shown in the Plots pane, or in the tab of its kind."),
+		elsewhere: localize('liveResults.elsewhere', "Shown in the Plots tab, or in the tab of its kind."),
 		noChart: localize('liveResults.noChart', "The chart could not be drawn here."),
 		rows: localize('liveResults.rows', "The first {0} of {1} rows"),
 		allRows: localize('liveResults.allRows', "{0} rows"),
@@ -285,7 +285,7 @@ export function liveResultsJs(): string {
 					element.liveSize = new ResizeObserver(function() { element.liveEChart.resize(); });
 					element.liveSize.observe(element);
 				}
-				// A log axis that sets no labels shows values from 0.001 to 99,999 as numbers, others as powers of ten, as the Plots pane does
+				// A log axis that sets no labels shows values from 0.001 to 99,999 as numbers, others as powers of ten, as the Plots tab does
 				['xAxis', 'yAxis'].forEach(function(key) {
 					[].concat(spec.option[key] || []).forEach(function(axis) {
 						if (axis.type === 'log' && !(axis.axisLabel && axis.axisLabel.formatter)) {

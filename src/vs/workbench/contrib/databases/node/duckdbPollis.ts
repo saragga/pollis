@@ -5,7 +5,7 @@
 
 // What the duckdb> terminal (duckdbShellMain.ts) and the DuckDB SQL (Pollis) notebook kernel (duckdbNotebookMain.ts)
 // share: a connection with the databases of Pollis attached read-only and fts loaded, the Shared Session of the window
-// attached as SharedSession, the reading of a result, and the log of queries the History view of the Databases view lists.
+// attached as SharedSession, the reading of a result, and the log of queries the History view of the SQL pane lists.
 
 import { DuckDBConnection, DuckDBResult, DuckDBValue, StatementType } from '@duckdb/node-api';
 import * as fs from 'fs';

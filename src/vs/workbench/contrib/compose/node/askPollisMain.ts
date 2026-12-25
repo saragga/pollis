@@ -48,14 +48,14 @@ const BATCH = 32;
 /** The runs of the Evaluate pages and of the two Benchmarks pages. */
 const MODEL_EVALUATIONS = join(os.homedir(), '.pollis', 'ask', 'ModelEvaluations.duckdb');
 /**
- * The copy of MODEL_EVALUATIONS that the Databases view and the duckdb> terminal read, as the database Model Evaluations of the
+ * The copy of MODEL_EVALUATIONS that the SQL pane and the duckdb> terminal read, as the database Model Evaluations of the
  * activity of Pollis: a reader of the copy never holds the file Pollis writes, which DuckDB lets no other process open
  * while it is written.
  */
 const MODEL_EVALUATIONS_COPY = join(os.homedir(), '.pollis', 'databases', 'ModelEvaluations.duckdb');
 /** PollisATR, the models of automatic text recognition loaded in Pollis, written here and copied, as ModelEvaluations.duckdb is. */
 const POLLIS_ATR = join(os.homedir(), '.pollis', 'atr', 'PollisATR.duckdb');
-/** The copy of POLLIS_ATR that the Databases view and the duckdb> terminal read. */
+/** The copy of POLLIS_ATR that the SQL pane and the duckdb> terminal read. */
 const POLLIS_ATR_COPY = join(os.homedir(), '.pollis', 'databases', 'PollisATR.duckdb');
 /** The fts extension, which the Julia extension of Pollis unpacks here at install. */
 const FTS = join(os.homedir(), '.pollis', 'duckdb', 'fts.duckdb_extension');
@@ -434,7 +434,7 @@ const MODEL_EVALUATIONS_TABLES = [
 	'CREATE TABLE IF NOT EXISTS ModelEvaluations.searchCache(stamp VARCHAR, question VARCHAR, passages JSON, PRIMARY KEY(stamp, question))',
 ];
 
-/** What the Databases view shows of each table of ModelEvaluations.duckdb, written when the tables are made. */
+/** What the SQL pane shows of each table of ModelEvaluations.duckdb, written when the tables are made. */
 const MODEL_EVALUATIONS_COMMENTS: Readonly<Record<string, string>> = {
 	runs: 'One row per run: the kind of models it evaluated (answering, embedding, reranking, benchmark), the page that made it, when it started and ended, the version of Pollis, the benchmark, its revision and seed, the repeats and folds, and its other settings as JSON.',
 	models: 'Each model of a run, by its role (evaluated, judge, embedder) and its place in the run: its label, class, size, settings as JSON, when it started and ended, the memory it took and the least memory free while it ran, and why it failed.',
@@ -459,7 +459,7 @@ type EvaluationRow<T extends EvaluationTable> = { readonly [column in typeof MOD
 
 /**
  * A database of the activity of Pollis, written by this process alone and copied for its readers: its file, its copy,
- * the name it is attached as, the statements that make its tables, what the Databases view shows of each, and a table
+ * the name it is attached as, the statements that make its tables, what the SQL pane shows of each, and a table
  * by which it is known to have been made.
  */
 interface IActivityDatabase {

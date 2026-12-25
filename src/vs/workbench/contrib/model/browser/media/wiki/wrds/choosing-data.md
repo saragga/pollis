@@ -40,7 +40,7 @@ S&P Capital IQ Key Developments records corporate events, such as executive chan
 
 ## Choosing a WRDS Library and Its Tables
 
-With **A Table of a Library**, the **Library** list holds the libraries of the WRDS connection with their numbers of tables, once the Connect step has connected. Choosing a library has the Julia REPL read its tables and their columns, which also appear below the library in the Databases view. Choosing a table lists its columns with their types: ticked columns go into the query, and none ticked gives all of them. **Date Column** lists the table's columns of a date or time type; choosing one shows **From** and **To**, which narrow the query to those dates.
+With **A Table of a Library**, the **Library** list holds the libraries of the WRDS connection with their numbers of tables, once the Connect step has connected. Choosing a library has the Julia REPL read its tables and their columns, which also appear below the library in the SQL pane. Choosing a table lists its columns with their types: ticked columns go into the query, and none ticked gives all of them. **Date Column** lists the table's columns of a date or time type; choosing one shows **From** and **To**, which narrow the query to those dates.
 
 ## Narrowing a WRDS Query by Identifiers and Dates
 

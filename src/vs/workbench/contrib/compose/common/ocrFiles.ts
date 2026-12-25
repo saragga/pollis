@@ -7,16 +7,22 @@ import { LcsDiff } from '../../../../base/common/diff/diff.js';
 import { Event } from '../../../../base/common/event.js';
 import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
 
-// OCR Files and Snippets (../browser/ocrFilesPage.ts): scanned works read page by page beside their text, passages cut
+// Check and Correct a Transcription (../browser/ocrFilesPage.ts): what Transcribe a Document read, or a scanned
+// work with its text, read page by page beside its images, passages cut
 // out and corrected as snippets, translated by a local model and read aloud.
 // A work is a folder, ~/.pollis/works/<id>/, with its record, work.toml, its snippets, snippets/*.toml, and the copy of
 // its source, source/: the scan's text, the words of each page with their boxes, and the page images. The page reads
 // and writes the record and the snippets; a utility process (../node/ocrFiles.ts) downloads the sources, reads their
 // words and checks them against the dictionaries.
 
-/** The commands of the menu items of Explore > OCR Files and Snippets, each opening the page at its step or acting on the work open. */
+/**
+ * The commands of Check and Correct a Transcription, each opening the page at a step or acting on the work open: `works` is
+ * its item in Explore > Automatic Text Transcription, `openTranscription` a Next Step of Transcribe a Document, and the
+ * others are in the Command Palette.
+ */
 export const OCR_FILES_COMMANDS = {
 	openWork: 'pollis.ocrFiles.openWork',
+	openTranscription: 'pollis.ocrFiles.openTranscription',
 	works: 'pollis.ocrFiles.works',
 	read: 'pollis.ocrFiles.read',
 	extract: 'pollis.ocrFiles.extract',
@@ -33,7 +39,7 @@ export type OcrStep = 'open' | 'read' | 'parts' | 'extract' | 'translate' | 'alo
 /** The folder of the works, in the home folder; a work in the Pollis Cabinet is in its works folder. */
 export const OCR_WORKS_FOLDER = '.pollis/works';
 
-/** Where the scan of a work is: one of an Internet Archive item, a Project Gutenberg ebook or a local PDF. */
+/** Where the scan of a work is: one of an Internet Archive item, a Project Gutenberg ebook, a local PDF or pages Transcribe a Document read. */
 export interface IOcrScan {
 	/** The Internet Archive item's identifier: archive.org/details/<archive>. */
 	readonly archive?: string;
@@ -42,6 +48,8 @@ export interface IOcrScan {
 	/** A local PDF: its SHA-256, the fingerprint by which it is found again, and the path it had. */
 	readonly sha256?: string;
 	readonly path?: string;
+	/** What Transcribe a Document read: the folder of the page images, or one image. */
+	readonly transcription?: string;
 	/** Printed page plus `offset` is the scan's page, for a scan without the Internet Archive's page numbers. */
 	readonly offset?: number;
 }
@@ -130,7 +138,7 @@ export interface IOcrWord {
 	readonly text: string;
 	/** Left, top, right, bottom, in the pixels of the scan's page. */
 	readonly box: readonly [number, number, number, number];
-	/** From 0 to 100; none when the source gives none (a PDF's text, a Gutenberg ebook). */
+	/** From 0 to 100; none when the source gives none (a PDF's text, a Gutenberg ebook, a transcription saved without ALTO or PAGE XML). */
 	readonly confidence?: number;
 	/** The line and the paragraph of the page it is in, numbered from 0. */
 	readonly line: number;
@@ -262,13 +270,20 @@ export interface IOcrFiles {
 	 * outline, outline.xml (pdftohtml -xml), when there is one; `info` is pdfinfo's output.
 	 */
 	openPdf(folder: string, info: string): Promise<IOcrSourceInfo>;
+	/**
+	 * Reads what Transcribe a Document saved for the page images of `path`, a folder or one image: the text of each line,
+	 * `<image>.transcription.json`, and the place and confidence of each word, from the ALTO or PAGE XML of the folder
+	 * `transcription`. Read again only when a page was transcribed since; undefined when no page of `path` was transcribed.
+	 */
+	openTranscription(path: string, folder: string): Promise<IOcrSourceInfo | undefined>;
 	/** The SHA-256 of a file, in hexadecimal. */
 	fingerprint(path: string): Promise<string>;
 	/** The page `page` of the work with its words checked; its image fetched for an Internet Archive item when `fetchImage`. */
 	page(folder: string, page: number, check: IOcrCheck, fetchImage: boolean): Promise<IOcrPage>;
 	/**
 	 * The text of `pages`, its paragraphs joined across lines and pages, and its words flagged: those in no dictionary,
-	 * names apart, and not those the dictionaries know that the OCR was unsure of, which only the Read step marks.
+	 * names apart, and not those the dictionaries know that the OCR was unsure of, which only the Read step marks, except
+	 * in a transcription of Transcribe a Document, whose confidences tell the words misread.
 	 */
 	extract(folder: string, pages: readonly number[], check: IOcrCheck): Promise<IOcrExtract>;
 	/** How many words of `pages` `extract` would flag, before extracting them. */
@@ -302,7 +317,7 @@ export interface IOcrEbookPages {
 
 export const IOcrFilesService = createDecorator<IOcrFilesService>('ocrFilesService');
 
-/** The utility process of OCR Files and Snippets, started when first asked. */
+/** The utility process of Check and Correct a Transcription, started when first asked. */
 export interface IOcrFilesService extends IOcrFiles {
 	readonly _serviceBrand: undefined;
 }
@@ -363,6 +378,7 @@ export function workToml(work: IOcrWork): string {
 		line('gutenberg', work.scan.gutenberg),
 		line('sha256', work.scan.sha256),
 		line('path', work.scan.path),
+		line('transcription', work.scan.transcription),
 		line('offset', work.scan.offset),
 	));
 	for (const entry of work.contents) {
@@ -433,6 +449,7 @@ export function workFromToml(toml: ITomlTable, id: string): IOcrWork {
 			gutenberg: Number.isInteger(gutenberg) && gutenberg > 0 ? gutenberg : undefined,
 			sha256: text(scan.sha256),
 			path: text(scan.path),
+			transcription: text(scan.transcription),
 			offset,
 		},
 		contents: tables(toml.contents).map(entry => ({ label: text(entry.label) ?? '', pages: text(entry.pages) ?? '' })).filter(entry => entry.label || entry.pages),

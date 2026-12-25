@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 // What a duckdb> shell holds, as it writes it after each command (node/duckdbShellState.ts) for the DuckDB REPL and
-// Extensions views of the Databases pane (browser/duckdbReplView.ts).
+// Extensions views of the SQL pane (browser/duckdbReplView.ts).
 
 /** The folder of the shells' states, under the home folder: a file PID.json for each shell running. */
 export const DUCKDB_SHELLS_FOLDER = ['.pollis', 'duckdb', 'shells'] as const;

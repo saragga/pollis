@@ -564,7 +564,7 @@ function stepInputs(value         )                {
 			...(asText(input.when) ? { when: asText(input.when) } : {}),
 			...(input.newRow === true ? { newRow: true } : {}),
 			...(input.separator === true ? { separator: true } : {}),
-			// An input filled from a connection of the Databases view: the connection, the input it reads, the types of its columns
+			// An input filled from a connection of the SQL pane: the connection, the input it reads, the types of its columns
 			...(kind === 'library' && asText(input.connection) ? { connection: asText(input.connection) } : {}),
 			...((kind === 'table' || kind === 'columns' || kind === 'column') && asName(input.of) ? { of: asName(input.of) } : {}),
 			...(kind === 'column' && asText(input.columnTypes) ? { columnTypes: asText(input.columnTypes) } : {}),

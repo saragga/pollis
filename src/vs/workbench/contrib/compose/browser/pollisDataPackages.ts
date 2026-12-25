@@ -47,10 +47,10 @@ const CHECK_INTERVAL = 60 * 60 * 1000;
 
 /**
  * The commit of each data package Pollis last found installed, in which environment, and when it last changed, so
- * that the Databases view marks the database of a package updated.
+ * that the SQL pane marks the database of a package updated.
  */
 const INSTALLED_COMMITS_KEY = 'pollis.dataPackages.installed';
-/** How long the Databases view marks a database updated, unless it is opened there sooner. */
+/** How long the SQL pane marks a database updated, unless it is opened there sooner. */
 const UPDATE_SHOWN = 7 * 24 * 60 * 60 * 1000;
 
 /** The data packages, by name, with their repositories on GitHub (Trumpingtons). */
@@ -73,7 +73,7 @@ export interface IDataPackagesCheck {
 	readonly offline: boolean;
 }
 
-/** A data package Pollis has updated lately, whose database the Databases view marks. */
+/** A data package Pollis has updated lately, whose database the SQL pane marks. */
 export interface IDataPackageUpdate {
 	readonly name: string;
 	/** When Pollis found the package updated. */
@@ -133,8 +133,8 @@ export class PollisDataPackages {
 	}
 
 	/**
-	 * The packages Pollis has updated in the last seven days whose databases have not been opened in the Databases
-	 * view since. The first time, and in another environment, what is installed is taken as it was.
+	 * The packages Pollis has updated in the last seven days whose databases have not been opened in the SQL
+	 * pane since. The first time, and in another environment, what is installed is taken as it was.
 	 */
 	async updates(juliaVersion: string | undefined): Promise<IDataPackageUpdate[]> {
 		const environment = (await this.environment(juliaVersion))?.toString() ?? '';
@@ -164,7 +164,7 @@ export class PollisDataPackages {
 		return updates;
 	}
 
-	/** The database of package `name` opened in the Databases view: it is no longer marked updated. */
+	/** The database of package `name` opened in the SQL pane: it is no longer marked updated. */
 	markOpened(name: string): void {
 		const stored = this.installedCommits();
 		const entry = stored[name];
@@ -205,7 +205,7 @@ export class PollisDataPackages {
 
 	/**
 	 * The environment of the data packages, beside which their commit files are: the one for the Julia of the REPL,
-	 * else the newest. The Welcome page and the Databases view watch it.
+	 * else the newest. The Welcome page and the SQL pane watch it.
 	 */
 	async environment(juliaVersion: string | undefined): Promise<URI | undefined> {
 		const version = juliaVersion ? /^(?<major>\d+)\.(?<minor>\d+)/.exec(juliaVersion)?.groups : undefined;

@@ -42,7 +42,7 @@ export const discoverPollisEntries: readonly IDiscoverPollisEntry[] = [
 	},
 	{
 		id: 'dataLibraries',
-		menuPath: localize('discover.dataLibraries.path', "Explore \u203A Access Data Sources"),
+		menuPath: localize('discover.dataLibraries.path', "Explore \u203A Online Data Sources"),
 		title: localize('discover.dataLibraries.title', "Bring In Real Data"),
 		description: localize('discover.dataLibraries.description', "Yahoo Finance, Alpha Vantage, US SEC EDGAR, FRED, the ECB Data Portal, Hugging Face and Kaggle."),
 		action: localize('discover.dataLibraries.action', "Open Yahoo Finance"),

@@ -412,7 +412,7 @@ Simulation Games & How a class plays a case, team against team, round by round, 
 Prediction Challenges & How Pollis keeps a forecast apart from the values it is judged on: PollisCompetitions and its datasets, models and scores. \\
 Plotting & Which JavaScript library draws which chart or map, and which Julia package describes it. \\
 Customisation & Every setting of Pollis's own: what it does, its default, the alternatives and where to change it. \\
-OCR Files and Snippets & A record for each work, its pages beside their text, passages corrected, translated and read aloud. \\
+Check and Correct a Transcription & A record for each work, its pages beside their text, passages corrected, translated and read aloud. \\
 Localisation & What there is to translate, and how the menus, panels and wikis would follow the reader's language. \\
 Automatic Transcription & How a computer turns photographs of old pages into text, step by step, and the pages its models learn from. \\
 PollisTeX and Tectonic & The TeX engine of every document, what Pollis compiles with it, and how a document finds its fonts. \\
@@ -751,10 +751,10 @@ The environments of panels are for panels. For a project of your own, make an en
 % =====================================================================
 % PAGES 6–7 — DATA AND DATABASES
 % =====================================================================
-\topic{Data and Databases}{Databases view · Explore > Access Data Files · Explore > Access Databases}{The datasets that come with Pollis, your own databases, and the Databases view.}
+\topic{Data and Databases}{SQL pane · Explore > Data Files · Explore > Databases}{The datasets that come with Pollis, your own databases, and the SQL pane.}
 
 Pollis comes with a collection of real datasets, PollisDatasets, that its examples use, and connects to
-DuckDB, SQLite, PostgreSQL and SQL Server databases, Azure SQL Database among them. All the work with data is done in Julia: the Databases view shows
+DuckDB, SQLite, PostgreSQL and SQL Server databases, Azure SQL Database among them. All the work with data is done in Julia: the SQL pane shows
 what is there and writes the code to reach it.
 
 \subhead{PollisDatasets}
@@ -774,30 +774,30 @@ with a description of the table and of each column. It is read-only, and is rebu
 PollisDatasets changes. The Welcome page's \ui{Status} says when it is ready. Like the other built-in databases (\pg{Pollis Databases}), it is a
 DuckDB file.
 \begin{enumerate}[label=\arabic*.]
-  \item Open the \ui{Databases} view, in the secondary side bar on the right (or choose
-    \ui{Open Databases View} in the notification of new datasets).
+  \item Open the \ui{SQL} pane, in the secondary side bar on the right (or choose
+    \ui{Open SQL Pane} in the notification of new datasets).
   \item Click \ui{PollisDatasets}, marked \ui{built-in}. It connects in the Julia REPL as \texttt{pollis}.
   \item Expand it to see its tables and their columns.
 \end{enumerate}
 Then query it in the Julia REPL with SQL:
 \begin{center}\texttt{DBInterface.execute(pollis, "SELECT * FROM mroz WHERE educ > 12")}\end{center}
 
-\subhead{The Databases view}
+\subhead{The SQL pane}
 \begin{itemize}
   \item It has six sections: \ui{SQL Workspace}, the tables, variables and macros of each \texttt{SQL>} terminal
     and of each notebook with SQL cells, whether its kernel is DuckDB SQL (Pollis) or Julia;
-    \ui{SQL History}, the queries you have run; \ui{Pollis Built-In}, the databases that come with Pollis;
-    \ui{Pollis Activity}, those Pollis records as you work; \ui{User}, your own databases and those shown from the
+    \ui{SQL History}, the queries you have run; \ui{Built-In Databases}, the databases that come with Pollis;
+    \ui{Pollis Activity Databases}, those Pollis records as you work; \ui{User}, your own databases and those shown from the
     Julia REPL (Pollis Databases, \pg{Pollis Databases}); and \ui{DuckDB Extensions}, the extensions of DuckDB
     installed, those each \texttt{SQL>} terminal has loaded first. \ui{New}, \ui{Refresh Schemas},
-    \ui{Learn More} and \ui{New SQL REPL} are at the top of the view.
+    \ui{Learn More} and \ui{New SQL REPL} are at the top of the pane.
   \item Click a connection to connect it in the Julia REPL; \ui{Disconnect} closes it.
   \item A database whose data package Pollis has updated from GitHub shows \ui{Updated} and the date after its
     name, with \ui{What Changed} in its hover, until you open it or for seven days.
   \item On a table, \ui{Open in Table Viewer} shows its rows; right-click it for
     \ui{Preview Rows in Julia REPL}.
   \item \ui{Show Tables} and \ui{Hide Tables}, beside a connection, expand or collapse it;
-    \ui{Refresh Schemas}, at the top of the view, shows tables you have just created.
+    \ui{Refresh Schemas}, at the top of the pane, shows tables you have just created.
   \item Right-click a connection for \ui{Copy Name}, \ui{Copy Connection Code}, \ui{Edit Connection} and
     \ui{Delete Connection}, which removes only the saved connection, never the database.
   \item \ui{SQL History} lists the queries of the \texttt{SQL>} and Pollis REPL terminals and of the notebooks' SQL
@@ -810,7 +810,7 @@ SQL should be at hand wherever you are working, without a second database progra
 same DuckDB engine, with its full-text search extension, \emph{fts}, and attach the databases of Pollis, built in and of its activity, read-only.
 \begin{itemize}
   \item \textbf{The SQL REPL}, the \texttt{SQL>} terminal, for SQL alone, without starting Julia: \ui{New SQL
-    REPL}, at the top of the Databases view (or \ui{Databases: New SQL REPL} in the Command
+    REPL}, at the top of the SQL pane (or \ui{SQL: New SQL REPL} in the Command
     Palette). It opens an empty database in memory; \texttt{.help} lists its commands, such as
     \texttt{.tables}, and Ctrl+C stops a long query. \texttt{?} at the start of an empty line turns the prompt into
     \texttt{help?>}, as at \texttt{julia>}: the name of a DuckDB function there shows its forms, its description and
@@ -845,20 +845,20 @@ same DuckDB engine, with its full-text search extension, \emph{fts}, and attach 
     \texttt{sql("SELECT ...")} runs a query on the same database, and \texttt{sql("feeds", "SELECT ...")} keeps its
     result as the table \texttt{feeds}. Drill-down: Pollis REPL, in \ui{Help > Documentation > Drill-downs}, has worked examples.
   \item \textbf{\texttt{db = PollisDB.connect()}}, for Julia code and scripts: a DuckDB connection in
-    memory, shown in the Databases view; \texttt{PollisDB.connect("sales.duckdb")} opens a file instead.
+    memory, shown in the SQL pane; \texttt{PollisDB.connect("sales.duckdb")} opens a file instead.
 \end{itemize}
 A Julia table goes the other way with the macro \texttt{@share}: \texttt{@share stock\_returns = (ticker = ["AAPL"],
 returns = [0.12])} binds \texttt{stock\_returns}, as \texttt{=} would, and copies it into the database of
 \texttt{sql}, where SQL reads it by its name; \texttt{@share stock\_returns} copies it again after a change, and
-\texttt{publish(table, "stock\_returns")} does the same as a function. The Julia REPL's database is \ui{Shared Session}, under \ui{User} in the Databases view. While the REPL
+\texttt{publish(table, "stock\_returns")} does the same as a function. The Julia REPL's database is \ui{Shared Session}, under \ui{User} in the SQL pane. While the REPL
 runs, the \texttt{SQL>} terminal, the notebooks of \ui{DuckDB SQL (Pollis)} and the SQL cells of Julia notebooks
 attach it as \texttt{SharedSession}: \texttt{SELECT * FROM SharedSession.stock\_returns}, and \texttt{.tables} lists its tables.
 
 \newpage
 \subhead{Connect to your own database}
 \begin{enumerate}[label=\arabic*.]
-  \item In the Databases view, choose \ui{New}, then \ui{DuckDB}, \ui{PostgreSQL}, \ui{SQL Server} or \ui{SQLite}.
-    For Azure SQL Database, \ui{Explore > Access Databases > Connect to Azure SQL Database...} opens the SQL Server
+  \item In the SQL pane, choose \ui{New}, then \ui{DuckDB}, \ui{PostgreSQL}, \ui{SQL Server} or \ui{SQLite}.
+    For Azure SQL Database, \ui{Explore > Databases > Connect to Azure SQL Database...} opens the SQL Server
     form filled in for it.
   \item Give a \ui{Connection Name} and the \ui{Julia Variable} that will hold the connection, and choose
     whether to keep it for all your work (\ui{Global}) or for this folder only (\ui{Current Workspace}).
@@ -885,14 +885,16 @@ REPL, and kept in memory only.
 
 \subhead{Panels for data}
 \begin{itemize}
-  \item \ui{Explore > Access Data Files}: the formats by kind, tables (\ui{CSV Files}), maps, sound and voice, music, and \ui{Life Sciences}, a submenu for medical
+  \item \ui{Explore > Data Files}: the formats by kind, tables (\ui{CSV Files}), maps, sound and voice, music, and \ui{Life Sciences}, a submenu for medical
     imaging, biosignals, genomics and clinical records; the formats not in Pollis yet, such as Parquet,
     GeoJSON or DICOM, are greyed out, and the toolboxes of a field can bring more.
-  \item \ui{Explore > Access Databases}: SQL databases, Pollis's own among them (query, import a CSV, Parquet or
+  \item \ui{Explore > Databases}: SQL databases, Pollis's own among them (query, import a CSV, Parquet or
     JSON file, save a table, export a query).
-  \item \ui{Explore > Access Data Sources}: Hugging Face and Kaggle datasets, Yahoo Finance, Alpha Vantage,
+  \item \ui{Explore > Online Data Sources}: Hugging Face and Kaggle datasets, Yahoo Finance, Alpha Vantage,
     US SEC EDGAR, FRED and the European Central Bank. A provider that needs an API key shows
     \ui{Set API key} on the \ui{Powered by:} line; the key is kept in your system's secure storage.
+  \item \ui{Explore > Interactive Maps}: a place, or the features of your own file, on an OpenStreetMap base map,
+    in one colour or coloured by a column.
 \end{itemize}
 
 \subhead{PDF Files}
@@ -946,7 +948,7 @@ temporary folder that is emptied when Pollis quits; \ui{File > Save As...} keeps
 
 \begin{note}{Not available yet}
 International Monetary Fund Datasets, World Bank Indicators and the Kenneth French Data Library are in
-\ui{Access Data Sources}, greyed out.
+\ui{Online Data Sources}, greyed out.
 \end{note}
 
 \seealso{Getting Started, \pg{Getting Started}.\quad Collaboration, \pg{Collaboration}, for sharing datasets and databases.}
@@ -975,14 +977,14 @@ Switching applies at once, to every menu. The built-in Views cannot be changed o
   \item In the Views menu, choose \ui{Create View...}, type its name, and choose the View it starts from:
     \ui{Max} starts with every menu item. Or choose \ui{Save View As...} to copy the View in use.
   \item The new View becomes the one in use, and the \ui{Views} panel opens in the secondary side bar,
-    on the right, after \ui{Databases}: the menus, with every item below them.
+    on the right, after \ui{SQL}: the menus, with every item below them.
   \item Untick an item to hide it, tick it to show it. Unticking a submenu hides everything in it; a
     submenu shows how many of its items are shown, such as \ui{4/12}. Changes apply at once.
 \end{enumerate}
 \ui{Explore}, \ui{Model}, \ui{Simulate}, \ui{Optimise}, \ui{Extend} and \ui{Compose} can be trimmed to the
 items you tick; in the other menus, such as \ui{File} or \ui{Help}, you can hide single items.
 \ui{Side Bars}, at the end of the \ui{Views} panel, lists the views of the side bars, such as \ui{Explorer},
-\ui{Julia} and \ui{Databases}: untick one and its icon leaves the activity bar or the secondary side bar.
+\ui{Julia} and \ui{SQL}: untick one and its icon leaves the activity bar or the secondary side bar.
 \ui{Extensions} always stays.
 
 \newpage
@@ -1514,7 +1516,7 @@ PollisDatasets & 86 small, well-known datasets for examples and teaching, as Tab
 PollisTeX & Typesets LaTeX from Julia with Tectonic, downloaded on first use &
   \ui{Compose > Reports} (Reports, \pg{Reports}) \\
 EDGAR & Fetches SEC EDGAR filings and financial data &
-  \ui{Explore > Access Data Sources > US SEC EDGAR} \\
+  \ui{Explore > Online Data Sources > US SEC EDGAR} \\
 HARE & Heteroskedasticity and autocorrelation estimators &
   \ui{Model > Linear Models}: \ui{Linear Models with Heteroskedasticity}, \ui{with Autocorrelation} and
   \ui{with Heteroskedasticity + AR(1)} \\
@@ -1646,7 +1648,7 @@ under \ui{LaTeX Order}, makes one book in LaTeX instead, a chapter for each docu
 % =====================================================================
 % PAGES 22–23 — RSS FEEDS
 % =====================================================================
-\topic{RSS Feeds}{Explore > RSS > RSS Feeds · Databases view > PollisRSS}{Following news, journals, central banks, searches, podcasts and videos, and keeping what they bring.}
+\topic{RSS Feeds}{Explore > RSS > RSS Feeds · SQL pane > PollisRSS}{Following news, journals, central banks, searches, podcasts and videos, and keeping what they bring.}
 
 \ui{Explore > RSS > RSS Feeds} opens a page with the feeds you follow on the left, by topic, and their
 items on the right. Pollis reads every feed when it starts and then every hour; \ui{Refresh} reads them at
@@ -1726,7 +1728,7 @@ Every item Pollis reads is added to a monthly file in \texttt{\textasciitilde/.p
 stays when its feed drops it. \emph{PollisRSS} is a DuckDB database over those files, made with PollisDatasets the first time the Julia
 REPL starts (Data and Databases, \pg{Data and Databases}), and empty until feeds are read:
 \begin{enumerate}[label=\arabic*.]
-  \item In the Databases view, click \ui{PollisRSS}, under \ui{Pollis Activity}. It connects in the Julia REPL as
+  \item In the SQL pane, click \ui{PollisRSS}, under \ui{Pollis Activity Databases}. It connects in the Julia REPL as
     \texttt{rss}, read-only.
   \item Query its four views: \texttt{items}, one row per item (feed, topic, title, link, published,
     received, summary, picture and media); \texttt{feeds}, one row per feed with its number of items;
@@ -1953,7 +1955,7 @@ filings made while Pollis is closed for longer are missed. With it, the full-tex
 as needed, though it may index a filing some minutes after it is published.
 
 \subhead{Alert Me... in the panels}
-In \ui{Explore > Access Data Sources}, \ui{Yahoo Finance} and \ui{Alpha Vantage} have \ui{Alert Me...}
+In \ui{Explore > Online Data Sources}, \ui{Yahoo Finance} and \ui{Alpha Vantage} have \ui{Alert Me...}
 beside their \ui{Symbol}, \ui{US SEC EDGAR} beside its \ui{CIK}, \ui{FRED}, \ui{ECB} and \ui{IMF} beside each
 tab's \ui{Series}, and \ui{World Bank} on its \ui{One Indicator} tab: it opens \ui{Add Alert} with the
 symbol, company or series filled in.
@@ -2452,7 +2454,7 @@ The others see your snapshot read-only, with two buttons below it:
     \ui{Load into My Julia Session}, which reads it into a Julia table named after the file.
   \item \textbf{A database} (DuckDB): \ui{+ > Database}. Pollis asks before sending the whole database.
     The others get a card with \ui{Save As...} and \ui{Attach in My Julia Session}, which opens it
-    \emph{read-only}, as a variable named after the file, and shows its tables in the Databases view.
+    \emph{read-only}, as a variable named after the file, and shows its tables in the SQL pane.
 \end{itemize}
 
 \begin{caution}{Before sharing a database}
@@ -2932,11 +2934,11 @@ found. \ui{Open...} brings a saved map back; \ui{New Search} starts again.
 % =====================================================================
 % PAGES 42–43 — POLLIS DATABASES
 % =====================================================================
-\topic{Pollis Databases}{Databases view > Pollis Built-In · Pollis Activity}{The databases of Pollis, built in and of its activity: what each holds, and how to add journal metrics.}
+\topic{Pollis Databases}{SQL pane > Built-In Databases · Pollis Activity Databases}{The databases of Pollis, built in and of its activity: what each holds, and how to add journal metrics.}
 
-The Databases view has three groups of databases. \ui{Pollis Built-In} are the databases that come with Pollis: it
+The SQL pane has three groups of databases. \ui{Built-In Databases} are the databases that come with Pollis: it
 makes them the first time the Julia REPL starts (Getting Started, \pg{Getting Started}) and rebuilds them when what they come from
-changes, such as a new version of a data package, so they can always be made again. \ui{Pollis Activity} are those
+changes, such as a new version of a data package, so they can always be made again. \ui{Pollis Activity Databases} are those
 Pollis records as you work: the items of your feeds and the runs of the Evaluate and Benchmark pages. They cannot be
 made again, so they are the ones to back up. \ui{User} are your own. The databases of Pollis, of both groups, are
 read-only for you, in \texttt{\textasciitilde/.pollis/databases}, and PollisDocuments in
@@ -2948,14 +2950,14 @@ the Julia REPL; the \texttt{SQL>} terminal, the Pollis REPL and \texttt{PollisDB
 \renewcommand{\arraystretch}{1.25}
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.2\linewidth}>{\raggedright\arraybackslash}p{0.14\linewidth}X@{}}
 \textbf{Database} & \textbf{In Julia} & \textbf{What it holds}\\
-\multicolumn{3}{@{}l}{\textbf{Pollis Built-In}}\\
+\multicolumn{3}{@{}l}{\textbf{Built-In Databases}}\\
 PollisDatasets & \texttt{pollis} & The 86 datasets of PollisDatasets, a table each, with their descriptions.\\
 PollisJournals & \texttt{journals} & About 250,000 journals, conferences and book series, from OpenAlex; the Norwegian register's levels; and the journal metrics you import.\\
 PollisReferences & \texttt{references} & Every work Pollis cites, and those you save from Literature Radar (\pg{Literature Radar}) or add to a panel's \ui{Explore References}, with abstracts, keywords and dated citation counts.\\
 PollisBenchmarks & \texttt{benchmarks} & The published benchmarks of Pollis: their catalogue, with their sources, revisions and licences, and the questions of those built in.\\
 PollisCompetitions & \texttt{competitions} & The catalogue of PollisCompetitions.jl, its datasets, models and published scores, and the data of each dataset built in or downloaded (Score Models, \pg{Score Models}).\\
 PollisDocuments & \texttt{documents} & The passages of Pollis's documents, the panel wikis, the package vignettes and the toolbox vignettes, with their embeddings, that Ask Pollis searches (\pg{Ask Pollis}).\\
-\multicolumn{3}{@{}l}{\textbf{Pollis Activity}}\\
+\multicolumn{3}{@{}l}{\textbf{Pollis Activity Databases}}\\
 PollisRSS & \texttt{rss} & Every item of the feeds you follow, kept by month; empty until feeds are read (RSS Feeds, \pg{RSS Feeds}).\\
 ModelEvaluations & \texttt{modelEvaluations} & Every run of the Evaluate and Benchmark pages, with each question, answer, rating and score; empty until a page first opens.\\
 PollisATR & \texttt{atr} & Every model loaded in Steps 4.1 and 4.3 of the Transcription panel, one row to a model; empty until a model is first loaded.\\
@@ -3058,7 +3060,7 @@ The same six tables hold the runs of every kind of model, each run marked with i
 \end{tabularx}
 \end{center}
 Pollis writes the runs to \texttt{\textasciitilde/.pollis/ask/ModelEvaluations.duckdb} and copies it to
-\texttt{\textasciitilde/.pollis/databases} after each change: the Databases view connects the copy, so that reading it
+\texttt{\textasciitilde/.pollis/databases} after each change: the SQL pane connects the copy, so that reading it
 never keeps a page from saving a run. A connection shows the runs as they were when it was made; connect again for
 those made since.
 

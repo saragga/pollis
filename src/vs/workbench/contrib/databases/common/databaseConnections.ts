@@ -29,7 +29,7 @@ export interface IDatabaseSchema {
 	/** Its tables; none while `unread`. */
 	readonly tables: readonly IDatabaseTable[];
 	/**
-	 * Whether its tables are read only when it is opened in the Databases view: the schemas of a database too large to
+	 * Whether its tables are read only when it is opened in the SQL pane: the schemas of a database too large to
 	 * read whole, such as WRDS.
 	 */
 	readonly unread?: boolean;

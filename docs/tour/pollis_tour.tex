@@ -476,7 +476,7 @@ Panels read data from
 \textbf{Yahoo Finance}, \textbf{Alpha Vantage}, \textbf{US SEC EDGAR}, \textbf{FRED}, the \textbf{ECB},
 the \textbf{IMF}, the \textbf{World Bank}, the \textbf{Kenneth French Data Library},
 \textbf{Hugging Face} and \textbf{Kaggle}, as well as \textbf{Excel}, \textbf{CSV}, \textbf{SQL} and \textbf{PDF}.
-A built-in database and a Databases pane cover DuckDB, PostgreSQL and SQLite.
+A built-in database and an SQL pane cover DuckDB, PostgreSQL and SQLite.
 \end{tcolorbox}
 
 \vspace{3mm}
@@ -841,7 +841,7 @@ for you by a server: the feeds come straight to your computer.
 \begin{enumerate}[label={\color{deepamber}\bfseries\arabic*}, leftmargin=5mm, itemsep=3pt]
   \small
   \item \textbf{Every item, kept.} Each item read is added to a monthly archive on your computer, so nothing is lost when a feed drops it.
-  \item \textbf{A built-in connection.} PollisRSS sits next to PollisDatasets in the Databases view; connecting it in the Julia REPL gives a DuckDB connection named \texttt{rss}.
+  \item \textbf{A built-in connection.} PollisRSS sits next to PollisDatasets in the SQL pane; connecting it in the Julia REPL gives a DuckDB connection named \texttt{rss}.
   \item \textbf{Four views.} \texttt{items} holds every item, with its feed, topic, title, link, dates and summary; \texttt{feeds} sums them up by feed; \texttt{zotero} lists the items added to Zotero, and \texttt{episodes} the podcast episodes downloaded.
   \item \textbf{Then analyse it.} Count the papers on a topic month by month, find the authors who keep appearing, or measure how central-bank news moves with the markets.
 \end{enumerate}
@@ -1194,16 +1194,17 @@ of 287 open-source Julia packages.
 
 \vspace{5mm}
 \begin{mcol}{0.29\linewidth}
-\mhead{Explore}{\entries{51}}
+\mhead{Explore}{\entries{52}}
 Browse the Web\par
-Access Data Sources\sub\par
-Access Databases\sub\par
-Access Data Files\sub\par
+Online Data Sources\sub\par
+Databases\sub\par
+Data Files\sub\par
 PDF Files\sub\par
 RSS\sub\par
 Alerts\sub\par
 Media Coverage\par
 Visualise\sub\par
+Interactive Maps\par
 Interactive Pivot Tables\par
 Descriptive Statistics\par
 Online Statistics\par

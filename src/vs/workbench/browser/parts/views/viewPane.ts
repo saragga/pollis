@@ -327,6 +327,15 @@ export abstract class ViewPane extends Pane implements IView {
 	protected _onDidChangeViewWelcomeState = this._register(new Emitter<void>());
 	readonly onDidChangeViewWelcomeState: Event<void> = this._onDidChangeViewWelcomeState.event;
 
+	protected readonly _onDidChangeContentHeight = this._register(new Emitter<void>());
+	/** Fires when `contentHeight` may have changed. */
+	readonly onDidChangeContentHeight: Event<void> = this._onDidChangeContentHeight.event;
+
+	/** The height of all the rows of the view, or undefined when it takes whatever height it is given: see contentSizedPanes.ts. */
+	get contentHeight(): number | undefined {
+		return undefined;
+	}
+
 	private _isVisible: boolean = false;
 	readonly id: string;
 

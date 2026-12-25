@@ -84,7 +84,7 @@ const viewsViewContainer = Registry.as<IViewContainersRegistry>(ViewExtensions.V
 	icon: viewsViewIcon,
 	ctorDescriptor: new SyncDescriptor(ViewPaneContainer, [VIEWS_VIEW_CONTAINER_ID, { mergeViewWithContainerWhenSingleView: true }]),
 	storageId: VIEWS_VIEW_CONTAINER_ID,
-	// After Databases
+	// After SQL
 	order: 1001,
 }, ViewContainerLocation.AuxiliaryBar);
 

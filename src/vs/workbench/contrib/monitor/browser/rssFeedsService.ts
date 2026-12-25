@@ -35,7 +35,7 @@ import { keepRssArchive, RssArchiveKept } from './rssArchive.js';
 // read. A feed unsubscribed is no longer read, but its items stay. The welcome page shows the newest unread ones of
 // the feeds shown there. Every item received is also added, once, to
 // the archive, JSON Lines files in ~/.pollis/rss/items, one for each month, and one compressed for each closed year
-// when it is kept by years, kept as the settings pollis.rss.archiveKeptBy, archiveDays and archiveYears say (rssArchive.ts), that the PollisRSS database of the Databases view reads, and
+// when it is kept by years, kept as the settings pollis.rss.archiveKeptBy, archiveDays and archiveYears say (rssArchive.ts), that the PollisRSS database of the SQL pane reads, and
 // every item added to Zotero to ~/.pollis/rss/zotero.jsonl, its zotero view. Podcast episodes downloaded go to
 // ~/.pollis/rss/episodes, and are listed in ~/.pollis/rss/episodes.jsonl, its episodes view.
 

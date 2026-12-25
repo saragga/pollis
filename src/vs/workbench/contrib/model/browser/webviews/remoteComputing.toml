@@ -1,5 +1,5 @@
 # Remote Computing Webview Configuration
-# A Time Arrow panel of Explore, below Access Databases, in five steps that run a Julia job on another computer and bring
+# A Time Arrow panel of Explore, below Data Files, in five steps that run a Julia job on another computer and bring
 # its results back: choose a service, connect, choose the job, run it, and bring back the results. The functions are those
 # of the module RemoteComputing (extensions/language-julia/scripts/terminalserver/remote_computing.jl), which
 # Pollis.remote_computing() loads. `pageCommand` is the command that opens it. The build script generates:

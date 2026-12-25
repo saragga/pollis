@@ -182,7 +182,7 @@ purpose = "Hand a query result to other tools as a file"
 [[inputs]]
 id = "con"
 label = "Connection"
-tooltip = "Variable holding the DuckDB connection. The Databases view connects the built-in Pollis database, which holds the PollisDatasets, as pollis. If the variable does not exist yet, the code connects it to the built-in database."
+tooltip = "Variable holding the DuckDB connection. The SQL pane connects the built-in Pollis database, which holds the PollisDatasets, as pollis. If the variable does not exist yet, the code connects it to the built-in database."
 default = "pollis"
 models = ["query", "export"]
 
@@ -295,7 +295,7 @@ label = "JSON"
 [[inputs]]
 id = "sql"
 label = "SQL"
-tooltip = "SELECT statement to run. Tables of the built-in databases are listed in the Databases view: the PollisDatasets as PollisDatasets.<id>. The default queries the Palmer penguins (Gorman, Williams and Fraser 2014), heaviest first. Replace it with your own query."
+tooltip = "SELECT statement to run. Tables of the built-in databases are listed in the SQL pane: the PollisDatasets as PollisDatasets.<id>. The default queries the Palmer penguins (Gorman, Williams and Fraser 2014), heaviest first. Replace it with your own query."
 kind = "textarea"
 default = '''
 SELECT species, island, bill_length_mm, flipper_length_mm, body_mass_g
@@ -311,7 +311,7 @@ model = "query"
 code = '''
 using DuckDB, DBInterface, Tables
 
-if !isdefined(Main, :{{con}})  # connect once, to the built-in databases, as the Databases view does
+if !isdefined(Main, :{{con}})  # connect once, to the built-in databases, as the SQL pane does
 	{{con}} = isdefined(Main, :PollisDB) ? PollisDB.connect(; name = "Pollis") : DBInterface.connect(DuckDB.DB, ":memory:")  # attaches PollisDatasets, PollisRSS, PollisJournals, PollisReferences and PollisBenchmarks, read-only
 end
 
@@ -351,7 +351,7 @@ DBInterface.close!({{owncon}})  # the table is saved in the file database
 
 # Later, in this session or another: open the database again, to add a second table or query it
 {{owncon}} = DBInterface.connect(DuckDB.DB, database)
-isdefined(Main, :PollisDB) && PollisDB.show({{owncon}}; name = "{{database}}")  # browse it in the Databases view
+isdefined(Main, :PollisDB) && PollisDB.show({{owncon}}; name = "{{database}}")  # browse it in the SQL pane
 connection = {{owncon}}  # the connection, for the Next Steps
 relation = "{{table}}"
 n = first(Tables.columntable(DBInterface.execute(connection, "SELECT count(*) AS n FROM $relation")).n)
@@ -387,7 +387,7 @@ DBInterface.close!({{owncon}})  # the table is saved in the file database
 
 # Later, in this session or another: open the database again, to add a second table or query it
 {{owncon}} = DBInterface.connect(DuckDB.DB, database)
-isdefined(Main, :PollisDB) && PollisDB.show({{owncon}}; name = "{{database}}")  # browse it in the Databases view
+isdefined(Main, :PollisDB) && PollisDB.show({{owncon}}; name = "{{database}}")  # browse it in the SQL pane
 connection = {{owncon}}  # the connection, for the Next Steps
 relation = "{{table}}"
 n = first(Tables.columntable(DBInterface.execute(connection, "SELECT count(*) AS n FROM $relation")).n)
@@ -400,7 +400,7 @@ model = "export"
 code = '''
 using DuckDB, DBInterface, Tables
 
-if !isdefined(Main, :{{con}})  # connect once, to the built-in databases, as the Databases view does
+if !isdefined(Main, :{{con}})  # connect once, to the built-in databases, as the SQL pane does
 	{{con}} = isdefined(Main, :PollisDB) ? PollisDB.connect(; name = "Pollis") : DBInterface.connect(DuckDB.DB, ":memory:")  # attaches PollisDatasets, PollisRSS, PollisJournals, PollisReferences and PollisBenchmarks, read-only
 end
 

@@ -18,12 +18,9 @@ let g_currentPlotIndex: number = 0
 let g_plotPanel: vscode.WebviewPanel | undefined = undefined
 let g_plotPanelInOwnWindow = false
 let g_context: vscode.ExtensionContext = null
-let g_plotNavigatorProvider: PlotNavigatorProvider = null
 
 export function activate(context: vscode.ExtensionContext) {
     g_context = context
-
-    g_plotNavigatorProvider = new PlotNavigatorProvider(context)
 
     context.subscriptions.push(
         registerCommand('language-julia.save-plot', requestExportPlot),
@@ -35,11 +32,6 @@ export function activate(context: vscode.ExtensionContext) {
         registerCommand('language-julia.plotpane-delete', async () => plotPaneDel()),
         registerCommand('language-julia.plotpane-delete-all', async () => plotPaneDelAll()),
         registerCommand('language-julia.shareTable', shareActiveTable),
-        registerCommand(
-            'language-julia.show-plot-navigator',
-            async () => await g_plotNavigatorProvider.showPlotNavigator()
-        ),
-        vscode.window.registerWebviewViewProvider('julia-plot-navigator', g_plotNavigatorProvider),
         onEvent(vscode.workspace.onDidChangeConfiguration, (event) => {
             if (event.affectsConfiguration('pollis.plots.showChartsIn')) {
                 placePlotsTab()
@@ -118,140 +110,9 @@ async function moveToOwnWindow(panel: vscode.WebviewPanel) {
     }
 }
 
-interface Plot {
-    thumbnail_type: string
-    thumbnail_data: string
-    time: Date
-}
-
-class PlotNavigatorProvider implements vscode.WebviewViewProvider {
-    private view?: vscode.WebviewView
-    private plotsInfo?: Array<Plot>
-    private context: vscode.ExtensionContext
-
-    constructor(context: vscode.ExtensionContext) {
-        this.plotsInfo = []
-        this.context = context
-    }
-
-    resolveWebviewView(view: vscode.WebviewView) {
-        this.view = view
-
-        view.webview.options = {
-            enableScripts: true,
-            enableCommandUris: true,
-        }
-
-        onEvent(view.webview.onDidReceiveMessage, (msg) => {
-            // msg.type could be used to determine messages
-            switch (msg.type) {
-                case 'toPlot': // switch current plot to plot at index (msg.value)
-                    if (msg.value >= 0 && msg.value <= g_plots.length - 1) {
-                        g_currentPlotIndex = msg.value
-                        updatePlotPane()
-                    }
-                    break
-                default:
-                    console.error(`Unknown message type from WebView: ${msg.type}, value: ${msg.value}`)
-            }
-        })
-
-        this.reloadPlotPane()
-    }
-
-    getWebviewHTML(innerHTML: string) {
-        const extensionPath = this.context.extensionPath
-        const plotterStylesheet = this.view.webview.asWebviewUri(
-            vscode.Uri.file(path.join(extensionPath, 'libs', 'plotter', 'plotter.css'))
-        )
-        const plotterJavaScript = this.view.webview.asWebviewUri(
-            vscode.Uri.file(path.join(extensionPath, 'scripts', 'plots', 'panel_webview.js'))
-        )
-
-        return `<html lang="en" class='theme--plotter'>
-            <head>
-                <meta charset="UTF-8">
-                <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-                <title>Plots</title>
-                <link href=${plotterStylesheet} rel="stylesheet" type="text/css">
-            </head>
-            <body style="padding: 10px 1em 1em 1em">
-                ${innerHTML}
-                <script src=${plotterJavaScript}></script>
-            </body>
-        </html>`
-    }
-
-    async showPlotNavigator() {
-        if (this?.view?.show === undefined) {
-            // this forces the webview to be resolved, but changes focus:
-            await vscode.commands.executeCommand('julia-plot-navigator.focus')
-        } else {
-            this.view.show(true)
-        }
-    }
-
-    setPlotsInfo(set_func) {
-        this.plotsInfo = set_func(this.plotsInfo)
-        this.reloadPlotPane()
-    }
-
-    getPlotsInfo() {
-        return this.plotsInfo
-    }
-
-    plotToThumbnail(plot: Plot, index: number) {
-        let thumbnailHTML: string
-        switch (plot.thumbnail_type) {
-            case 'image':
-                thumbnailHTML = `<div class="thumbnail" onclick="toPlot(${index})">
-                    <img src="${plot.thumbnail_data}" alt="Plot ${index + 1}" />
-                </div>`
-                break
-            default:
-            case 'text': // This is a fallback which shows the index of the plot
-                thumbnailHTML = `<div class="thumbnail" onclick="toPlot(${index})">
-                Plot ${index + 1}
-                <small class="float-right">${plot.time.toLocaleTimeString()}</small>
-            </div>`
-                break
-        }
-        return thumbnailHTML
-    }
-
-    reloadPlotPane() {
-        if (!this.view) {
-            return
-        }
-
-        let innerHTML: string
-        if (this.plotsInfo.length > 0) {
-            innerHTML = `<div>
-                ${this.plotsInfo.map(this.plotToThumbnail).reverse().join('\n')}
-            </div>`
-        } else {
-            innerHTML = `<p>Use Julia to plot and your plots will appear here.</p>`
-        }
-
-        this.setHTML(this.getWebviewHTML(innerHTML))
-    }
-
-    postMessageToWebview(message: unknown) {
-        if (this.view) {
-            this.view.webview.postMessage(message)
-        }
-    }
-
-    setHTML(html: string) {
-        if (this.view) {
-            this.view.webview.html = html
-        }
-    }
-}
-
 function invalidator() {
     // VSCode tries to be smart and only does something if the webview HTML changed.
-    // That means that our onload events aren't fired and you won't get a thumbnail
+    // That means that our onload events aren't fired
     // for repeated plots. Attaching a meaningless and random script snippet fixes that.
     return `<script>(function(){${Math.random()}})()</script>`
 }
@@ -298,19 +159,6 @@ function getPlotPaneContent(webview: vscode.Webview) {
 
 function plotPanelOnMessage(msg) {
     switch (msg.type) {
-        case 'thumbnail':
-            {
-                const thumbnailData = msg.value
-                g_plotNavigatorProvider?.setPlotsInfo((plotsInfo) => {
-                    plotsInfo[g_currentPlotIndex] = {
-                        thumbnail_type: 'image',
-                        thumbnail_data: thumbnailData,
-                        time: new Date(),
-                    }
-                    return plotsInfo
-                })
-            }
-            break
         case 'savePlot':
             savePlot(msg.value)
             break
@@ -425,10 +273,6 @@ export function plotPaneLast() {
 
 export function plotPaneDel() {
     if (g_plots.length > 0) {
-        g_plotNavigatorProvider?.setPlotsInfo((plotsInfo) => {
-            plotsInfo.splice(g_currentPlotIndex, 1)
-            return plotsInfo
-        })
         g_plots.splice(g_currentPlotIndex, 1)
         for (const [k, v] of g_plot_id_map) {
             if (v === g_currentPlotIndex) {
@@ -444,7 +288,6 @@ export function plotPaneDel() {
 }
 
 export function plotPaneDelAll() {
-    g_plotNavigatorProvider?.setPlotsInfo(() => [])
     g_plot_id_map.clear()
     if (g_plots.length > 0) {
         g_plots.splice(0, g_plots.length)
@@ -744,10 +587,6 @@ function dropOldestPlots() {
         return
     }
     g_plots.splice(0, extra)
-    g_plotNavigatorProvider?.setPlotsInfo((plotsInfo) => {
-        plotsInfo.splice(0, extra)
-        return plotsInfo
-    })
     for (const [key, index] of g_plot_id_map) {
         if (index < extra) {
             g_plot_id_map.delete(key)
@@ -763,28 +602,11 @@ function addOrUpdatePlot(plotPaneContent: string, id?: string) {
         const ind = g_plot_id_map.get(id)
         g_plots[ind] = plotPaneContent
         g_currentPlotIndex = ind
-        g_plotNavigatorProvider?.setPlotsInfo((plotsInfo) => {
-            plotsInfo[ind] = {
-                thumbnail_type: 'text',
-                thumbnail_data: null,
-                time: new Date(),
-            }
-            return plotsInfo
-        })
         showPlotPane()
         return
     }
 
     g_currentPlotIndex = g_plots.push(plotPaneContent) - 1
-
-    g_plotNavigatorProvider?.setPlotsInfo((plotsInfo) => {
-        plotsInfo.push({
-            thumbnail_type: 'text',
-            thumbnail_data: null,
-            time: new Date(),
-        })
-        return plotsInfo
-    })
 
     if (id) {
         g_plot_id_map.set(id, g_currentPlotIndex)
@@ -846,10 +668,6 @@ function showInPlotsTab(kind: string, payload: string, id?: string) {
         throw new Error()
     }
     addOrUpdatePlot(html, id)
-
-    if (vscode.workspace.getConfiguration('julia').get('focusPlotNavigator')) {
-        g_plotNavigatorProvider?.showPlotNavigator()
-    }
 }
 
 // POLLIS: with Show Charts In set to Browser Page or External Viewer, each chart is a page of its own in a folder of

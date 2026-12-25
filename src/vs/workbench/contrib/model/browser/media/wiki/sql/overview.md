@@ -10,7 +10,7 @@ if !isdefined(Main, :pollis)
 end
 ```
 
-It connects only if the connection variable does not exist yet, so running the code again reuses the open connection. The built-in database lives in memory: each Julia session gets its own, filled with the PollisDatasets when it connects, so it is never locked by another process. The Databases view connects it under the same name, `pollis`, and the code registers its own connection with the view, so both see the same tables. Your own tables belong in a database file of your own: a DuckDB file can be opened for writing by **one process at a time**.
+It connects only if the connection variable does not exist yet, so running the code again reuses the open connection. The built-in database lives in memory: each Julia session gets its own, filled with the PollisDatasets when it connects, so it is never locked by another process. The SQL pane connects it under the same name, `pollis`, and the code registers its own connection with the view, so both see the same tables. Your own tables belong in a database file of your own: a DuckDB file can be opened for writing by **one process at a time**.
 
 ## The Four Tabs
 
@@ -25,7 +25,7 @@ Each tab also defines `relation`, the query, table or file it produced, as SQL. 
 
 ## Another Database
 
-To work with another DuckDB file, connect it in the Databases view (+ New Connection) and type its variable name in **Connection**. The panel's code is written for DuckDB; SQLite and PostgreSQL connections accept the Query tab's SQL, but not DuckDB's file readers or `COPY`.
+To work with another DuckDB file, connect it in the SQL pane (+ New Connection) and type its variable name in **Connection**. The panel's code is written for DuckDB; SQLite and PostgreSQL connections accept the Query tab's SQL, but not DuckDB's file readers or `COPY`.
 
 ## See Also
 - [Factsheet](factsheet.md) · [SQL Basics](sql-basics.md) · [Decision Guide](decision-guide.md)

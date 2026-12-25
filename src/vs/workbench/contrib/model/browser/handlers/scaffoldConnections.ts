@@ -23,9 +23,9 @@ interface IConnectionChoice {
 }
 
 /**
- * The inputs of a panel filled from a connection of the Databases view: on each `connectionInputs` message, with what the
+ * The inputs of a panel filled from a connection of the SQL pane: on each `connectionInputs` message, with what the
  * page has chosen, and whenever the connections change, the choices of every one are sent to the page. A library listed
- * without its tables has them read in the Julia REPL once, as the Databases view reads them when it is opened.
+ * without its tables has them read in the Julia REPL once, as the SQL pane reads them when it is opened.
  */
 export function createConnectionInputsWiring(
 	webview: { postMessage(message: unknown): void },
@@ -41,7 +41,7 @@ export function createConnectionInputsWiring(
 	/** The libraries whose tables have been asked for, by session and library. */
 	const asked = new Set<string>();
 
-	/** The session of the connection a library input names: a connection of the Databases view of that name, connected. */
+	/** The session of the connection a library input names: a connection of the SQL pane of that name, connected. */
 	const sessionOf = (library: IModelInput | undefined): IDatabaseSession | undefined => {
 		const name = library?.connection?.toLowerCase();
 		return name ? databaseConnectionsService.getSessions().find(session => session.name.toLowerCase() === name) : undefined;

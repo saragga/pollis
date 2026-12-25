@@ -1,4 +1,4 @@
-# OCR Files and Snippets Webview Configuration
+# Check and Correct a Transcription Webview Configuration
 # A page in the Time Arrow style of the scaffold, not a panel: only its Powered by and Learn More. Its works are read by the utility
 # process of compose/node/ocrFiles.ts, and the page is compose/browser/ocrFilesPage.ts. `pageCommand` is the command
 # that opens it. The build script generates:
@@ -6,7 +6,7 @@
 # Run: npm run gulp compile-toml
 
 [meta]
-title = "OCR Files and Snippets"
+title = "Check and Correct a Transcription"
 viewType = "pollis.ocrFiles"
 pageCommand = "pollis.ocrFiles.works"
 

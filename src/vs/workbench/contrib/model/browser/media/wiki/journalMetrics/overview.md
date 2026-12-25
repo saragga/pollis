@@ -1,7 +1,7 @@
 # Journal Metrics — Overview
 
 ## What the Journal Metrics Page Is For
-The **Journal Metrics** page gathers the sources of the levels and metrics that Pollis attaches to journals. They tag the items of journals on the RSS Feeds page and on the welcome page, narrow those items with the **Journals** filter, and fill the metrics views of the PollisJournals database. Two sources are built into Pollis. The other five are not free to share: each is downloaded by you, for your own use, at its source's site, and Pollis imports the file on your computer. Nothing is sent anywhere. The page opens from Explore > RSS > Journal Metrics, from the button beside Journals on the RSS Feeds page, from the tag of a journal item, and from PollisJournals in the Databases view.
+The **Journal Metrics** page gathers the sources of the levels and metrics that Pollis attaches to journals. They tag the items of journals on the RSS Feeds page and on the welcome page, narrow those items with the **Journals** filter, and fill the metrics views of the PollisJournals database. Two sources are built into Pollis. The other five are not free to share: each is downloaded by you, for your own use, at its source's site, and Pollis imports the file on your computer. Nothing is sent anywhere. The page opens from Explore > RSS > Journal Metrics, from the button beside Journals on the RSS Feeds page, from the tag of a journal item, and from PollisJournals in the SQL pane.
 
 ## The Three Groups of Sources
 The page lists the sources in three groups, each with a card per source: what it measures, a table of its metrics with their values and meaning, who can use it, and how to download its file.

@@ -314,7 +314,7 @@ export class SharedDatasets {
 		return confirmed ? { fileName, content: encodeBase64(bytes) } : undefined;
 	}
 
-	/** Attaches a database, read-only, in the Julia session and shows it in the Databases view: from where it was saved, else from a copy in Pollis's cache. */
+	/** Attaches a database, read-only, in the Julia session and shows it in the SQL pane: from where it was saved, else from a copy in Pollis's cache. */
 	async attachDatabase(file: IReceivedFile): Promise<void> {
 		const fileName = sharedFileName(file.payload.fileName) || 'database.duckdb';
 		let saved = file.saved;
@@ -331,7 +331,7 @@ export class SharedDatasets {
 			`isdefined(Main, :PollisDB) && PollisDB.show(${variable}; name = ${juliaString(shownAs)}); nothing`,
 		].join('; ');
 		if (await sendToJuliaRepl(code, this.commandService)) {
-			this.notice(localize('collaboration.databaseAttached', "You attached {0}'s {1}, read-only, in your Julia session as {2}: its tables are in the Databases view.", file.sharer, fileName, variable));
+			this.notice(localize('collaboration.databaseAttached', "You attached {0}'s {1}, read-only, in your Julia session as {2}: its tables are in the SQL pane.", file.sharer, fileName, variable));
 		}
 	}
 

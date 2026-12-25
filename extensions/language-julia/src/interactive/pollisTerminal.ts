@@ -310,7 +310,7 @@ interface IAttachedClient {
 }
 
 /**
- * What the window's DuckDB clients have attached to the Shared Session, for its hover in the Databases view
+ * What the window's DuckDB clients have attached to the Shared Session, for its hover in the SQL pane
  * (connectionsView.ts): `undefined` when the Julia REPL does not run or does not answer.
  */
 async function sharedSessionAttached(): Promise<IAttachedClient[] | undefined> {

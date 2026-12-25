@@ -46,7 +46,7 @@ import { IDatabaseColumn, IDatabaseConnectionsService, IDatabaseSchema, IDatabas
 import './media/connectionsView.css';
 import { ATR_DATABASE_ID, BENCHMARKS_DATABASE_ID, COMPETITIONS_DATABASE_ID, databaseGroupOf, DatabaseGroup, describeConnection, DOCUMENTS_DATABASE_ID, getDatabaseDriver, IDatabaseConnectionProfile, isInMemoryConnection, isWritableConnection, JOURNALS_DATABASE_ID, MODEL_EVALUATIONS_DATABASE_ID, NEW_CONNECTION_COMMAND_ID, OPEN_SCHEMA_COMMAND_ID, REFERENCES_DATABASE_ID, RSS_DATABASE_ID } from '../common/databaseDrivers.js';
 
-/** The Databases container of the secondary side bar, with its Built-In Databases, Pollis Activity Databases and User views. */
+/** The SQL container of the secondary side bar, with its Built-In Databases, Pollis Activity Databases and User views. */
 export const DATABASES_VIEW_CONTAINER_ID = 'workbench.view.pollis.databases';
 
 /** The context menu of an item in the Connections view. Its commands receive an {@link IDatabaseItemArg}. */
@@ -371,7 +371,7 @@ class NewConnectionActionViewItem extends DropdownWithPrimaryActionViewItem {
 }
 
 /**
- * The Databases container. Its title holds the buttons of both views (New Connection, Refresh Schemas,
+ * The SQL container. Its title holds the buttons of both views (New Connection, Refresh Schemas,
  * Learn More and the DuckDB REPL), always shown, and New Connection renders as "+ New" with the engines.
  */
 export class DatabasesViewPaneContainer extends ViewPaneContainer {
@@ -409,7 +409,7 @@ export class DatabasesViewPaneContainer extends ViewPaneContainer {
 }
 
 /**
- * A view of the Databases container. It lists saved connections and, in the User view, those shown
+ * A view of the SQL container. It lists saved connections and, in the User view, those shown
  * from the REPL with `PollisDB.show`. Expanding a connection (clicking it, its twistie or Show Tables)
  * connects it if needed and shows the tree of its schemas, tables and columns in place, below it.
  */
@@ -484,6 +484,7 @@ export abstract class DatabaseConnectionsView extends ViewPane {
 				},
 			},
 		));
+		this._register(this.tree.onDidChangeContentHeight(() => this._onDidChangeContentHeight.fire()));
 		this._register(this.tree.onDidChangeCollapseState(e => {
 			const item = e.node.element;
 			if (!item) {
@@ -651,6 +652,7 @@ export abstract class DatabaseConnectionsView extends ViewPane {
 			this.empty?.classList.toggle('hidden', !listsNothing);
 			this.treeContainer?.classList.toggle('hidden', listsNothing);
 			this.layoutTree();
+			this._onDidChangeContentHeight.fire();
 		}
 	}
 
@@ -739,6 +741,11 @@ export abstract class DatabaseConnectionsView extends ViewPane {
 	override focus(): void {
 		super.focus();
 		this.tree?.domFocus();
+	}
+
+	override get contentHeight(): number | undefined {
+		const message = this.empty && !this.empty.classList.contains('hidden') ? dom.getTotalHeight(this.empty) : 0;
+		return message || this.tree?.contentHeight || undefined;
 	}
 
 	protected override layoutBody(height: number, width: number): void {

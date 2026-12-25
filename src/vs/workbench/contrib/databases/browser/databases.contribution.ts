@@ -47,14 +47,14 @@ import { ActivityDatabasesView, BuiltinDatabasesView, CONNECT_DATABASE_COMMAND_I
 
 registerSingleton(IDatabaseConnectionsService, DatabaseConnectionsService, InstantiationType.Delayed);
 
-// --- Databases container (secondary side bar) and its DuckDB REPL, Built-In Databases, Pollis Activity Databases, User, Extensions
+// --- SQL container (secondary side bar) and its DuckDB REPL, Built-In Databases, Pollis Activity Databases, User, Extensions
 // and History views
 
-const databasesViewIcon = registerIcon('databases-view-icon', Codicon.database, localize('databasesViewIcon', "View icon of the Databases view."));
+const databasesViewIcon = registerIcon('databases-view-icon', Codicon.database, localize('databasesViewIcon', "View icon of the SQL pane."));
 
 const databasesViewContainer = Registry.as<IViewContainersRegistry>(ViewExtensions.ViewContainersRegistry).registerViewContainer({
 	id: DATABASES_VIEW_CONTAINER_ID,
-	title: localize2('databases.viewContainer.label', "Databases"),
+	title: localize2('databases.viewContainer.label', "SQL"),
 	icon: databasesViewIcon,
 	ctorDescriptor: new SyncDescriptor(DatabasesViewPaneContainer),
 	storageId: DATABASES_VIEW_CONTAINER_ID,
@@ -123,7 +123,7 @@ CommandsRegistry.registerCommand('pollis.action.newSqlFile', async accessor => {
 
 // --- Commands
 
-/** The title of the Databases container, which holds the buttons of both its views. */
+/** The title of the SQL container, which holds the buttons of both its views. */
 const databasesTitle = ContextKeyExpr.equals('viewContainer', DATABASES_VIEW_CONTAINER_ID);
 const onConnection = DatabaseItemKind.isEqualTo('connection');
 const onSavedConnection = ContextKeyExpr.and(onConnection, DatabaseItemSaved);
@@ -203,7 +203,7 @@ registerAction2(class extends Action2 {
 		super({
 			id: NEW_CONNECTION_COMMAND_ID,
 			title: localize2('databases.newConnection', "New Connection"),
-			category: localize2('databases.category', "Databases"),
+			category: localize2('databases.category', "SQL"),
 			icon: Codicon.plus,
 			f1: true,
 			// The view shows it as "+ New", with a dropdown of the engines (DatabasesNewConnectionMenu).
@@ -220,7 +220,7 @@ registerAction2(class extends Action2 {
 		super({
 			id: NEW_WRDS_CONNECTION_COMMAND_ID,
 			title: localize2('databases.newWrdsConnection', "New WRDS Connection"),
-			category: localize2('databases.category', "Databases"),
+			category: localize2('databases.category', "SQL"),
 			f1: true,
 		});
 	}
@@ -234,7 +234,7 @@ registerAction2(class extends Action2 {
 		super({
 			id: NEW_AZURE_SQL_CONNECTION_COMMAND_ID,
 			title: localize2('databases.newAzureSqlConnection', "New Azure SQL Database Connection"),
-			category: localize2('databases.category', "Databases"),
+			category: localize2('databases.category', "SQL"),
 			f1: true,
 		});
 	}
@@ -248,7 +248,7 @@ registerAction2(class extends Action2 {
 		super({
 			id: SHOW_CONNECTIONS_COMMAND_ID,
 			title: localize2('databases.showConnections', "Show Connections"),
-			category: localize2('databases.category', "Databases"),
+			category: localize2('databases.category', "SQL"),
 			f1: true,
 		});
 	}
@@ -264,7 +264,7 @@ for (const [order, driver] of (['duckdb', 'odbc', 'postgres', 'sqlserver', 'sqli
 			super({
 				id: `${NEW_CONNECTION_COMMAND_ID}.${driver}`,
 				title: localize2('databases.newConnectionOf', "New {0} Connection", label),
-				category: localize2('databases.category', "Databases"),
+				category: localize2('databases.category', "SQL"),
 				f1: true,
 			});
 		}
@@ -309,7 +309,7 @@ registerAction2(class extends Action2 {
 		super({
 			id: REFRESH_DATABASE_COMMAND_ID,
 			title: localize2('databases.refresh', "Refresh Schemas"),
-			category: localize2('databases.category', "Databases"),
+			category: localize2('databases.category', "SQL"),
 			icon: Codicon.refresh,
 			f1: true,
 			menu: [
@@ -668,7 +668,7 @@ registerAction2(class extends Action2 {
 		super({
 			id: 'pollis.databases.importJournalMetrics',
 			title: localize2('databases.importJournalMetrics', "Import Journal Metrics..."),
-			category: localize2('databases.category', "Databases"),
+			category: localize2('databases.category', "SQL"),
 			f1: true,
 			menu: [{ id: DatabaseConnectionContextMenu, when: ContextKeyExpr.and(onConnection, DatabaseItemId.isEqualTo(JOURNALS_DATABASE_ID)), group: '4_import', order: 1 }],
 		});

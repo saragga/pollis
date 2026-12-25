@@ -55,10 +55,10 @@ export function toolboxDatabaseContextKey(name: string): string {
 	return `pollis.toolboxDatabase.${name}`;
 }
 
-/** The three groups of databases of the Databases view: those built into Pollis, those of its activity, and the user's. */
+/** The three groups of databases of the SQL pane: those built into Pollis, those of its activity, and the user's. */
 export type DatabaseGroup = 'builtin' | 'activity' | 'user';
 
-/** The group of the Databases view that lists `profile`. */
+/** The group of the SQL pane that lists `profile`. */
 export function databaseGroupOf(profile: IDatabaseConnectionProfile | undefined): DatabaseGroup {
 	return !profile?.builtin ? 'user' : profile.activity ? 'activity' : 'builtin';
 }
@@ -109,7 +109,7 @@ export const JOURNAL_METRICS_COMMAND_ID = 'pollis.databases.journalMetrics';
 /** The command that opens the connection form; followed by `.` and a driver id, it opens the form on that driver. */
 export const NEW_CONNECTION_COMMAND_ID = 'pollis.databases.newConnection';
 
-/** The command of the WRDS page, Explore > Access Data Sources > Wharton Research Data Services (WRDS). */
+/** The command of the WRDS page, Explore > Online Data Sources > Wharton Research Data Services (WRDS). */
 export const WRDS_PAGE_COMMAND_ID = 'pollis.wrds';
 
 /** The command that opens the connection form filled in for WRDS ({@link WRDS_PRESET}). */
@@ -157,7 +157,7 @@ export function isWrdsConnection(profile: IDatabaseConnectionProfile): boolean {
 	return profile.driver === 'postgres' && stringValue(profile, 'host').toLowerCase() === WRDS_HOST;
 }
 
-/** The command that shows the Connections of the Databases view, where saved connections are managed. */
+/** The command that shows the Connections of the SQL pane, where saved connections are managed. */
 export const SHOW_CONNECTIONS_COMMAND_ID = 'pollis.databases.showConnections';
 
 /** The command that reads in the Julia REPL the tables of a schema of a connection, listed without them: `{ id, schema }`. */
@@ -501,7 +501,7 @@ function sqlServerLines(profile: IDatabaseConnectionProfile): string[] {
 }
 
 /**
- * The code that connects `profile` in the Julia REPL and shows it in the Databases view, through
+ * The code that connects `profile` in the Julia REPL and shows it in the SQL pane, through
  * the PollisDB module the REPL loads at startup. A connection the REPL already holds is closed
  * first, so a database file is not opened twice. DuckDB is the default engine, so its code first
  * installs the DuckDB.jl package on the user's machine, the first time only (Pollis does not ship it),
@@ -524,7 +524,7 @@ export function generateSessionConnectCode(profile: IDatabaseConnectionProfile, 
 	].join('\n');
 }
 
-/** The code that closes the REPL connection `id` and removes it from the Databases view. */
+/** The code that closes the REPL connection `id` and removes it from the SQL pane. */
 export function generateSessionDisconnectCode(id: string): string {
 	return `PollisDB.disconnect(${juliaString(id)})`;
 }
@@ -560,7 +560,7 @@ export function sqlName(name: string): string {
 }
 
 /**
- * Where the code of a task of the Databases view runs: in a notebook cell, whose kernel does not have
+ * Where the code of a task of the SQL pane runs: in a notebook cell, whose kernel does not have
  * the connections of the Julia REPL, or in the Julia REPL, where the connection of the view is used.
  */
 export type DatabaseTaskTarget = 'notebook' | 'repl';
@@ -582,7 +582,7 @@ function taskCode(profile: IDatabaseConnectionProfile, target: DatabaseTaskTarge
 		...(runsOnDuckDB(profile) ? ['isdefined(Main, :PollisDB) && PollisDB.install()  # DuckDB is built into Pollis'] : []),
 		`${using}, Tables`,
 		'',
-		`if !isdefined(Main, :${profile.variable})  # connect once, as the Databases view does`,
+		`if !isdefined(Main, :${profile.variable})  # connect once, as the SQL pane does`,
 		...connect.map(line => '\t' + line),
 		'end',
 		'',
@@ -598,12 +598,12 @@ function sqlWithFile(sql: string, file: string): string {
 	return juliaString(sql).replace(FILE_MARK, () => file.includes('\'') ? `$(replace(file, "'" => "''"))` : '$file');
 }
 
-/** The lines that count the rows of `table` and show it in the Databases view. */
+/** The lines that count the rows of `table` and show it in the SQL pane. */
 function tableWrittenLines(profile: IDatabaseConnectionProfile, table: string): string[] {
 	return [
 		`n = first(Tables.columntable(DBInterface.execute(${profile.variable}, ${juliaString(`SELECT count(*) AS n FROM ${table}`)})).n)`,
 		`println(${juliaString(`Table ${table}: `)}, n, " rows")`,
-		`isdefined(Main, :PollisDB) && PollisDB.refresh(${juliaString(profile.id)})  # shows the table in the Databases view`,
+		`isdefined(Main, :PollisDB) && PollisDB.refresh(${juliaString(profile.id)})  # shows the table in the SQL pane`,
 	];
 }
 

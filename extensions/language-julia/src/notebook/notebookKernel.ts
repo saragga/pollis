@@ -58,7 +58,7 @@ export class JuliaKernel {
     private _kernelProcess: ChildProcess
     public _msgConnection: MessageConnection
     private _current_request_id: number = 0
-    // POLLIS: the URI under which the Databases pane lists the notebook's DuckDB
+    // POLLIS: the URI under which the SQL pane lists the notebook's DuckDB
     private _sqlStateNotebook: string | undefined
 
     private _onCellRunFinished = new vscode.EventEmitter<void>()
@@ -445,7 +445,7 @@ export class JuliaKernel {
         }
     }
 
-    /** POLLIS: lists what the notebook's DuckDB holds in the Databases pane; without `state`, no longer. */
+    /** POLLIS: lists what the notebook's DuckDB holds in the SQL pane; without `state`, no longer. */
     private showSqlState(state?: string) {
         const show = (notebook: string, state?: string) =>
             vscode.commands

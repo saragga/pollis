@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 // POLLIS: the addresses of the pages of a scan of the Internet Archive, for the pages that Pollis opens in its browser
-// (workbench.action.browser.open), such as those of Britannica Through the Editions and OCR Files and Snippets.
+// (workbench.action.browser.open), such as those of Britannica Through the Editions and Check and Correct a Transcription.
 
 import { CancellationToken } from '../../../../base/common/cancellation.js';
 import { asJson, IRequestService } from '../../../../platform/request/common/request.js';

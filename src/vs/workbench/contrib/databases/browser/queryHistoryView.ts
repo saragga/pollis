@@ -156,7 +156,7 @@ class QueryRenderer implements IListRenderer<IQueryHistoryEntry, IQueryTemplate>
 }
 
 /**
- * The History view of the Databases view: the queries run in the duckdb> and Pollis REPL terminals and in the SQL
+ * The History view of the SQL pane: the queries run in the duckdb> and Pollis REPL terminals and in the SQL
  * cells of notebooks, from the log they keep in ~/.pollis/duckdb; the newest first.
  */
 export class QueryHistoryView extends ViewPane {
@@ -238,6 +238,11 @@ export class QueryHistoryView extends ViewPane {
 		this.watch();
 	}
 
+	override get contentHeight(): number | undefined {
+		const message = this.empty && !this.empty.classList.contains('hidden') ? dom.getTotalHeight(this.empty) : 0;
+		return message || this.list?.contentHeight || undefined;
+	}
+
 	protected override layoutBody(height: number, width: number): void {
 		super.layoutBody(height, width);
 		this.size = { height, width };
@@ -290,6 +295,7 @@ export class QueryHistoryView extends ViewPane {
 		if (this.size) {
 			this.layoutBody(this.size.height, this.size.width);
 		}
+		this._onDidChangeContentHeight.fire();
 	}
 
 	/** Empties the view: the queries run so far stay in the log, and those run from now on are listed. */

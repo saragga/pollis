@@ -2913,14 +2913,10 @@ export function stepViewJs(): string {
 			if (msg.command === 'stepViewData' && typeof msg.key === 'string') { renderStepView(msg); }
 			// Junicode and its supplement, from Pollis's own files, for the text read and the characters of a character set; once
 			// Junicode is loaded, the character sets are drawn again, their characters of no width on a dotted circle
-			if (msg.command === 'viewFont' && typeof msg.url === 'string' && !document.getElementById('view-font')) {
+			if (msg.command === 'viewFont' && typeof msg.css === 'string' && !document.getElementById('view-font')) {
 				var face = document.createElement('style');
 				face.id = 'view-font';
-				face.textContent = '@font-face { font-family: "Junicode Pollis"; src: url("' + msg.url.replace(/["\\\\]/g, '') + '") format("woff2"); font-weight: 300 700; font-display: swap; }'
-					+ (typeof msg.supplement === 'string' ? '@font-face { font-family: "Pollis Medieval Supplement"; src: url("' + msg.supplement.replace(/["\\\\]/g, '') + '") format("woff2"); font-display: swap; }'
-						// U+F1AC, the abbreviation sign of -bus, -que and sed, in the supplement's 3 rather than Junicode's semicolon:
-						// a face of "Junicode Pollis" for it alone, declared after Junicode's, which the browser tries first
-						+ '@font-face { font-family: "Junicode Pollis"; src: url("' + msg.supplement.replace(/["\\\\]/g, '') + '") format("woff2"); unicode-range: U+F1AC; font-weight: 300 700; font-display: swap; }' : '');
+				face.textContent = msg.css;
 				document.head.appendChild(face);
 				document.fonts.load('40px "Junicode Pollis"').then(function() {
 					junicodeLoaded = true;

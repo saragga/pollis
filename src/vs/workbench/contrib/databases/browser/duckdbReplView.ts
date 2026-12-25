@@ -3,7 +3,7 @@
  *  Licensed under the GNU Affero General Public License v3.0. See LICENSE.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-// The DuckDB REPL and Extensions views of the Databases pane, as the Julia pane has Workspace and Packages: what each
+// The DuckDB REPL and Extensions views of the SQL pane, as the Julia pane has Workspace and Packages: what each
 // duckdb> terminal of this window holds, as its shell writes it after each command (node/duckdbShellState.ts). The
 // DuckDB REPL lists its tables and views, opening into their columns, those the last command made in green and those
 // it changed in amber; its variables (SET VARIABLE); its macros; and the databases the user attached. Extensions lists
@@ -301,6 +301,7 @@ abstract class DuckDBShellsView extends ViewPane {
 			},
 		));
 		this._register(alignTreeIndentToIcons(this.tree, this.configurationService));
+		this._register(this.tree.onDidChangeContentHeight(() => this._onDidChangeContentHeight.fire()));
 		this._register(this.tree.onDidChangeCollapseState(e => {
 			if (e.node.element) {
 				if (e.node.collapsed) {
@@ -457,6 +458,10 @@ abstract class DuckDBShellsView extends ViewPane {
 	override focus(): void {
 		super.focus();
 		this.tree?.domFocus();
+	}
+
+	override get contentHeight(): number | undefined {
+		return this.tree?.contentHeight || undefined;
 	}
 
 	protected override layoutBody(height: number, width: number): void {

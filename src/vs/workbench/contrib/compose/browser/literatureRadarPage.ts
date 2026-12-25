@@ -1886,7 +1886,7 @@ function pageHtml(mode: PageMode, rows: number): string {
 		level1: localize('discover.level1', "Norwegian Level 1 or 2"),
 		sjrQ1: localize('discover.sjrQ1', "SJR Q1"),
 		sjrQ2: localize('discover.sjrQ2', "SJR Q1 or Q2"),
-		qualityHint: localize('discover.qualityHint', "OpenAlex's 2-year mean citedness of the journal, close to an impact factor, needs nothing installed. The Norwegian register's levels come with the PollisJournals database, and SJR's quartiles once SCImago's file is imported (Databases: Import Journal Metrics...). These two are checked on the articles listed."),
+		qualityHint: localize('discover.qualityHint', "OpenAlex's 2-year mean citedness of the journal, close to an impact factor, needs nothing installed. The Norwegian register's levels come with the PollisJournals database, and SJR's quartiles once SCImago's file is imported (SQL: Import Journal Metrics...). These two are checked on the articles listed."),
 		noSjr: localize('discover.noSjr', "SJR: SCImago's file not imported."),
 		openOnly: localize('discover.openOnly', "Only Articles Anyone Can Read"),
 		openOnlyHint: localize('discover.openOnlyHint', "Articles you can read at no cost, from the publisher or a repository."),

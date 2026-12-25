@@ -101,7 +101,7 @@ registerAction2(class extends Action2 {
 		super({
 			id: 'pollis.databases.newDuckDBTerminal',
 			title: localize2('databases.newDuckDBTerminal', "New SQL REPL"),
-			category: localize2('databases.category', "Databases"),
+			category: localize2('databases.category', "SQL"),
 			icon: Codicon.terminal,
 			f1: true,
 			menu: { id: MenuId.ViewContainerTitle, when: ContextKeyExpr.equals('viewContainer', DATABASES_VIEW_CONTAINER_ID), group: 'navigation', order: 3 },
@@ -252,7 +252,7 @@ registerWorkbenchContribution2(DuckDBReplStatus.ID, DuckDBReplStatus, WorkbenchP
 const onSqlEditor = ContextKeyExpr.and(ContextKeyExpr.equals('editorLangId', 'sql'), ContextKeyExpr.equals('activeEditor', 'workbench.editor.notebook').negate());
 
 MenuRegistry.appendMenuItem(MenuId.CommandPalette, {
-	command: { id: RUN_IN_DUCKDB_TERMINAL_COMMAND_ID, title: localize2('databases.runInDuckDBTerminal', "Run in SQL REPL"), category: localize2('databases.category', "Databases") },
+	command: { id: RUN_IN_DUCKDB_TERMINAL_COMMAND_ID, title: localize2('databases.runInDuckDBTerminal', "Run in SQL REPL"), category: localize2('databases.category', "SQL") },
 	when: onSqlEditor,
 });
 

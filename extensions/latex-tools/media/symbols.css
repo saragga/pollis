@@ -66,11 +66,13 @@ body {
 	width: 16px;
 	margin-right: 6px;
 	font-family: 'icons';
+	-webkit-font-smoothing: antialiased;
 	text-align: center;
 }
 
 .twistie {
-	font-size: 10px;
+	color: var(--vscode-icon-foreground);
+	font-size: 16px;
 	transform: translateX(3px);
 }
 

@@ -105,7 +105,7 @@ function notebook_sql_cell(params::NotebookRunCellArguments)
     return (success = true, error = (message = "", name = "", stack = ""))
 end
 
-# POLLIS: runs a cell, then gives the Databases pane what the notebook's DuckDB holds, when the cell ran SQL: an SQL cell,
+# POLLIS: runs a cell, then gives the SQL pane what the notebook's DuckDB holds, when the cell ran SQL: an SQL cell,
 # or a Julia cell with `sql("...")` or `@share`.
 function notebook_runcell_and_state_request(conn, params::NotebookRunCellArguments, token)
     result = notebook_runcell_request(conn, params, token)

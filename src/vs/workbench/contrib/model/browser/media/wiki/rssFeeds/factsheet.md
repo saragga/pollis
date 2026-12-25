@@ -11,7 +11,7 @@
 | **Journals** | All, Academic (Level 1 or 2), Leading (Level 2), Open Access; SJR Q1, SJR Q1–Q2 and SNIP Above 1 once imported |
 | **Item actions** | Open, Mark Unread, Watch or Listen, Download Episode, Add to Zotero |
 | **Page actions** | Add Feed, Refresh, Export as OPML |
-| **Archive** | The PollisRSS database of the Databases view: the last 365 days by default (Archive Days, in days), or whole calendar years, each compressed when closed (Archive Kept By, Archive Years) |
+| **Archive** | The PollisRSS database of the SQL pane: the last 365 days by default (Archive Days, in days), or whole calendar years, each compressed when closed (Archive Kept By, Archive Years) |
 | **Menu** | Explore > RSS > RSS Feeds; the gear of the RSS box on the welcome page |
 
 ## When to Use RSS Feeds

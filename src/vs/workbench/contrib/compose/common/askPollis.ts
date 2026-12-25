@@ -1240,7 +1240,7 @@ export interface IAskPollisService {
 	 * Has the model `model` write the reply to `messages`, `onText` given the reply so far as it comes: a cloud model (its
 	 * key from Secret Storage), a model of an endpoint, or a model of this computer (a value of pollis.ask.chatModel: an
 	 * `hf:` file of ~/.pollis/models, or a path, with or without the local prefix), started through the Julia extension.
-	 * The translations of OCR Files and Snippets, and the shortened text of the slides of a panel.
+	 * The translations of Check and Correct a Transcription, and the shortened text of the slides of a panel.
 	 */
 	converse(model: string, messages: readonly IAskPollisMessage[], onText: (text: string) => void, token: CancellationToken): Promise<IAskPollisAnswer>;
 	/** The tables and views of the DuckDB database at `path`, with their columns, as an attachment gives them; it is opened read-only and no view is run. */

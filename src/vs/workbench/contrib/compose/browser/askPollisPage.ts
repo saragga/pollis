@@ -63,7 +63,7 @@ import { duckdbFunctionName, IDuckDBFunctionKind } from '../../databases/common/
 import './media/pollisAiStatus.css';
 
 // Help > Ask Pollis: a question in your own words, answered from Pollis' own documents and Julia's, in the Ask
-// Pollis pane of the secondary side bar, beside Databases, Julia and Views. The question is searched in PollisDocuments
+// Pollis pane of the secondary side bar, beside SQL, Julia and Views. The question is searched in PollisDocuments
 // (IAskPollisService.search), with the one before it in the conversation, so that a follow-up finds what it follows;
 // the model of the status bar (pollis.ask.answerWith) then writes the answer from the passages found, as it
 // comes, a number in brackets after each statement: a chat model of Set Active Models on this computer
@@ -1385,7 +1385,7 @@ registerAction2(class extends Action2 {
 	}
 });
 
-// --- The Ask Pollis pane (secondary side bar), after Databases and Views
+// --- The Ask Pollis pane (secondary side bar), after SQL and Views
 
 const askPollisViewIcon = FileAccess.asBrowserUri('vs/workbench/contrib/compose/browser/media/ask/ask-bubble-question.svg');
 

@@ -265,7 +265,7 @@ export function chatPageHtml(language: string, writeIn: string): string {
 		fileNote: localize('collaborationChat.fileNote', "Pollis does not open or run shared files: save it, and open it only if you trust it."),
 		saveFile: localize('collaborationChat.saveFile', "Save As..."),
 		databaseShared: localize('collaborationChat.databaseShared', "Shared the DuckDB database {0}, {1}", '{0}', '{1}'),
-		databaseNote: localize('collaborationChat.databaseNote', "Attach opens it read-only in your Julia session and shows its tables in the Databases view. Views in a database can read files on your computer when queried: attach only databases from people you trust."),
+		databaseNote: localize('collaborationChat.databaseNote', "Attach opens it read-only in your Julia session and shows its tables in the SQL pane. Views in a database can read files on your computer when queried: attach only databases from people you trust."),
 		attachDatabase: localize('collaborationChat.attachDatabase', "Attach in My Julia Session"),
 		removeImage: localize('collaborationChat.removeImage', "Remove Image"),
 		sending: localize('collaborationChat.sending', "Sending {0} to {1}", '{0}', '{1}'),

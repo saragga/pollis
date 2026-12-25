@@ -1,6 +1,6 @@
 # Wharton Research Data Services (WRDS) Webview Configuration
 # A Time Arrow panel of Explore, in four steps: connect to WRDS, choose the data, extract it, and merge CRSP with Compustat.
-# The inputs Library, Table, Columns and Date Column are filled from the connection WRDS of the Databases view.
+# The inputs Library, Table, Columns and Date Column are filled from the connection WRDS of the SQL pane.
 # `pageCommand` is the command that opens it. The build script generates:
 # - src/vs/workbench/contrib/model/browser/webviews/wrds.data.ts
 # Run: npm run gulp compile-toml
@@ -10,7 +10,7 @@ title = "Wharton Research Data Services (WRDS)"
 viewType = "pollis.wrds"
 pageCommand = "pollis.wrds"
 style = "timeArrow"
-intro = "WRDS holds the databases of finance, accounting and economics research, such as CRSP and Compustat, on a PostgreSQL server, open to the users of a subscribing institution. The data comes into the Julia REPL with `LibPQ.jl`, and WRDS shows in the Databases view while it is connected. A step first runs the steps before it that have not run in the Julia REPL as they are now."
+intro = "WRDS holds the databases of finance, accounting and economics research, such as CRSP and Compustat, on a PostgreSQL server, open to the users of a subscribing institution. The data comes into the Julia REPL with `LibPQ.jl`, and WRDS shows in the SQL pane while it is connected. A step first runs the steps before it that have not run in the Julia REPL as they are now."
 
 [[packages]]
 name = "LibPQ.jl"
@@ -34,7 +34,7 @@ description = "The settings of the WRDS server, the packages and the files Polli
 name = "Overview"
 file = "wrds/overview.md"
 bundled = true
-description = "What WRDS is, how Pollis connects to it, and how its libraries appear in the Databases view"
+description = "What WRDS is, how Pollis connects to it, and how its libraries appear in the SQL pane"
 
 [[wikis]]
 name = "Choosing Data"
@@ -66,7 +66,7 @@ key = "SVW2023a"
 [[steps]]
 id = "connect"
 title = "Connect"
-intro = "Your WRDS account connects you to server `wrds-pgdata.wharton.upenn.edu`, port `9737`, database `wrds`, with SSL; the libraries you see are those of your institution's subscription. Each sign-in waits for a Duo push approved on your phone, which WRDS remembers for 30 days from the same IP address. Once connected, WRDS shows in the Databases view, and Step 2 lists its libraries."
+intro = "Your WRDS account connects you to server `wrds-pgdata.wharton.upenn.edu`, port `9737`, database `wrds`, with SSL; the libraries you see are those of your institution's subscription. Each sign-in waits for a Duo push approved on your phone, which WRDS remembers for 30 days from the same IP address. Once connected, WRDS shows in the SQL pane, and Step 2 lists its libraries."
 code = '''
 using LibPQ, DBInterface, Tables
 user = "{{user}}"
@@ -79,7 +79,7 @@ println("WRDS: approve the Duo push on your phone to connect")
 {{?password=ask}}end
 {{?password=ask}}Base.shred!(password)
 {{?password=pgpass}}wrds = DBInterface.connect(LibPQ.Connection, settings)  # its password read from ~/.pgpass
-# WRDS in the Databases view while it is connected, its libraries listed in Step 2
+# WRDS in the SQL pane while it is connected, its libraries listed in Step 2
 PollisDB.show(wrds; name = "WRDS")
 '''
 
