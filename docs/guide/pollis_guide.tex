@@ -241,6 +241,9 @@ Download the file for your system from \downloadlink.
   \item \textbf{Linux} (x64), \texttt{Pollis-linux-x64.tar.gz}:
     \begin{enumerate}[label=\arabic*.]
       \item Run \texttt{tar -xzf Pollis-linux-x64.tar.gz}.
+      \item Run \texttt{sudo chown root:root Pollis-linux-x64/chrome-sandbox}, then
+        \texttt{sudo chmod 4755 Pollis-linux-x64/chrome-sandbox}. This lets Pollis use its sandbox, which protects your computer
+        from web content. Recent Ubuntu, and some other systems, do not start Pollis without it. Do it again after each update.
       \item Run \texttt{Pollis-linux-x64/pollis}.
     \end{enumerate}
 \end{itemize}

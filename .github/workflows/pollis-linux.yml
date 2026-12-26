@@ -89,10 +89,14 @@ jobs:
       - name: Open Pollis and take screenshots
         # The finished app, started as a new user would, with some of its pages opened one by one. Fails when
         # Pollis does not start or a page stays empty, so that such a build is never attached to a release.
+        # The first two commands are those the release notes below ask of the user: Ubuntu does not let a program
+        # that was only unpacked make its sandbox.
         timeout-minutes: 10
-        run: >
-          xvfb-run --auto-servernum --server-args="-screen 0 1600x1000x24"
-          node build/pollis/openPollis.ts ../VSCode-linux-x64/pollis .build/screenshots
+        run: |
+          sudo chown root:root ../VSCode-linux-x64/chrome-sandbox
+          sudo chmod 4755 ../VSCode-linux-x64/chrome-sandbox
+          xvfb-run --auto-servernum --server-args="-screen 0 1600x1000x24" \
+            node build/pollis/openPollis.ts ../VSCode-linux-x64/pollis .build/screenshots
 
       - name: Upload screenshots
         # Also when a page failed: its screenshot shows what was there instead.
@@ -165,7 +169,8 @@ jobs:
 
             1. Download **[⬇ Pollis for Linux](https://github.com/${{ github.repository }}/releases/download/${{ inputs.release }}/Pollis-linux-x64.tar.gz)** (`Pollis-linux-x64.tar.gz`).
             2. Extract it with `tar -xzf Pollis-linux-x64.tar.gz`.
-            3. Run `Pollis-linux-x64/pollis`.
+            3. Run `sudo chown root:root Pollis-linux-x64/chrome-sandbox`, then `sudo chmod 4755 Pollis-linux-x64/chrome-sandbox`. This lets Pollis use its sandbox, which protects your computer from web content. Recent Ubuntu, and some other systems, do not start Pollis without it. Do it again after each update.
+            4. Run `Pollis-linux-x64/pollis`.
         run: |
           set -e
           # The macOS, Windows and Linux workflows attach to the same release: whichever finishes first creates it.

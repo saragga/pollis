@@ -216,7 +216,8 @@ jobs:
 
             1. Download **[⬇ Pollis for Linux](https://github.com/${{ github.repository }}/releases/download/${{ inputs.release }}/Pollis-linux-x64.tar.gz)** (`Pollis-linux-x64.tar.gz`).
             2. Extract it with `tar -xzf Pollis-linux-x64.tar.gz`.
-            3. Run `Pollis-linux-x64/pollis`.
+            3. Run `sudo chown root:root Pollis-linux-x64/chrome-sandbox`, then `sudo chmod 4755 Pollis-linux-x64/chrome-sandbox`. This lets Pollis use its sandbox, which protects your computer from web content. Recent Ubuntu, and some other systems, do not start Pollis without it. Do it again after each update.
+            4. Run `Pollis-linux-x64/pollis`.
         run: |
           set -e
           # The macOS, Windows and Linux workflows attach to the same release: whichever finishes first creates it.

@@ -7,7 +7,7 @@
 //
 //   node build/pollis/openPollis.ts <the program> <folder for the screenshots>
 //
-// Exits 1 when Pollis does not start, or when a page does not show its title and its text. It runs in the workflow
+// Exits 1 when Pollis does not start in its sandbox, or when a page does not show its title and its text. It runs in the workflow
 // pollis-linux.yml, on a virtual screen (xvfb-run). Home, settings and extensions are in a new temporary folder, so
 // nothing of the computer it runs on is read or changed. No code of the pages is run.
 
@@ -168,13 +168,15 @@ function report(line: string): void {
 async function main(): Promise<boolean> {
 	writeProfile();
 	let app: ElectronApplication;
+	let sandboxed = true;
 	try {
 		app = await start(true);
 	} catch (error) {
-		// Some Linux systems do not let a program unpacked by its user make a sandbox. Users would meet the same.
+		// Users would meet the same, so the run fails; the pages are still opened, to see them.
 		console.log(`Pollis did not start in its sandbox: ${error}\nPollis says:\n${await ownWords()}`);
 		app = await start(false);
-		console.log('::warning title=Pollis did not start in its sandbox::It started only with --no-sandbox. What it said is in the log of this step.');
+		sandboxed = false;
+		console.log('::error title=Pollis did not start in its sandbox::It started only with --no-sandbox. What it said is in the log of this step.');
 	}
 
 	const window = await app.firstWindow({ timeout: START_TIMEOUT });
@@ -198,7 +200,7 @@ async function main(): Promise<boolean> {
 	}
 
 	await Promise.race([app.close(), sleep(10_000)]);
-	return allOpened;
+	return allOpened && sandboxed;
 }
 
 // Playwright reports a program that ends at once twice, the second time where no caller can catch it
@@ -211,6 +213,6 @@ try {
 	console.error(error);
 }
 if (!passed) {
-	console.log('::error title=Pollis::Pollis did not start, or one of its pages did not open. See the table and the screenshots of this run.');
+	console.log('::error title=Pollis::Pollis did not start as it should, or one of its pages did not open. See the table and the screenshots of this run.');
 }
 process.exit(passed ? 0 : 1);
