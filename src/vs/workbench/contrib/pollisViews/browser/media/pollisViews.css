@@ -3,8 +3,9 @@
  *  Licensed under the GNU Affero General Public License v3.0. See LICENSE.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-/* The View button in the title bar: icon and View name in a box */
-.monaco-workbench .part.titlebar .action-item.pollis-view-button {
+/* The View and Window buttons in the title bar: an icon and the View's name, or the number of windows, in a box */
+.monaco-workbench .part.titlebar .action-item.pollis-view-button,
+.monaco-workbench .part.titlebar .action-item.pollis-window-button {
 	display: flex;
 	align-items: center;
 	gap: 4px;
@@ -18,11 +19,13 @@
 	white-space: nowrap;
 }
 
-.monaco-workbench .part.titlebar .action-item.pollis-view-button:hover {
+.monaco-workbench .part.titlebar .action-item.pollis-view-button:hover,
+.monaco-workbench .part.titlebar .action-item.pollis-window-button:hover {
 	background-color: var(--vscode-toolbar-hoverBackground);
 }
 
-.monaco-workbench .part.titlebar .action-item.pollis-view-button > .pollis-view-prefix {
+.monaco-workbench .part.titlebar .action-item.pollis-view-button > .pollis-view-prefix,
+.monaco-workbench .part.titlebar .action-item.pollis-window-button > .pollis-window-prefix {
 	opacity: 0.7;
 }
 
