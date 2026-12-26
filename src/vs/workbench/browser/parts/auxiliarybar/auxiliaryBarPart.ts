@@ -214,6 +214,8 @@ export class AuxiliaryBarPart extends AbstractPaneCompositePart {
 			},
 			fillExtraContextMenuActions: actions => this.fillExtraContextMenuActions(actions),
 			compositeSize: 0,
+			// POLLIS: each pane opens with its own tab first
+			activeFirst: true,
 			iconSize: 16,
 			// Add 10px spacing if the overflow action is visible to no confuse the user with ... between the toolbars
 			get overflowActionSize() { return $this.getCompositeBarPosition() === CompositeBarPosition.TITLE ? 40 : 30; },

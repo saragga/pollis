@@ -8061,6 +8061,37 @@
 			"open_access": true
 		},
 		{
+			"key": "BTB2015a",
+			"type": "article",
+			"title": "The quiet revolution of numerical weather prediction",
+			"authors": [
+				"Bauer, Peter",
+				"Thorpe, Alan",
+				"Brunet, Gilbert"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2015,
+			"journal": "Nature",
+			"volume": "525",
+			"number": "7567",
+			"pages": "47-55",
+			"issn": "0028-0836",
+			"doi": "10.1038/nature14956",
+			"openalex": "W1789155650",
+			"keywords": [
+				"numerical weather prediction",
+				"global weather forecasting",
+				"atmospheric dynamics",
+				"history of meteorology"
+			],
+			"keywords_source": "openalex",
+			"source": "crossref",
+			"retrieved": "2026-12-26",
+			"checked": false,
+			"open_access": false
+		},
+		{
 			"key": "BTK2026a",
 			"type": "incollection",
 			"title": "METATR: A Multilingual, Evolving Benchmark for Automatic Text Recognition",
@@ -19086,6 +19117,24 @@
 			"keywords_source": "manual",
 			"source": "manual",
 			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true
+		},
+		{
+			"key": "ECMWF2026a",
+			"type": "misc",
+			"title": "Open data",
+			"authors": [
+				"European Centre for Medium-Range Weather Forecasts"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2026,
+			"url": "https://www.ecmwf.int/en/forecasts/datasets/open-data",
+			"abstract": "A subset of ECMWF real-time forecast data from the IFS and AIFS models is made available to the public free of charge. Its use is governed by the Creative Commons CC-BY-4.0 licence and the ECMWF Terms of Use.",
+			"abstract_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-26",
 			"checked": false,
 			"open_access": true
 		},
@@ -34287,6 +34336,24 @@
 			"open_access": true
 		},
 		{
+			"key": "JGC2026a",
+			"type": "misc",
+			"title": "GRIBDatasets.jl: A high level interface to GRIB encoded files",
+			"authors": [
+				"JuliaGeo contributors"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2026,
+			"url": "https://github.com/JuliaGeo/GRIBDatasets.jl",
+			"abstract": "GRIBDatasets.jl uses GRIB.jl to provide a higher level interface for reading GRIB files. This package implements the CommonDataModel.jl interface, which means that the datasets can be accessed in the same way as netCDF files opened with NCDatasets.jl.",
+			"abstract_source": "github",
+			"source": "manual",
+			"retrieved": "2026-12-26",
+			"checked": false,
+			"open_access": true
+		},
+		{
 			"key": "JH2004a",
 			"type": "article",
 			"title": "Harnessing Nonlinearity: Predicting Chaotic Systems and Saving Energy in Wireless Communication",
@@ -39607,6 +39674,54 @@
 			"open_access": false
 		},
 		{
+			"key": "LACDP...2024a",
+			"type": "misc",
+			"title": "AIFS -- ECMWF's data-driven forecasting system",
+			"authors": [
+				"Lang, Simon",
+				"Alexe, Mihai",
+				"Chantry, Matthew",
+				"Dramsch, Jesper",
+				"Pinault, Florian",
+				"Raoult, Baudouin",
+				"Clare, Mariana C. A.",
+				"Lessig, Christian",
+				"Maier-Gerber, Michael",
+				"Magnusson, Linus",
+				"Ben Bouallègue, Zied",
+				"Prieto Nemesio, Ana",
+				"Dueben, Peter D.",
+				"Brown, Andrew",
+				"Pappenberger, Florian",
+				"Rabier, Florence"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2024,
+			"publisher": "arXiv",
+			"doi": "10.48550/arXiv.2406.01465",
+			"openalex": "W4399401448",
+			"url": "https://arxiv.org/abs/2406.01465",
+			"oa_url": "https://arxiv.org/pdf/2406.01465",
+			"abstract": "Machine learning-based weather forecasting models have quickly emerged as a promising methodology for accurate medium-range global weather forecasting. Here, we introduce the Artificial Intelligence Forecasting System (AIFS), a data driven forecast model developed by the European Centre for Medium-Range Weather Forecasts (ECMWF). AIFS is based on a graph neural network (GNN) encoder and decoder, and a sliding window transformer processor, and is trained on ECMWF's ERA5 re-analysis and ECMWF's operational numerical weather prediction (NWP) analyses. It has a flexible and modular design and supports several levels of parallelism to enable training on high-resolution input data. AIFS forecast skill is assessed by comparing its forecasts to NWP analyses and direct observational data. We show that AIFS produces highly skilled forecasts for upper-air variables, surface weather parameters and tropical cyclone tracks. AIFS is run four times daily alongside ECMWF's physics-based NWP model and forecasts are available to the public under ECMWF's open data policy.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"AIFS",
+				"medium-range weather forecasting",
+				"graph neural networks",
+				"ERA5 reanalysis",
+				"numerical weather prediction",
+				"tropical cyclone track forecasting",
+				"forecast skill"
+			],
+			"keywords_source": "openalex",
+			"source": "openalex",
+			"retrieved": "2026-12-26",
+			"checked": false,
+			"open_access": true,
+			"note": "arXiv:2406.01465"
+		},
+		{
 			"key": "LAKDL...2019a",
 			"type": "article",
 			"title": "CityJSON: a compact and easy-to-use encoding of the CityGML data model",
@@ -41664,6 +41779,42 @@
 			"abstract": "ABSTRACT Standard spatial autoregressive models rely on spatial weight structures constructed to model dependence among n regions. Ways of parsimoniously modeling the connectivity among the sample of N = n 2 origin‐destination (OD) pairs that arise in a closed system of interregional flows has remained a stumbling block. We overcome this problem by proposing spatial weight structures that model dependence among the N OD pairs in a fashion consistent with standard spatial autoregressive models. This results in a family of spatial OD models introduced here that represent an extension of the spatial regression models described in Anselin (1988) .",
 			"source": "openalex",
 			"open_access": false
+		},
+		{
+			"key": "LP2008b",
+			"type": "article",
+			"title": "Ensemble forecasting",
+			"authors": [
+				"Leutbecher, M.",
+				"Palmer, T.N."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2008,
+			"journal": "Journal of Computational Physics",
+			"volume": "227",
+			"number": "7",
+			"pages": "3515-3539",
+			"issn": "0021-9991",
+			"doi": "10.1016/j.jcp.2007.02.014",
+			"openalex": "W2913728931",
+			"oa_url": "https://doi.org/10.21957/c0hq4yg78",
+			"keywords": [
+				"ensemble forecasting",
+				"forecast uncertainty",
+				"initial perturbations",
+				"singular value decomposition",
+				"ensemble prediction systems",
+				"probabilistic forecasting",
+				"nonlinear dynamical systems",
+				"sensitivity to initial conditions",
+				"numerical weather prediction"
+			],
+			"keywords_source": "openalex",
+			"source": "crossref",
+			"retrieved": "2026-12-26",
+			"checked": false,
+			"open_access": true
 		},
 		{
 			"key": "LP2009a",
@@ -46780,6 +46931,57 @@
 			"open_access": false
 		},
 		{
+			"key": "MPPLB...2026a",
+			"type": "article",
+			"title": "AIFS Single 1.1.0: an update to ECMWF's machine-learned weather forecast model AIFS",
+			"authors": [
+				"Moldovan, Gabriel",
+				"Pinnington, Ewan",
+				"Prieto Nemesio, Ana",
+				"Lang, Simon",
+				"Ben Bouallègue, Zied",
+				"Dramsch, Jesper",
+				"Alexe, Mihai",
+				"Santa Cruz, Mario",
+				"Hahner, Sara",
+				"Cook, Harrison",
+				"Theissen, Helen",
+				"Clare, Mariana",
+				"O'Brien, Cathal",
+				"Polster, Jan",
+				"Magnusson, Linus",
+				"Mertes, Gert",
+				"Pinault, Florian",
+				"Raoult, Baudouin",
+				"de Rosnay, Patricia",
+				"Forbes, Richard",
+				"Chantry, Matthew"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2026,
+			"journal": "Geoscientific Model Development",
+			"volume": "19",
+			"number": "10",
+			"pages": "4703-4724",
+			"issn": "1991-9603",
+			"doi": "10.5194/gmd-19-4703-2026",
+			"openalex": "W7163046362",
+			"oa_url": "https://doi.org/10.5194/gmd-19-4703-2026",
+			"abstract": "We present version 1.1.0 of ECMWF's Artificial Intelligence Forecasting System (AIFS Single), operational since 25 February 2025. The revised system introduces a bounding-layer framework that enforces physical constraints, such as non-negativity and internal consistency within precipitation and cloud cover variables, alongside expanded training data, revised loss weighting, and an extended set of surface and atmospheric variables. Overall skill improves by 4 %–6 % in the upper air and near-surface variables without degradation of spatial variability. A controlled comparison shows that training data expansion is the dominant source of upper-air skill gains, highlighting the importance of frequent model updates. The bounding framework delivers the largest precipitation improvements, up to 12 % and an approximately 1 d advantage using a categorical measure of skill. We further show that enforcing precipitation non-negativity resolves a gradient ambiguity at the zero-precipitation boundary under MSE training, explaining the reduction in drizzle bias and the improvements in precipitation.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"data augmentation",
+				"loss weighting",
+				"ECMWF"
+			],
+			"keywords_source": "openalex",
+			"source": "crossref",
+			"retrieved": "2026-12-26",
+			"checked": false,
+			"open_access": true
+		},
+		{
 			"key": "MR2018a",
 			"type": "article",
 			"title": "Optim: A mathematical optimization package for Julia",
@@ -49138,6 +49340,39 @@
 			"open_access": true
 		},
 		{
+			"key": "Mur1993a",
+			"type": "article",
+			"title": "What Is a Good Forecast? An Essay on the Nature of Goodness in Weather Forecasting",
+			"authors": [
+				"Murphy, Allan H."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 1993,
+			"journal": "Weather and Forecasting",
+			"volume": "8",
+			"number": "2",
+			"pages": "281-293",
+			"issn": "0882-8156",
+			"doi": "10.1175/1520-0434(1993)008<0281:WIAGFA>2.0.CO;2",
+			"openalex": "W2082409570",
+			"abstract": "Differences of opinion exist among forecasters—and between forecasters and users—regarding the meaning of the phrase “good (bad) weather forecasts.” These differences of opinion are fueled by a lack of clarity and/or understanding concerning the nature of goodness in weather forecasting. This lack of clarity and understanding complicates the processes of formulating and evaluating weather forecasts and undermines their ultimate usefulness. Three distinct types of goodness are identified in this paper: 1) the correspondence between forecasters’ judgments and their forecasts (type 1 goodness, or consistency), 2) the correspondence between the forecasts and the matching observations (type 2 goodness, or quality), and 3) the incremental economic and/or other benefits realized by decision makers through the use of the forecasts (type 3 goodness, or value). Each type of goodness is defined and described in some detail. In addition, issues related to the measurement of consistency, quality, and value are discussed. Relationships among the three types of goodness are also considered. It is shown by example that the level of consistency directly impacts the levels of both quality and value. Moreover, recent studies of quality/value relationships have revealed that these relationships are inherently nonlinear and may not be monotonic unless the multifaceted nature of quality is respected. Some implications of these considerations for various practices related to operational forecasting are discussed. Changes in these practices that could enhance the goodness of weather forecasts in one or more respects are identified.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"prediction consistency",
+				"forecast value",
+				"forecast quality",
+				"forecast evaluation",
+				"forecast usefulness",
+				"economic value of forecasts"
+			],
+			"keywords_source": "openalex",
+			"source": "crossref",
+			"retrieved": "2026-12-26",
+			"checked": false,
+			"open_access": false
+		},
+		{
 			"key": "Mur2002a",
 			"type": "book",
 			"title": "Mathematical Biology I: An Introduction",
@@ -49507,6 +49742,24 @@
 			"source": "datacite",
 			"retrieved": "2026-10-30",
 			"checked": true,
+			"open_access": true
+		},
+		{
+			"key": "NCEI2026a",
+			"type": "misc",
+			"title": "Global Forecast System (GFS)",
+			"authors": [
+				"National Centers for Environmental Information"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2026,
+			"url": "https://www.ncei.noaa.gov/products/weather-climate-models/global-forecast",
+			"abstract": "The Global Forecast System (GFS) is a National Centers for Environmental Prediction (NCEP) weather forecast model that generates data for dozens of atmospheric and land-soil variables, including temperatures, winds, precipitation, soil moisture, and atmospheric ozone concentration.",
+			"abstract_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-26",
+			"checked": false,
 			"open_access": true
 		},
 		{
@@ -71362,6 +71615,24 @@
 			"open_access": true
 		},
 		{
+			"key": "Wil2019b",
+			"type": "book",
+			"title": "Statistical Methods in the Atmospheric Sciences",
+			"authors": [
+				"Wilks, Daniel S."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2019,
+			"publisher": "Elsevier",
+			"edition": "4",
+			"doi": "10.1016/C2017-0-03921-6",
+			"source": "crossref",
+			"retrieved": "2026-12-26",
+			"checked": false,
+			"open_access": false
+		},
+		{
 			"key": "Win2005a",
 			"type": "article",
 			"title": "A Finite Sample Correction for the Variance of Linear Efficient Two-Step GMM Estimators",
@@ -75735,6 +76006,18 @@
 			"count": 2371,
 			"source": "openalex",
 			"date": "2026-10-23"
+		},
+		{
+			"key": "BTB2015a",
+			"count": 2422,
+			"source": "crossref",
+			"date": "2026-12-26"
+		},
+		{
+			"key": "BTB2015a",
+			"count": 3720,
+			"source": "openalex",
+			"date": "2026-12-26"
 		},
 		{
 			"key": "BTK2026a",
@@ -82853,6 +83136,12 @@
 			"date": "2026-10-23"
 		},
 		{
+			"key": "LACDP...2024a",
+			"count": 600,
+			"source": "openalex",
+			"date": "2026-12-26"
+		},
+		{
 			"key": "LAKDL...2019a",
 			"count": 126,
 			"source": "crossref",
@@ -83331,6 +83620,18 @@
 			"count": 977,
 			"source": "openalex",
 			"date": "2026-11-18"
+		},
+		{
+			"key": "LP2008b",
+			"count": 738,
+			"source": "crossref",
+			"date": "2026-12-26"
+		},
+		{
+			"key": "LP2008b",
+			"count": 1178,
+			"source": "openalex",
+			"date": "2026-12-26"
 		},
 		{
 			"key": "LP2009a",
@@ -84401,6 +84702,18 @@
 			"date": "2026-11-02"
 		},
 		{
+			"key": "MPPLB...2026a",
+			"count": 10,
+			"source": "crossref",
+			"date": "2026-12-26"
+		},
+		{
+			"key": "MPPLB...2026a",
+			"count": 68,
+			"source": "openalex",
+			"date": "2026-12-26"
+		},
+		{
 			"key": "MR2018a",
 			"count": 465,
 			"source": "crossref",
@@ -84927,6 +85240,18 @@
 			"count": 1003,
 			"source": "openalex",
 			"date": "2026-10-23"
+		},
+		{
+			"key": "Mur1993a",
+			"count": 13,
+			"source": "crossref",
+			"date": "2026-12-26"
+		},
+		{
+			"key": "Mur1993a",
+			"count": 1002,
+			"source": "openalex",
+			"date": "2026-12-26"
 		},
 		{
 			"key": "Mur2017b",
@@ -94881,6 +95206,30 @@
 			"keys": [
 				"WB2026a",
 				"WB2024a"
+			]
+		},
+		{
+			"id": "weather",
+			"title": "Weather Forecasts",
+			"description": "GFS · ECMWF IFS · ECMWF AIFS · ECMWF Ensemble",
+			"commands": [
+				"chiara.explore.adr.weather"
+			],
+			"keys": [
+				"JGC2026a",
+				"ECMWF2026a",
+				"NCEI2026a",
+				"Zip2024a",
+				"Ope2026b",
+				"Wil2019b",
+				"BTB2015a",
+				"GBR2007a",
+				"HBBHH...2020a",
+				"LACDP...2024a",
+				"LP2008b",
+				"MPPLB...2026a",
+				"Mur1993a",
+				"RHMLB...2024a"
 			]
 		},
 		{

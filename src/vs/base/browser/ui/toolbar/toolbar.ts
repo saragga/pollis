@@ -261,7 +261,8 @@ export class ToolBar extends Disposable {
 			primaryActionsToSet.push(this.toggleMenuAction);
 		}
 
-		if (primaryActionsToSet.length > 0 && this.options.trailingSeparator) {
+		// POLLIS: also with no actions, so that the icons after the toolbar are always apart from what is before it
+		if (this.options.trailingSeparator) {
 			primaryActionsToSet.push(new Separator());
 		}
 

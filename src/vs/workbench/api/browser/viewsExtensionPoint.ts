@@ -521,9 +521,9 @@ class ViewsExtensionHandler implements IWorkbenchContribution {
 						when: ContextKeyExpr.deserialize(item.when),
 						containerIcon: icon || viewContainer?.icon,
 						containerTitle: item.contextualTitle || (viewContainer && (typeof viewContainer.title === 'string' ? viewContainer.title : viewContainer.title.value)),
-						// Pollis: the Julia pane always shows its three sections (Workspace, Plots, Packages), so it has no
+						// Pollis: the Julia and LaTeX panes always show all their sections, so they have no
 						// Views menu ("Views and More Actions...") to hide them
-						canToggleVisibility: key !== 'julia-explorer',
+						canToggleVisibility: key !== 'julia-explorer' && key !== 'pollis-latex',
 						canMoveView: viewContainer?.id !== REMOTE,
 						treeView: type === ViewType.Tree ? this.instantiationService.createInstance(CustomTreeView, item.id, item.name, extension.description.identifier.value) : undefined,
 						collapsed: this.showCollapsed(container) || initialVisibility === InitialVisibility.Collapsed,

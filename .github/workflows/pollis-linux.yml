@@ -50,10 +50,10 @@ jobs:
 
       - name: Install system libraries
         # Headers for the native modules that npm ci builds (native-keymap, kerberos), and the
-        # libraries Electron loads.
+        # libraries Electron loads. xvfb is the virtual screen on which the finished app is opened.
         run: |
           sudo apt-get update
-          sudo apt-get install -y pkg-config libxkbfile-dev libkrb5-dev libgtk-3-0 libgbm1
+          sudo apt-get install -y pkg-config libxkbfile-dev libkrb5-dev libgtk-3-0 libgbm1 xvfb
 
       - name: Setup
         uses: ./.github/actions/pollis-setup
@@ -85,6 +85,24 @@ jobs:
           echo "packaged app:"
           du -sh ../VSCode-linux-x64
           ls -1 ../VSCode-linux-x64
+
+      - name: Open Pollis and take screenshots
+        # The finished app, started as a new user would, with some of its pages opened one by one. Fails when
+        # Pollis does not start or a page stays empty, so that such a build is never attached to a release.
+        timeout-minutes: 10
+        run: >
+          xvfb-run --auto-servernum --server-args="-screen 0 1600x1000x24"
+          node build/pollis/openPollis.ts ../VSCode-linux-x64/pollis .build/screenshots
+
+      - name: Upload screenshots
+        # Also when a page failed: its screenshot shows what was there instead.
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: Pollis-linux-screenshots
+          path: .build/screenshots
+          if-no-files-found: ignore
+          retention-days: 3
 
       - name: Archive packaged app
         # upload-artifact drops permissions (the executable bit) and rejects paths outside the

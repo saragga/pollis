@@ -12712,6 +12712,45 @@
 			]
 		},
 		{
+			"id": "weather",
+			"title": "Weather Forecasts",
+			"source": "pollis",
+			"commands": [
+				{
+					"id": "chiara.explore.adr.weather",
+					"menuTitles": [
+						"Weather Forecasts"
+					]
+				}
+			],
+			"portable": true,
+			"defaultModel": "gfs",
+			"decisionFirstColumn": "Forecast",
+			"toml": "src/vs/workbench/contrib/model/browser/webviews/weather.toml",
+			"wikiRoot": "src/vs/workbench/contrib/model/browser/media/wiki",
+			"notebookRoot": "src/vs/workbench/contrib/model/browser/media/notebooks",
+			"wikis": [
+				"weather/checking-a-forecast.md",
+				"weather/decision-guide.md",
+				"weather/ecmwf-aifs.md",
+				"weather/ecmwf-ensemble.md",
+				"weather/ecmwf-ifs.md",
+				"weather/factsheet.md",
+				"weather/gfs.md",
+				"weather/grib-files.md",
+				"weather/overview.md",
+				"weather/reading-a-forecast.md",
+				"weather/servers-and-terms.md"
+			],
+			"notebooks": [
+				"weather/tutorial-01-one-field.ipynb"
+			],
+			"packages": [
+				"GRIBDatasets.jl",
+				"Tables.jl"
+			]
+		},
+		{
 			"id": "wikisource",
 			"title": "Wikisource",
 			"source": "toolbox:pollis-toolbox-historical-geography",

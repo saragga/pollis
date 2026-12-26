@@ -123,16 +123,9 @@ key = "JCGM2008a"
 key = "JCGM2008b"
 
 [[inputs]]
-id = "variables"
-label = "Uncertain Variables"
-tooltip = "One input per line: name = Particles(n, Distribution(parameters)), independent of the others. Distributions: Normal, Uniform, LogNormal, Exponential, Beta, Gamma, Weibull, TDist, ... Correlated inputs come from one multivariate distribution: x, y = Particles(n, MvNormal([0.0, 0.0], [1.0 0.5; 0.5 1.0])). Write derived quantities (z = x * y) into the expression, not here."
-kind = "textarea"
-default = "x = Particles(n, Normal(0.0, 1.0))\ny = Particles(n, Uniform(0.0, 1.0))"
-
-[[inputs]]
 id = "expression"
 label = "Expression"
-tooltip = "Julia expression of the uncertain variables, e.g. x^2 * sin(y). Every particle is pushed through it. Constants and your own functions are fine if the variables are passed as arguments, f(x, y): the comparison, scatter and sensitivity actions treat each variable named in the expression as an input, and miss variables a function reads as globals."
+tooltip = "Julia expression of the uncertain inputs, which the Example Code draws in the function draw: x and y until you replace them there, e.g. x^2 * sin(y). Every particle is pushed through it. Constants and your own functions are fine if the inputs are passed as arguments, f(x, y)."
 default = "x + y"
 
 [[inputs]]
@@ -211,20 +204,28 @@ using Random
 Random.seed!({{seed}})  # for reproducibility
 
 n = {{n-particles}}  # number of particles
-{{variables}}
 
-result = {{expression}}  # propagated output
+# The uncertain inputs, each drawn from its distribution, independent of the others. Replace them with your own, and name them in the return line and in Expression.
+# Distributions: Normal, Uniform, LogNormal, Exponential, Beta, Gamma, Weibull, TDist, ... Correlated inputs come from one multivariate distribution:
+# x, y = Particles(n, MvNormal([0.0, 0.0], [1.0 0.5; 0.5 1.0])). Derived quantities (z = x * y) go in Expression, not here.
+function draw(n)
+    x = Particles(n, Normal(0.0, 1.0))
+    y = Particles(n, Uniform(0.0, 1.0))
+    return (; x, y)
+end
+inputs = draw(n)
 
-here = @__MODULE__
+expression = :({{expression}})
 used = Set{Symbol}()  # every name the expression mentions
 function collect_names!(used, ex)
     ex isa Symbol && push!(used, ex)
     ex isa Expr && foreach(a -> collect_names!(used, a), ex.args)
     return used
 end
-collect_names!(used, :({{expression}}))
-ins = [s => getfield(here, s) for s in sort!(collect(used)) if isdefined(here, s) && getfield(here, s) isa Particles]  # the uncertain inputs the expression uses
-fexpr = eval(Expr(:->, Expr(:tuple, first.(ins)...), :({{expression}})))  # the expression as a function of the inputs
+collect_names!(used, expression)
+ins = [name => inputs[name] for name in keys(inputs) if name in used]  # the uncertain inputs the expression uses
+fexpr = eval(Expr(:->, Expr(:tuple, first.(ins)...), expression))  # the expression as a function of the inputs
+result = Base.invokelatest(fexpr, last.(ins)...)  # propagated output
 tail = (100 - {{ci-level}}) / 200  # tail probability on each side
 tolerance(u) = 0.5 * 10.0^(floor(Int, log10(u)) - 1)  # numerical tolerance of u with two significant digits (JCGM 101 7.9.2)
 
@@ -269,8 +270,8 @@ code = '''
 using Plots, Statistics
 function rerun(s)  # one more application of the Monte Carlo method with seed s
     Random.seed!(s)
-    {{variables}}
-    r = {{expression}}
+    drawn = draw(n)
+    r = Base.invokelatest(fexpr, (drawn[name] for name in first.(ins))...)
     [pmean(r), pstd(r), pquantile(r, tail), pquantile(r, 1 - tail)]
 end
 h = 10

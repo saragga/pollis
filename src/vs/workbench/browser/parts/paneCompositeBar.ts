@@ -81,6 +81,7 @@ export interface IPaneCompositeBarOptions {
 	readonly orientation: ActionsOrientation;
 	readonly compositeSize: number;
 	readonly overflowActionSize: number;
+	readonly activeFirst?: boolean;
 	readonly preventLoopNavigation?: boolean;
 	readonly activityHoverOptions: IActivityHoverOptions;
 	readonly fillExtraContextMenuActions: (actions: IAction[], e?: MouseEvent | GestureEvent) => void;
@@ -152,6 +153,7 @@ export class PaneCompositeBar extends Disposable {
 			dndHandler: this.dndHandler,
 			compositeSize: this.options.compositeSize,
 			overflowActionSize: this.options.overflowActionSize,
+			activeFirst: this.options.activeFirst,
 			colors: theme => this.options.colors(theme),
 		}));
 	}

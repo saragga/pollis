@@ -1,0 +1,793 @@
+# Weather Forecasts, in Explore > Online Data Sources: the forecasts of the Global Forecast System (GFS) of the United
+# States and of the European Centre for Medium-Range Weather Forecasts (ECMWF), read from their open servers a field at a time
+
+[meta]
+title = "Weather Forecasts"
+viewType = "pollis.weather"
+defaultModel = "gfs"
+decisionFirstColumn = "Forecast"
+
+[[packages]]
+name = "GRIBDatasets.jl"
+github = "https://github.com/JuliaGeo/GRIBDatasets.jl"
+
+[[packages]]
+name = "Tables.jl"
+github = "https://github.com/JuliaData/Tables.jl"
+
+[requires]
+packages = ["PollisECharts.jl", "CSV.jl"]
+
+[[wikis]]
+name = "Factsheet"
+file = "weather/factsheet.md"
+bundled = true
+description = "One-page reference: the four forecasts, their hours and archives, the variables and the Next Steps"
+
+[[wikis]]
+name = "Overview"
+file = "weather/overview.md"
+bundled = true
+description = "How weather is forecast: observations, models of physics, models that learned, and ensembles"
+
+[[wikis]]
+name = "GRIB Files"
+file = "weather/grib-files.md"
+bundled = true
+description = "The format of weather fields: messages, packing, index files, and how to download one field of a large file"
+
+[[wikis]]
+name = "Reading a Forecast"
+file = "weather/reading-a-forecast.md"
+bundled = true
+description = "Grid points and places, times in UTC, totals of precipitation, and what a grid of 0.25 degrees cannot show"
+
+[[wikis]]
+name = "Checking a Forecast"
+file = "weather/checking-a-forecast.md"
+bundled = true
+description = "Error, bias and skill, what to compare a forecast with, and how probabilities are judged"
+
+[[wikis]]
+name = "Servers and Terms of Use"
+file = "weather/servers-and-terms.md"
+bundled = true
+description = "Where the files come from, how long they are kept, and how to credit each service"
+
+[[wikis]]
+name = "Decision Guide"
+file = "weather/decision-guide.md"
+bundled = true
+description = "Which forecast for which question, how many days to trust, and when another source suits better"
+
+[[wikis]]
+separator = true
+label = "Tabs"
+
+[[wikis]]
+name = "GFS"
+file = "weather/gfs.md"
+bundled = true
+description = "The Global Forecast System of the United States: starts, hours, grid and archive"
+
+[[wikis]]
+name = "ECMWF IFS"
+file = "weather/ecmwf-ifs.md"
+bundled = true
+description = "The Integrated Forecasting System of ECMWF: starts, hours, what is open"
+
+[[wikis]]
+name = "ECMWF AIFS"
+file = "weather/ecmwf-aifs.md"
+bundled = true
+description = "The machine-learning forecast of ECMWF: how it learned, and how it differs from physics"
+
+[[wikis]]
+name = "ECMWF Ensemble"
+file = "weather/ecmwf-ensemble.md"
+bundled = true
+description = "Many forecasts from slightly different starts: members, spread, range and chance"
+
+[[notebookSections]]
+label = ""
+
+[[notebookSections.notebooks]]
+name = "One Field From a Forecast"
+file = "weather/tutorial-01-one-field.ipynb"
+bundled = true
+description = "Read the index of a forecast file, download one variable of it, open it with GRIBDatasets.jl, and find the value at a place"
+
+[[references]]
+separator = true
+label = "Software and Data"
+
+[[references]]
+key = "JGC2026a"
+
+[[references]]
+key = "ECMWF2026a"
+
+[[references]]
+key = "NCEI2026a"
+
+[[references]]
+key = "Zip2024a"
+
+[[references]]
+key = "Ope2026b"
+
+[[references]]
+separator = true
+label = "Textbooks"
+
+[[references]]
+key = "Wil2019b"
+
+[[references]]
+separator = true
+label = "Original Papers"
+
+[[references]]
+key = "BTB2015a"
+
+[[references]]
+key = "GBR2007a"
+
+[[references]]
+key = "HBBHH...2020a"
+
+[[references]]
+key = "LACDP...2024a"
+
+[[references]]
+key = "LP2008b"
+
+[[references]]
+key = "MPPLB...2026a"
+
+[[references]]
+key = "Mur1993a"
+
+[[references]]
+key = "RHMLB...2024a"
+
+[[models]]
+id = "gfs"
+label = "GFS"
+
+[[models]]
+id = "ifs"
+label = "ECMWF IFS"
+
+[[models]]
+id = "aifs"
+label = "ECMWF AIFS"
+
+[[models]]
+id = "ensemble"
+label = "ECMWF Ensemble"
+
+[[bullets]]
+text = "GFS"
+detail = "The Global Forecast System of the United States' National Weather Service: the whole world on a grid of 0.25°, up to 16 days ahead, four times a day"
+
+[[bullets]]
+text = "ECMWF IFS"
+detail = "The Integrated Forecasting System of the European Centre for Medium-Range Weather Forecasts, a model of the physics of the atmosphere: up to 15 days ahead"
+
+[[bullets]]
+text = "ECMWF AIFS"
+detail = "The Artificial Intelligence Forecasting System of the same centre, a model that learned from past weather: every 6 hours, up to 15 days ahead"
+
+[[bullets]]
+text = "ECMWF Ensemble"
+detail = "Up to 50 forecasts from slightly different starts: their spread says how sure the forecast is, and how likely a value is"
+
+[[decisionRows]]
+task = "GFS"
+context = "Hours ahead, long archive"
+purpose = "One forecast every 3 hours up to 16 days ahead, with past forecasts since March 2021"
+
+[[decisionRows]]
+task = "ECMWF IFS"
+context = "One forecast, by physics"
+purpose = "One forecast from a model of the physics of the atmosphere, with past forecasts since March 2024"
+
+[[decisionRows]]
+task = "ECMWF AIFS"
+context = "One forecast, learned"
+purpose = "One forecast from a machine-learning model, to set beside the two models of physics"
+
+[[decisionRows]]
+task = "ECMWF Ensemble"
+context = "How sure it is"
+purpose = "A range of values and the chance of passing one, rather than a single number"
+
+[[inputs]]
+id = "placeName"
+label = "Place Name"
+tooltip = "The name of the place, for the titles of the charts and maps."
+default = "Bologna"
+
+[[inputs]]
+id = "lon"
+label = "Longitude"
+tooltip = "Longitude of the place, in degrees on WGS 84: negative west of Greenwich. Any place in the world."
+default = "11.34"
+
+[[inputs]]
+id = "lat"
+label = "Latitude"
+tooltip = "Latitude of the place, in degrees on WGS 84: negative south of the equator. Map opens a map to choose the place on: a click gives its longitude and latitude. The forecast is that of the grid point nearest the place."
+default = "44.49"
+map = "place"
+mapInputs = ["lon", "lat"]
+
+[[inputs]]
+id = "variable"
+label = "Variable"
+tooltip = "Temperature and dew point are 2 m above the ground, wind 10 m above it. Precipitation is the total, rain and melted snow, since the time before in the table; the others are the values at that time. The past forecasts of ECMWF IFS and Ensemble have dew point since 6 March 2024 and cloud cover since 21 November 2025."
+kind = "select"
+default = "temperature"
+newRow = true
+
+[[inputs.options]]
+value = "temperature"
+label = "Temperature (°C)"
+
+[[inputs.options]]
+value = "precipitation"
+label = "Precipitation (mm)"
+
+[[inputs.options]]
+value = "wind"
+label = "Wind Speed (m/s)"
+
+[[inputs.options]]
+value = "pressure"
+label = "Pressure at Sea Level (hPa)"
+
+[[inputs.options]]
+value = "cloud"
+label = "Cloud Cover (%)"
+
+[[inputs.options]]
+value = "dewpoint"
+label = "Dew Point (°C)"
+
+[[inputs]]
+id = "day"
+label = "Forecast Made On"
+tooltip = "latest, for the newest forecast that is complete, or a day such as 2026-03-01 for a past one: GFS since 23 March 2021, ECMWF IFS and Ensemble since 1 March 2024, AIFS since 26 February 2025."
+default = "latest"
+
+[[inputs]]
+id = "cycle"
+label = "At (UTC)"
+tooltip = "The hour a past forecast starts from, in Coordinated Universal Time. Not used with latest. ECMWF IFS and Ensemble go up to 15 days from 00 and 12, and up to 6 days from 06 and 18."
+kind = "select"
+default = "00"
+
+[[inputs.options]]
+value = "00"
+label = "00:00"
+
+[[inputs.options]]
+value = "06"
+label = "06:00"
+
+[[inputs.options]]
+value = "12"
+label = "12:00"
+
+[[inputs.options]]
+value = "18"
+label = "18:00"
+
+[[inputs]]
+id = "days"
+label = "Days Ahead"
+tooltip = "How far the forecast goes: up to 16 days for GFS and 15 for ECMWF. Each time adds a field of the whole world to download: about 0.9 MB for the temperature of GFS and 0.3 MB for that of ECMWF."
+default = "5"
+newRow = true
+
+[[inputs]]
+id = "step"
+label = "Hours Between Times"
+tooltip = "The hours from one time of the table to the next. ECMWF IFS has every 3 hours up to 6 days ahead, and every 6 after that."
+kind = "select"
+default = "6"
+models = ["gfs", "ifs"]
+
+[[inputs.options]]
+value = "3"
+label = "3"
+
+[[inputs.options]]
+value = "6"
+label = "6"
+
+[[inputs.options]]
+value = "12"
+label = "12"
+
+[[inputs.options]]
+value = "24"
+label = "24"
+
+[[inputs]]
+id = "stepLong"
+label = "Hours Between Times"
+tooltip = "The hours from one time of the table to the next. Each time of the ensemble is a field for each member: 20 members every 12 hours for 5 days are about 64 MB."
+kind = "select"
+default = "12"
+models = ["aifs", "ensemble"]
+
+[[inputs.options]]
+value = "6"
+label = "6"
+
+[[inputs.options]]
+value = "12"
+label = "12"
+
+[[inputs.options]]
+value = "24"
+label = "24"
+
+[[inputs]]
+id = "members"
+label = "Members"
+tooltip = "How many of the 50 forecasts of the ensemble to read, from 2 to 50. More give a finer range and chance, and more to download."
+default = "20"
+models = ["ensemble"]
+
+[[inputs]]
+id = "threshold"
+label = "Value to Pass"
+tooltip = "In the unit of the variable: Chance of Passing a Value, in Next Steps, counts the members above it at each time."
+default = "5"
+models = ["ensemble"]
+
+[[inputs]]
+id = "mapHour"
+label = "Hours Ahead on the Maps"
+tooltip = "The time the maps and Points Around the Place show, in hours after the start of the forecast: a multiple of 6 works for every tab."
+default = "24"
+
+[[inputs]]
+id = "folder"
+label = "Folder"
+tooltip = "Where the fields are kept, so that each is downloaded once: data/forecasts of the open Pollis Cabinet, otherwise in Pollis's own folder. Another place needs no new download, as each field is of the whole world. Choose... picks another folder."
+default = "~/.pollis/data/forecasts"
+folder = "data/forecasts"
+
+[[codeBranches]]
+model = "*"
+code = '''
+using GRIBDatasets, Tables, Dates, Downloads, Statistics
+
+folder = mkpath(expanduser(raw"{{folder}}"))  # each field is downloaded once and kept here
+lon, lat = {{lon}}, {{lat}}  # the place, in degrees: replace them with your own
+variable = "{{variable}}"
+{{?model=gfs}} model = "gfs"  # the Global Forecast System, of the United States' National Weather Service
+{{?model=ifs}} model = "ifs"  # ECMWF's Integrated Forecasting System, a model of the physics of the atmosphere
+{{?model=aifs}} model = "aifs"  # ECMWF's Artificial Intelligence Forecasting System, a machine-learning model
+{{?model=ensemble}} model = "ensemble"  # ECMWF's ensemble: many forecasts from slightly different starts
+{{?model=ensemble}} members = {{members}}  # how many of its 50 forecasts to read
+
+# The name of each variable at ECMWF, its line in the index of GFS, and its unit here. Wind is two fields: towards the east and towards the north.
+variables = Dict(
+	"temperature" => (ecmwf = ["2t"], gfs = [r":TMP:2 m above ground:"], unit = "°C"),
+	"precipitation" => (ecmwf = ["tp"], gfs = [r":APCP:surface:0-"], unit = "mm"),
+	"wind" => (ecmwf = ["10u", "10v"], gfs = [r":UGRD:10 m above ground:", r":VGRD:10 m above ground:"], unit = "m/s"),
+	"pressure" => (ecmwf = ["msl"], gfs = [r":PRMSL:mean sea level:"], unit = "hPa"),
+	"cloud" => (ecmwf = ["tcc"], gfs = [r":TCDC:entire atmosphere:\d+ hour fcst"], unit = "%"),
+	"dewpoint" => (ecmwf = ["2d"], gfs = [r":DPT:2 m above ground:"], unit = "°C"))
+
+# The file of a forecast that starts at `start`, `ahead` hours later, and its index: the servers to try, in order
+function addresses(model, start, ahead)
+	day, hour = Dates.format(start, "yyyymmdd"), Dates.format(start, "HH")
+	if model == "gfs"
+		file = "https://noaa-gfs-bdp-pds.s3.amazonaws.com/gfs.$(day)/$(hour)/atmos/gfs.t$(hour)z.pgrb2.0p25.f$(lpad(ahead, 3, '0'))"
+		return [(data = file, index = file * ".idx")]
+	end
+	system, streams, kind = model == "aifs" ? ("aifs-single", ["oper"], "fc") : model == "ifs" ? ("ifs", ["oper", "scda"], "fc") : ("ifs", ["enfo"], "ef")
+	# ECMWF's own server keeps the last days, and the copies at Google and Amazon the past forecasts
+	servers = ["https://data.ecmwf.int/forecasts", "https://storage.googleapis.com/ecmwf-open-data", "https://ecmwf-forecasts.s3.eu-central-1.amazonaws.com"]
+	files = ["$(server)/$(day)/$(hour)z/$(system)/0p25/$(stream)/$(day)$(hour)0000-$(ahead)h-$(stream)-$(kind)" for server in servers for stream in streams]
+	return [(data = file * ".grib2", index = file * ".index") for file in files]
+end
+
+# What a server answers: a file, or the bytes asked of it, or nothing when it has no such file. A busy server is asked again.
+function ask(address; method = "GET", bytes = nothing)
+	for wait in (1, 2, 4, 8, 0)
+		body = IOBuffer()
+		headers = bytes === nothing ? Pair{String, String}[] : ["Range" => "bytes=$(first(bytes))-$(last(bytes))"]
+		answer = Downloads.request(address; method = method, headers = headers, output = body)
+		answer.status in (200, 206) && return take!(body)
+		answer.status in (429, 500, 503) || return nothing
+		sleep(wait)
+	end
+	return nothing
+end
+
+# The bytes of the file that hold the variable, found in its index: a file is hundreds of MB, and a field less than one
+function parts(model, index, variable, members)
+	lines = split(index, '\n'; keepempty = false)
+	if model == "gfs"
+		starts = [parse(Int, split(line, ':')[2]) for line in lines]
+		found = [findfirst(line -> occursin(name, line), lines) for name in variables[variable].gfs]
+		return [starts[i]:starts[i + 1] - 1 for i in found]
+	end
+	number(line, key) = parse(Int, match(Regex("\"$(key)\": \"?(\\d+)"), line)[1])
+	wanted = [line for name in variables[variable].ecmwf for line in lines if occursin("\"param\": \"$(name)\"", line) && occursin("\"levtype\": \"sfc\"", line) &&
+		(model != "ensemble" || (occursin("\"type\": \"pf\"", line) && number(line, "number") <= members))]
+	return [number(line, "_offset"):number(line, "_offset") + number(line, "_length") - 1 for line in wanted]
+end
+
+# The file of one variable at one time, downloaded unless the folder has it
+function field_file(model, start, ahead, variable; members = 20)
+	name = join([model, Dates.format(start, "yyyymmddHH"), lpad(ahead, 3, '0'), variable], "-") * (model == "ensemble" ? "-$(members)" : "")
+	file = joinpath(folder, name * ".grib2")
+	isfile(file) && return file
+	there = false
+	for address in addresses(model, start, ahead)
+		index = ask(address.index)
+		index === nothing && continue
+		there = true
+		fields = [ask(address.data; bytes = part) for part in parts(model, String(index), variable, members)]
+		(isempty(fields) || any(isnothing, fields)) && continue
+		write(file, reduce(vcat, fields))
+		return file
+	end
+	there && error("The forecast $(model) of $(start) UTC has no $(variable) $(ahead) hours ahead, or its servers did not send it: choose another variable or a later day, or try again")
+	error("No server has the forecast $(model) of $(start) UTC for $(ahead) hours ahead: see Forecast Made On, Days Ahead and Hours Between Times")
+end
+
+# The newest forecast that already reaches `ahead` hours
+function latest(model, ahead)
+	newest = floor(now(UTC), Hour(6))
+	for start in newest:-Hour(6):newest - Day(2)
+		any(address -> ask(address.index; method = "HEAD") !== nothing, addresses(model, start, ahead)) && return start
+	end
+	error("No forecast of the last two days reaches $(ahead) hours ahead")
+end
+
+# A file as the longitudes and latitudes of its grid and an array for each of its fields, in the units above; the members of an ensemble are the third dimension
+function read_fields(file)
+	data = GRIBDataset(file)
+	longitudes, latitudes = Float64.(data["lon"][:]), Float64.(data["lat"][:])
+	fields = map(filter(name -> ndims(data[name]) > 2, keys(data))) do name
+		values = reshape(Float64.(coalesce.(Array(data[name]), NaN)), length(longitudes), length(latitudes), :)
+		unit = data[name].attrib["units"]  # not the same at both services
+		unit == "K" ? values .- 273.15 : unit == "Pa" ? values ./ 100 : unit == "m" ? values .* 1000 : unit == "(0 - 1)" ? values .* 100 : values
+	end
+	return longitudes, latitudes, fields
+end
+magnitude(fields) = length(fields) == 1 ? only(fields) : hypot.(fields...)  # the speed of the wind, from its two parts
+
+# The forecast at the grid point nearest the place: a row for each time, a column for each member
+function forecast(model, start, hours, variable; members = 20)
+	files = asyncmap(ahead -> field_file(model, start, ahead, variable; members = members), hours; ntasks = 5)
+	rows = map(files) do file
+		longitudes, latitudes, fields = read_fields(file)
+		i = argmin(abs.(mod.(longitudes .- lon .+ 180, 360) .- 180))
+		j = argmin(abs.(latitudes .- lat))
+		transpose(magnitude(fields)[i, j, :])
+	end
+	values = reduce(vcat, rows)
+	if variable == "precipitation"  # the files have the total since the start
+		values = max.(diff(vcat(zeros(1, size(values, 2)), values); dims = 1), 0)
+	end
+	return (time = start .+ Hour.(hours), values = values)
+end
+
+{{?model=gfs}} hours = {{step}}:{{step}}:24 * {{days}}  # hours after the start of the forecast
+{{?model=ifs}} hours = [h for h in {{step}}:{{step}}:24 * {{days}} if h <= 144 || h % 6 == 0]  # hours after the start: every 6 at least after 6 days
+{{?model=aifs|ensemble}} hours = {{stepLong}}:{{stepLong}}:24 * {{days}}  # hours after the start of the forecast
+{{?day=latest}} start = latest(model, last(hours))
+{{?day!=latest}} start = DateTime("{{day}}T{{cycle}}:00")
+{{?model!=ensemble}} result = forecast(model, start, hours, variable)
+{{?model!=ensemble}} table = (time = result.time, value = vec(result.values))  # a Tables.jl table
+{{?model=ensemble}} result = forecast(model, start, hours, variable; members = members)
+{{?model=ensemble}} share(p) = [quantile(row, p) for row in eachrow(result.values)]
+{{?model=ensemble}} table = (time = result.time, lowest = share(0), low = share(0.1), median = share(0.5), high = share(0.9), highest = share(1))  # a Tables.jl table: low and high hold the middle 80% of the members
+println("{{placeName}}, ", variable, " in ", variables[variable].unit, ": forecast ", model, " of ", start, " UTC")
+println(rpad("time (UTC)", 20), join(lpad.(string.(Tables.columnnames(table)[2:end]), 9)))
+for row in Tables.rows(table)
+	println(rpad(string(row.time), 20), join(lpad.(string.(round.(values(row)[2:end]; digits = 1)), 9)))
+end
+'''
+
+# Next Steps action groups
+[[actionGroups]]
+id = "visualise"
+label = "Visualise"
+
+[[actionGroups.actions]]
+id = "over-time"
+label = "Forecast Over Time"
+desc = "The variable at the place at each time of the forecast, as a line, or as bars for precipitation"
+models = ["gfs", "ifs", "aifs"]
+code = '''
+using PollisECharts
+
+times = Dates.format.(table.time, "d u HH:MM")
+chart = variable == "precipitation" ? bar(times, table.value) : line(times, table.value)
+title!(chart, "{{placeName}}: " * variable; subtext = "Forecast $(model) of $(Dates.format(start, "d u yyyy HH:MM")) UTC")
+xaxis!(chart; type = "category")
+yaxis!(chart; name = variables[variable].unit, scale = variable != "precipitation")
+option!(chart; tooltip = (trigger = "axis",))
+chart
+'''
+
+[[actionGroups.actions]]
+id = "range-over-time"
+label = "Range Over Time"
+desc = "The median of the members at each time, with the bands that hold the middle 80% of them and all of them"
+models = ["ensemble"]
+code = '''
+using PollisECharts
+
+times = Dates.format.(table.time, "d u HH:MM")
+chart = echart()
+# a band is two stacked series: its lower edge, not drawn, and its height, filled
+for (name, low, high, shade) in (("All members", table.lowest, table.highest, 0.15), ("Middle 80%", table.low, table.high, 0.35))
+	line!(chart, times, low; stack = name, stackStrategy = "all", symbol = "none", lineStyle = (opacity = 0,), color = "#4e79a7", silent = true)
+	line!(chart, times, high .- low; name = name, stack = name, stackStrategy = "all", symbol = "none", lineStyle = (opacity = 0,), color = "#4e79a7", areaStyle = (opacity = shade,))
+end
+line!(chart, times, table.median; name = "Median", color = "#e15759")
+title!(chart, "{{placeName}}: " * variable; subtext = "$(members) members of the ensemble of $(Dates.format(start, "d u yyyy HH:MM")) UTC")
+xaxis!(chart; type = "category")
+yaxis!(chart; name = variables[variable].unit, scale = true)
+legend!(chart; bottom = 0)
+chart
+'''
+
+[[actionGroups.actions]]
+id = "map-region"
+label = "Map of the Region"
+desc = "The variable some hundreds of km around the place, a cell for each grid point, at the hours ahead chosen for the maps; for the ensemble, the mean of the members"
+code = '''
+{{?model!=ensemble}} longitudes, latitudes, fields = read_fields(field_file(model, start, {{mapHour}}, variable))
+{{?model=ensemble}} longitudes, latitudes, fields = read_fields(field_file(model, start, {{mapHour}}, variable; members = members))
+shown = dropdims(mean(magnitude(fields); dims = 3); dims = 3)
+# the cells within 8 degrees of longitude and 6 of latitude, each a square of 0.25 degrees around its grid point
+east(x) = lon + mod(x - lon + 180, 360) - 180  # the longitude nearest that of the place, so that the map does not break at 180 degrees
+cells = [(round(east(longitudes[i]); digits = 3), latitudes[j], round(shown[i, j]; digits = 1)) for i in eachindex(longitudes), j in eachindex(latitudes)
+	if abs(east(longitudes[i]) - lon) <= 8 && abs(latitudes[j] - lat) <= 6 && abs(latitudes[j]) < 85]
+column = "$(variable), $(variables[variable].unit)"
+square(x, y, d) = "[[[$(x - d),$(y - d)],[$(x + d),$(y - d)],[$(x + d),$(y + d)],[$(x - d),$(y + d)],[$(x - d),$(y - d)]]]"
+features = ["{\"type\":\"Feature\",\"properties\":{\"$(column)\":$(v)},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":$(square(x, y, 0.125))}}" for (x, y, v) in cells if !isnan(v)]
+layer = Pollis.layer("{\"type\":\"FeatureCollection\",\"features\":[" * join(features, ",") * "]}"; name = column, column = column, opacity = 0.55)
+place = Pollis.layer([(lon, lat)]; name = "{{placeName}}", names = ["{{placeName}}"], color = "#e15759")
+display(Pollis.webmap(layer, place; style = "positron", title = "$(titlecase(variable)) Around {{placeName}}, $(Dates.format(start + Hour({{mapHour}}), "d u HH:MM")) UTC"))
+'''
+
+[[actionGroups.actions]]
+id = "globe"
+label = "World on a Globe"
+desc = "The variable over the whole world, in means over cells of 2.5 degrees, on a globe that a drag turns"
+code = '''
+{{?model!=ensemble}} longitudes, latitudes, fields = read_fields(field_file(model, start, {{mapHour}}, variable))
+{{?model=ensemble}} longitudes, latitudes, fields = read_fields(field_file(model, start, {{mapHour}}, variable; members = members))
+shown = dropdims(mean(magnitude(fields); dims = 3); dims = 3)
+column = "$(variable), $(variables[variable].unit)"
+# ten grid points by ten make a cell of 2.5 degrees
+features = map([(i, j) for i in 1:10:length(longitudes), j in 1:10:length(latitudes) - 1]) do (i, j)
+	west, north = mod(longitudes[i] + 180, 360) - 180, latitudes[j]
+	value = round(mean(shown[i:i + 9, j:j + 9]); digits = 1)
+	"{\"type\":\"Feature\",\"properties\":{\"$(column)\":$(value)},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[$(west),$(north - 2.5)],[$(west + 2.5),$(north - 2.5)],[$(west + 2.5),$(north)],[$(west),$(north)],[$(west),$(north - 2.5)]]]}}"
+end
+layer = Pollis.layer("{\"type\":\"FeatureCollection\",\"features\":[" * join(features, ",") * "]}"; name = column, column = column, opacity = 0.6)
+display(Pollis.webmap(layer; style = "positron", globe = true, center = (lon, lat), zoom = 2, title = "$(titlecase(variable)) of the World, $(Dates.format(start + Hour({{mapHour}}), "d u HH:MM")) UTC"))
+'''
+
+[[actionGroups.actions]]
+id = "wind-lines"
+label = "Wind as Moving Lines"
+desc = "The wind 10 m above the ground around the place, as lines that move with it, coloured by speed, whatever the variable chosen: plugin Velocity of Leaflet"
+code = '''
+{{?model!=ensemble}} longitudes, latitudes, (toEast, toNorth) = read_fields(field_file(model, start, {{mapHour}}, "wind"))
+{{?model=ensemble}} longitudes, latitudes, (toEast, toNorth) = read_fields(field_file(model, start, {{mapHour}}, "wind"; members = members))
+# every second grid point within 15 degrees of longitude and 10 of latitude
+nearest(values, x) = argmin(abs.(values .- x))
+i = [argmin(abs.(mod.(longitudes .- x .+ 180, 360) .- 180)) for x in lon - 15:0.5:lon + 15]
+j = nearest(latitudes, min(lat + 10, 85)):2:nearest(latitudes, max(lat - 10, -85))
+west = lon - 15 + mod(longitudes[i[1]] - lon + 15 + 180, 360) - 180  # the longitude of the first grid point
+average(part) = dropdims(mean(part[i, j, :]; dims = 3); dims = 3)  # over the members, for the ensemble
+wind = Pollis.flow(range(west; step = 0.5, length = length(i)), latitudes[j], average(toEast), average(toNorth); name = "Wind")
+display(Pollis.leaflet(wind; title = "Wind Around {{placeName}}, $(Dates.format(start + Hour({{mapHour}}), "d u HH:MM")) UTC"))
+'''
+
+[[actionGroups]]
+id = "diagnose"
+label = "Diagnose"
+
+[[actionGroups.actions]]
+id = "points-around"
+label = "Points Around the Place"
+desc = "The distance from the place to the grid point read, and the values of the nine nearest points: far apart on a coast or in mountains, where the forecast at a point says less"
+code = '''
+{{?model!=ensemble}} longitudes, latitudes, fields = read_fields(field_file(model, start, {{mapHour}}, variable))
+{{?model=ensemble}} longitudes, latitudes, fields = read_fields(field_file(model, start, {{mapHour}}, variable; members = members))
+shown = dropdims(mean(magnitude(fields); dims = 3); dims = 3)
+i = argmin(abs.(mod.(longitudes .- lon .+ 180, 360) .- 180))
+j = argmin(abs.(latitudes .- lat))
+km = 2 * 6371 * asin(sqrt(sind((latitudes[j] - lat) / 2)^2 + cosd(lat) * cosd(latitudes[j]) * sind((longitudes[i] - lon) / 2)^2))
+println("Grid point read: longitude ", mod(longitudes[i] + 180, 360) - 180, ", latitude ", latitudes[j], ", ", round(km; digits = 1), " km from {{placeName}}")
+println(titlecase(variable), " in ", variables[variable].unit, ", {{mapHour}} hours ahead", variable == "precipitation" ? ", since the start" : "", ", north at the top:")
+rows, columns = max(j - 1, 1):min(j + 1, length(latitudes)), mod1.(i - 1:i + 1, length(longitudes))
+println(lpad("", 10), join(lpad.(string.(mod.(longitudes[columns] .+ 180, 360) .- 180), 10)))
+for r in rows
+	println(lpad(string(latitudes[r]), 10), join(lpad.(string.(round.(shown[columns, r]; digits = 1)), 10)))
+end
+'''
+
+[[actionGroups.actions]]
+id = "kept-files"
+label = "Files Kept"
+desc = "The forecasts in the folder, with their fields and size, to see what can be deleted"
+code = '''
+kept = filter(name -> endswith(name, ".grib2"), readdir(folder))
+forecasts = [join(split(name, '-')[1:2], "-") for name in kept]
+println(rpad("forecast", 24), lpad("fields", 8), lpad("MB", 9))
+for name in unique(forecasts)
+	mine = kept[forecasts .== name]
+	println(rpad(name, 24), lpad(length(mine), 8), lpad(round(sum(filesize, joinpath.(folder, mine)) / 1e6; digits = 1), 9))
+end
+println("In ", folder)
+'''
+
+[[actionGroups]]
+id = "compare"
+label = "Compare"
+
+[[actionGroups.actions]]
+id = "three-models"
+label = "GFS Against ECMWF"
+desc = "The forecasts of GFS, ECMWF IFS and ECMWF AIFS for the place, all from the same start, on one chart, and how far apart they are each day"
+code = '''
+using PollisECharts
+
+systems = ["gfs" => "GFS", "ifs" => "ECMWF IFS", "aifs" => "ECMWF AIFS"]
+shared = filter(h -> h % 6 == 0, hours)  # AIFS has every 6 hours
+{{?day=latest}} common = minimum(latest(system, last(shared)) for (system, _) in systems)  # the newest start that all three have
+{{?day!=latest}} common = start
+forecasts = [vec(forecast(system, common, shared, variable).values) for (system, _) in systems]
+times = common .+ Hour.(shared)
+chart = echart()
+for ((_, name), values) in zip(systems, forecasts)
+	line!(chart, Dates.format.(times, "d u HH:MM"), values; name = name, showSymbol = false)
+end
+title!(chart, "{{placeName}}: " * variable; subtext = "Three forecasts of $(Dates.format(common, "d u yyyy HH:MM")) UTC")
+xaxis!(chart; type = "category")
+yaxis!(chart; name = variables[variable].unit, scale = true)
+legend!(chart; bottom = 0)
+option!(chart; tooltip = (trigger = "axis",))
+display(chart)
+println("Mean over the day of the highest less the lowest of the three, in ", variables[variable].unit)
+apart = [maximum(values) - minimum(values) for values in zip(forecasts...)]
+for day in 1:cld(last(shared), 24)
+	println("Day ", lpad(day, 2), "  ", round(mean(apart[cld.(shared, 24) .== day]); digits = 2))
+end
+'''
+
+[[actionGroups.actions]]
+id = "day-before"
+label = "The Forecast of the Day Before"
+desc = "This forecast and that made 24 hours earlier, for the same times: how much the forecast changed in a day"
+code = '''
+using PollisECharts
+
+furthest = model == "gfs" ? 384 : model != "aifs" && hour(start) in (6, 18) ? 144 : 360  # how far each forecast goes
+again = [h for h in hours if h + 24 <= furthest && (model == "gfs" || h + 24 <= 144 || h % 6 == 0)]
+{{?model!=ensemble}} before = forecast(model, start - Day(1), again .+ 24, variable)
+{{?model=ensemble}} before = forecast(model, start - Day(1), again .+ 24, variable; members = members)
+earlier = vec(mean(before.values; dims = 2))
+now_said = vec(mean(result.values; dims = 2))[in.(hours, Ref(again))]
+if variable == "precipitation"  # the first amount of the earlier forecast runs from its start: ask for its total 24 hours in
+{{?model!=ensemble}} 	earlier[1] = sum(forecast(model, start - Day(1), [24, first(again) + 24], variable).values[2, :])
+{{?model=ensemble}} 	earlier[1] = mean(forecast(model, start - Day(1), [24, first(again) + 24], variable; members = members).values[2, :])
+end
+times = Dates.format.(start .+ Hour.(again), "d u HH:MM")
+chart = line(times, now_said; name = "Of $(Dates.format(start, "d u HH:MM"))")
+line!(chart, times, earlier; name = "Of $(Dates.format(start - Day(1), "d u HH:MM"))", lineStyle = (type = "dashed",))
+title!(chart, "{{placeName}}: " * variable; subtext = "Two forecasts $(model), a day apart")
+xaxis!(chart; type = "category")
+yaxis!(chart; name = variables[variable].unit, scale = true)
+legend!(chart; bottom = 0)
+option!(chart; tooltip = (trigger = "axis",))
+display(chart)
+println("Mean change between the two: ", round(mean(abs.(now_said .- earlier)); digits = 2), " ", variables[variable].unit)
+'''
+
+[[actionGroups.actions]]
+id = "past-forecast"
+label = "A Past Forecast Against ERA5"
+desc = "A forecast old enough to be checked, beside the weather of the ERA5 reanalysis at the place, through Open-Meteo: its error at each time"
+code = '''
+using PollisECharts
+
+# The forecast above when ERA5, about five days behind, has reached its end; else the one of 00 UTC that ended about ten days ago
+ended = start + Hour(last(hours)) < now(UTC) - Day(7)
+past = ended ? start : DateTime(today()) - Day(10 + cld(last(hours), 24))
+{{?model!=ensemble}} said = forecast(model, past, hours, variable)
+{{?model=ensemble}} said = forecast(model, past, hours, variable; members = members)
+hourly = Dict("temperature" => "temperature_2m", "precipitation" => "precipitation", "wind" => "wind_speed_10m", "pressure" => "pressure_msl", "cloud" => "cloud_cover", "dewpoint" => "dew_point_2m")[variable]
+answer = ask("https://archive-api.open-meteo.com/v1/archive?latitude=$(lat)&longitude=$(lon)&start_date=$(Date(past))&end_date=$(Date(last(said.time)))&hourly=$(hourly)&models=era5&wind_speed_unit=ms&timezone=GMT&format=csv")
+answer === nothing && error("Open-Meteo did not answer: try again in a minute")
+lines = split(String(answer), '\n'; keepempty = false)
+observed = Dict(DateTime(t) => something(tryparse(Float64, v), NaN) for (t, v) in split.(lines[findfirst(startswith("time,"), lines) + 1:end], ','))
+# precipitation is the sum of the hours since the time before; the others are the values at the time
+since = [past; said.time[1:end - 1]]
+actual = variable == "precipitation" ? [sum(observed[t] for t in a + Hour(1):Hour(1):b) for (a, b) in zip(since, said.time)] : [observed[t] for t in said.time]
+expected = vec(mean(said.values; dims = 2))
+errors = expected .- actual
+println("Forecast ", model, " of ", past, " UTC and ERA5, ", variable, " in ", variables[variable].unit)
+println(rpad("day ahead", 12), lpad("mean error", 12), lpad("root mean square error", 25))
+for day in 1:cld(last(hours), 24)
+	mine = errors[cld.(hours, 24) .== day]
+	println(rpad(day, 12), lpad(round(mean(mine); digits = 2), 12), lpad(round(sqrt(mean(abs2, mine)); digits = 2), 25))
+end
+times = Dates.format.(said.time, "d u HH:MM")
+chart = line(times, expected; name = "Forecast")
+line!(chart, times, actual; name = "ERA5")
+title!(chart, "{{placeName}}: " * variable; subtext = "Forecast $(model) of $(Dates.format(past, "d u yyyy HH:MM")) UTC, and what ERA5 has")
+xaxis!(chart; type = "category")
+yaxis!(chart; name = variables[variable].unit, scale = true)
+legend!(chart; bottom = 0)
+option!(chart; tooltip = (trigger = "axis",))
+display(chart)
+'''
+
+[[actionGroups]]
+id = "interpret"
+label = "Interpret"
+
+[[actionGroups.actions]]
+id = "day-by-day"
+label = "Day by Day"
+desc = "The lowest, mean and highest value of each day in UTC, or its total for precipitation; for the ensemble, of the mean of the members"
+code = '''
+values_at = vec(mean(result.values; dims = 2))
+days_of = Date.(result.time .- Second(1))  # midnight closes the day before
+total = variable == "precipitation"
+println(titlecase(variable), " in ", variables[variable].unit)
+println(rpad("day (UTC)", 14), lpad("times", 6), total ? lpad("total", 10) : join(lpad.(["lowest", "mean", "highest"], 10)))
+for day in unique(days_of)
+	mine = values_at[days_of .== day]
+	numbers = total ? [sum(mine)] : [minimum(mine), mean(mine), maximum(mine)]
+	println(rpad(string(day), 14), lpad(length(mine), 6), join(lpad.(string.(round.(numbers; digits = 1)), 10)))
+end
+'''
+
+[[actionGroups.actions]]
+id = "chance"
+label = "Chance of Passing a Value"
+desc = "The share of the members above the Value to Pass at each time: the chance the ensemble gives it"
+models = ["ensemble"]
+code = '''
+println("Members with ", variable, " above {{threshold}} ", variables[variable].unit, ", of ", members)
+for (time, row) in zip(result.time, eachrow(result.values))
+	above = count(>({{threshold}}), row)
+	println(rpad(string(time), 20), lpad(above, 4), lpad(string(round(Int, 100 * above / length(row)), "%"), 7))
+end
+'''
+
+[[actionGroups]]
+id = "export"
+label = "Export"
+
+[[actionGroups.actions]]
+id = "save-csv"
+label = "Save as CSV"
+desc = "Write the table of the forecast at the place to a CSV file in the folder above"
+code = '''
+using CSV
+
+out = joinpath(folder, "{{placeName}}-$(model)-$(Dates.format(start, "yyyymmddHH"))-$(variable).csv")
+CSV.write(out, table)
+println("Wrote ", out)
+'''

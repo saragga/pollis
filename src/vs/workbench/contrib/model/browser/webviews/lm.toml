@@ -21,9 +21,7 @@ github = "https://github.com/gragusa/Regress.jl"
 
 [[packages]]
 name = "CovarianceMatrices.jl"
-# Fork of gragusa/CovarianceMatrices.jl accepting ForwardDiff 0.10 (the registered 0.32 needs >= 1.2, which the shared environment cannot reach)
-github = "https://github.com/Trumpingtons/CovarianceMatrices.jl"
-fork = true
+github = "https://github.com/gragusa/CovarianceMatrices.jl"
 
 [[notebookSections]]
 label = ""

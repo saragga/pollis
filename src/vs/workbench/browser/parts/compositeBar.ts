@@ -145,6 +145,8 @@ export interface ICompositeBarOptions {
 	readonly compact?: boolean;
 	readonly compositeSize: number;
 	readonly overflowActionSize: number;
+	/** POLLIS: whether the active composite comes first, and shows however little room there is. */
+	readonly activeFirst?: boolean;
 	readonly dndHandler: ICompositeDragAndDrop;
 	readonly activityHoverOptions: IActivityHoverOptions;
 	readonly preventLoopNavigation?: boolean;
@@ -379,8 +381,8 @@ export class CompositeBar extends Widget implements ICompositeBar {
 		const previousActiveItem = this.model.activeItem;
 		if (this.model.activate(id)) {
 			// Update if current composite is neither visible nor pinned
-			// or previous active composite is not pinned
-			if (this.visibleComposites.indexOf(id) === - 1 || (!!this.model.activeItem && !this.model.activeItem.pinned) || (previousActiveItem && !previousActiveItem.pinned)) {
+			// or previous active composite is not pinned, or the active one comes first
+			if (this.options.activeFirst || this.visibleComposites.indexOf(id) === - 1 || (!!this.model.activeItem && !this.model.activeItem.pinned) || (previousActiveItem && !previousActiveItem.pinned)) {
 				this.updateCompositeSwitcher();
 			}
 		}
@@ -529,6 +531,13 @@ export class CompositeBar extends Widget implements ICompositeBar {
 			|| (this.model.activeItem && this.model.activeItem.id === item.id) /* Show the active composite even if it is not pinned */
 		).map(item => item.id);
 
+		// POLLIS: the active composite first; it is never taken out below
+		const activeId = this.options.activeFirst ? this.model.activeItem?.id : undefined;
+		const minVisible = activeId !== undefined && compositesToShow.includes(activeId) ? 1 : 0;
+		if (activeId !== undefined && minVisible) {
+			compositesToShow = [activeId, ...compositesToShow.filter(id => id !== activeId)];
+		}
+
 		// Ensure we are not showing more composites than we have height for
 		let maxVisible = compositesToShow.length;
 		const totalComposites = compositesToShow.length;
@@ -561,7 +570,7 @@ export class CompositeBar extends Widget implements ICompositeBar {
 		// The active composite might have pushed us over the limit
 		// Keep popping the composite before the active one until it fits
 		// If even the active one doesn't fit, we will resort to overflow
-		while (size > limit && compositesToShow.length) {
+		while (size > limit && compositesToShow.length > minVisible) {
 			const removedComposite = compositesToShow.length > 1 ? compositesToShow.splice(compositesToShow.length - 2, 1)[0] : compositesToShow.pop();
 			size -= this.compositeSizeInBar.get(removedComposite!)!;
 		}
@@ -572,7 +581,7 @@ export class CompositeBar extends Widget implements ICompositeBar {
 		}
 
 		// Check if we need to make extra room for the overflow action
-		while (size > limit && compositesToShow.length) {
+		while (size > limit && compositesToShow.length > minVisible) {
 			const removedComposite = compositesToShow.length > 1 && compositesToShow[compositesToShow.length - 1] === this.model.activeItem?.id ?
 				compositesToShow.splice(compositesToShow.length - 2, 1)[0] : compositesToShow.pop();
 			size -= this.compositeSizeInBar.get(removedComposite!)!;

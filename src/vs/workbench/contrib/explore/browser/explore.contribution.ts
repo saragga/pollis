@@ -54,6 +54,7 @@ import { JSON_PANEL } from '../../model/browser/commands/json.command.js';
 import { YFIN_PANEL } from '../../model/browser/commands/yfin.command.js';
 import { ALPV_PANEL } from '../../model/browser/commands/alpv.command.js';
 import { FRED_PANEL } from '../../model/browser/commands/fred.command.js';
+import { WEATHER_PANEL } from '../../model/browser/commands/weather.command.js';
 import { ECB_PANEL } from '../../model/browser/commands/ecb.command.js';
 import { EDGAR_PANEL } from '../../model/browser/commands/edgar.command.js';
 import { openHfdsWebview } from '../../model/browser/commands/hfds.command.js';
@@ -113,6 +114,7 @@ const JSON_ID = 'chiara.explore.conn.json';
 const YFIN_ID = 'chiara.explore.adr.yfin';
 const ALPV_ID = 'chiara.explore.adr.alpv';
 export const FRED_ID = 'chiara.explore.adr.fred';
+const WEATHER_ID = 'chiara.explore.adr.weather';
 export const ECB_ID = 'chiara.explore.adr.ecb';
 const IMF_ID = 'chiara.explore.adr.imf';
 const WBD_ID = 'chiara.explore.adr.wbd';
@@ -293,6 +295,7 @@ CommandsRegistry.registerCommand(KGDS_ID, (accessor: ServicesAccessor) => {
 });
 
 CommandsRegistry.registerCommand(FRED_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, FRED_PANEL));
+CommandsRegistry.registerCommand(WEATHER_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, WEATHER_PANEL));
 
 CommandsRegistry.registerCommand(ECB_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, ECB_PANEL));
 
@@ -1524,6 +1527,13 @@ MenuRegistry.appendMenuItem(ADRSubmenuId, {
 	},
 	order: 6,
 }); // FamaFrenchData.jl
+
+// The forecasts of GFS and ECMWF, read from their open servers a field at a time
+MenuRegistry.appendMenuItem(ADRSubmenuId, {
+	group: '5_ds',
+	command: { id: WEATHER_ID, title: localize('mt.weather', "Weather Forecasts") },
+	order: 1,
+}); // GRIBDatasets.jl
 
 // ===================================================
 // SUBMENU: ACCESS FILES

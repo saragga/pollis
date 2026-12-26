@@ -10,9 +10,9 @@ In the panel, the model is **Expression** and the output is `result`, one uncert
 
 ## Independent and correlated inputs
 
-The tooltip of **Uncertain Variables** asks for one input per line, independent of the others, and for correlated inputs drawn together from one multivariate distribution. Formulation in [Joint Committee for Guides in Metrology (2008b)](#ref-JCGM2008b) assigns a distribution to each input and a joint distribution to those inputs that are not independent.
+The function `draw` of the Example Code has one input per line, independent of the others, and its comments ask for correlated inputs to be drawn together from one multivariate distribution. Formulation in [Joint Committee for Guides in Metrology (2008b)](#ref-JCGM2008b) assigns a distribution to each input and a joint distribution to those inputs that are not independent.
 
-The MonteCarloMeasurements.jl documentation shows such a joint assignment: a multivariate distribution passed to `Particles`, for example an `MvNormal`, returns a vector of correlated particles, which the line `x, y = Particles(n, MvNormal([0.0, 0.0], [1.0 0.5; 0.5 1.0]))` of the tooltip unpacks into two inputs. Inputs built on separate lines are independent of each other, and the default permutation of systematic samples keeps them from correlating strongly. Derived quantities belong in **Expression**, as the tooltip asks.
+The MonteCarloMeasurements.jl documentation shows such a joint assignment: a multivariate distribution passed to `Particles`, for example an `MvNormal`, returns a vector of correlated particles, which the line `x, y = Particles(n, MvNormal([0.0, 0.0], [1.0 0.5; 0.5 1.0]))` in the comments of the Example Code unpacks into two inputs. Inputs built on separate lines are independent of each other, and the default permutation of systematic samples keeps them from correlating strongly. Derived quantities belong in **Expression**.
 
 ## Conditions for the Monte Carlo method
 
@@ -34,7 +34,7 @@ The documentation gives the remedy of registering such a function as a primitive
 
 ## Variables passed as arguments
 
-The panel finds the inputs of the comparison and sensitivity actions by reading the names in **Expression**: `ins` collects every name that refers to a variable of type `Particles`, and `fexpr` rebuilds the expression as a function of those inputs. The tooltip of **Expression** puts it in its own words: functions of your own are fine if the variables are passed as arguments, `f(x, y)`, and variables that a function reads as globals are missed.
+The panel finds the inputs of the output, and of the comparison and sensitivity actions, by reading the names in **Expression**: `ins` has the inputs of the function `draw` that the expression names, and `fexpr` is the expression as a function of those inputs. Functions of your own are fine if the inputs are passed as arguments, `f(x, y)`; a function that reads an input as a global variable does not find it.
 
 ## Assumptions of linear propagation
 

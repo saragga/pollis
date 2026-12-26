@@ -292,20 +292,6 @@ label = "CSV"
 value = "json"
 label = "JSON"
 
-[[inputs]]
-id = "sql"
-label = "SQL"
-tooltip = "SELECT statement to run. Tables of the built-in databases are listed in the SQL pane: the PollisDatasets as PollisDatasets.<id>. The default queries the Palmer penguins (Gorman, Williams and Fraser 2014), heaviest first. Replace it with your own query."
-kind = "textarea"
-default = '''
-SELECT species, island, bill_length_mm, flipper_length_mm, body_mass_g
-FROM PollisDatasets.penguins
-WHERE body_mass_g IS NOT NULL
-ORDER BY body_mass_g DESC
-'''
-models = ["query", "export"]
-newRow = true
-
 [[codeBranches]]
 model = "query"
 code = '''
@@ -315,8 +301,12 @@ if !isdefined(Main, :{{con}})  # connect once, to the built-in databases, as the
 	{{con}} = isdefined(Main, :PollisDB) ? PollisDB.connect(; name = "Pollis") : DBInterface.connect(DuckDB.DB, ":memory:")  # attaches PollisDatasets, PollisRSS, PollisJournals, PollisReferences and PollisBenchmarks, read-only
 end
 
+# Example query: the Palmer penguins (Gorman, Williams and Fraser 2014), heaviest first. Replace it with your own: the SQL pane lists the tables, the PollisDatasets as PollisDatasets.<id>.
 sql = raw"""
-{{sql}}
+SELECT species, island, bill_length_mm, flipper_length_mm, body_mass_g
+FROM PollisDatasets.penguins
+WHERE body_mass_g IS NOT NULL
+ORDER BY body_mass_g DESC
 """
 connection = {{con}}  # the connection, for the Next Steps
 relation = "(" * rstrip(strip(sql), ';') * ")"  # the query as a subquery, for the Next Steps
@@ -406,8 +396,12 @@ end
 
 folder = mkpath(expanduser(raw"{{folder}}"))  # the folder of the files: Choose... picks another
 out = joinpath(folder, "{{out}}")  # an absolute path is kept as it is
+# Example query: the Palmer penguins (Gorman, Williams and Fraser 2014), heaviest first. Replace it with your own: the SQL pane lists the tables, the PollisDatasets as PollisDatasets.<id>.
 sql = raw"""
-{{sql}}
+SELECT species, island, bill_length_mm, flipper_length_mm, body_mass_g
+FROM PollisDatasets.penguins
+WHERE body_mass_g IS NOT NULL
+ORDER BY body_mass_g DESC
 """
 DBInterface.execute({{con}}, "COPY (" * rstrip(strip(sql), ';') * ") TO '$(out)' (FORMAT {{format}})")
 connection = {{con}}  # the connection, for the Next Steps

@@ -10,22 +10,22 @@ A summary of the **Uncertainty Propagation** panel: its method, its inputs with 
 | Package | MonteCarloMeasurements.jl, `Particles` |
 | Distributions | Distributions.jl |
 | Linear comparison | Measurements.jl, first order |
-| Inputs | **Uncertain Variables**, **Expression**, **Particles (n)**, **Seed**, **Coverage Probability** |
+| Inputs | **Expression**, **Particles (n)**, **Seed**, **Coverage Probability** |
 | Printed | mean, standard deviation, central interval |
 | Action groups | Visualise, Diagnose, Predict, Compare, Interpret |
 
 [Bagge Carlson (2020)](#ref-Car2020a) describe the package and [Giordano (2016)](#ref-Gio2016a) the linear comparison; the Monte Carlo procedure follows [Joint Committee for Guides in Metrology (2008b)](#ref-JCGM2008b).
 
-## Uncertain Variables and Expression
+## Uncertain Inputs and Expression
 
-**Uncertain Variables** takes one input per line, in the form `name = Particles(n, Distribution(parameters))`, independent of the others; correlated inputs come from one multivariate distribution, `x, y = Particles(n, MvNormal(...))`. The tooltip names Normal, Uniform, LogNormal, Exponential, Beta, Gamma, Weibull and TDist among the distributions, and asks for derived quantities, such as `z = x * y`, to go into the expression. The default inputs are
+The function `draw` of the Example Code has the uncertain inputs, one per line, in the form `name = Particles(n, Distribution(parameters))`, independent of the others; correlated inputs come from one multivariate distribution, `x, y = Particles(n, MvNormal(...))`. **Edit** changes them; the line `return (; x, y)` names them all. The comments in the code name Normal, Uniform, LogNormal, Exponential, Beta, Gamma, Weibull and TDist among the distributions, and ask for derived quantities, such as `z = x * y`, to go into the expression. The default inputs are
 
 ```
 x = Particles(n, Normal(0.0, 1.0))
 y = Particles(n, Uniform(0.0, 1.0))
 ```
 
-**Expression** is a Julia expression of the variables, `x + y` by default. Every particle is pushed through it. Following its tooltip, constants and functions of your own are fine when the variables are passed as arguments, `f(x, y)`.
+**Expression** is a Julia expression of the uncertain inputs, `x + y` by default. Every particle is pushed through it. Following its tooltip, constants and functions of your own are fine when the inputs are passed as arguments, `f(x, y)`.
 
 ## Particles, Seed and Coverage Probability
 
@@ -35,7 +35,7 @@ y = Particles(n, Uniform(0.0, 1.0))
 | **Seed** | an integer | 42 |
 | **Coverage Probability** | 90%, 95%, 99% | 95% |
 
-**Particles (n)** is the number of Monte Carlo samples carried by each variable; the tooltip gives the number of trials that JCGM 101 suggests for each coverage probability. The code calls `Random.seed!(seed)` before the variables are built, so that the particles are reproducible. **Coverage Probability** sets p of the probabilistically symmetric coverage interval, whose ends are quantiles of the output particles.
+**Particles (n)** is the number of Monte Carlo samples carried by each input; the tooltip gives the number of trials that JCGM 101 suggests for each coverage probability. The code calls `Random.seed!(seed)` before the inputs are drawn, so that the particles are reproducible. **Coverage Probability** sets p of the probabilistically symmetric coverage interval, whose ends are quantiles of the output particles.
 
 ## Printed statistics
 

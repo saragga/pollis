@@ -12,7 +12,7 @@ Every function applied to a variable of type `Particles` is dispatched to a meth
 
 [Joint Committee for Guides in Metrology (2008b)](#ref-JCGM2008b), the Monte Carlo supplement to the *Guide to the Expression of Uncertainty in Measurement*, divides uncertainty evaluation into three stages. Formulation defines the output quantity and the inputs it depends on, relates them by a model and assigns probability distributions to the inputs. Propagation carries those distributions through the model to the distribution of the output. Summarising takes from that distribution an estimate, its standard uncertainty and a coverage interval for a stipulated probability.
 
-The Supplement implements the propagation with a Monte Carlo method, whose heart is repeated sampling from the distributions of the inputs and evaluation of the model in each case. In the panel, **Uncertain Variables** assigns the distributions, **Expression** is the model, and the printed mean, standard deviation and interval are the summary.
+The Supplement implements the propagation with a Monte Carlo method, whose heart is repeated sampling from the distributions of the inputs and evaluation of the model in each case. In the panel, the function `draw` of the Example Code assigns the distributions, **Expression** is the model, and the printed mean, standard deviation and interval are the summary.
 
 ## Linear propagation
 
