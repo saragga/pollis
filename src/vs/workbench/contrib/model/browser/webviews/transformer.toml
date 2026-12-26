@@ -723,8 +723,8 @@ E = zeros(num_heads, length(model.blocks))
 for (l, b) in enumerate(model.blocks)
     _, A = b.attn(b.ln1(h); mask)
     Hq = dropdims(-sum(A .* log.(A .+ 1f-9); dims=1); dims=1)  # entropy per query x head x batch
-{{?model=decoder}}    Hq = Hq[2:end, :, :] ./ log.(2:size(A, 2))  # causal: query t can only spread over t keys (t = 1 has no choice)
-{{?model!=decoder}}    Hq = Hq ./ log(size(A, 1))
+{{?model=decoder}}     Hq = Hq[2:end, :, :] ./ log.(2:size(A, 2))  # causal: query t can only spread over t keys (t = 1 has no choice)
+{{?model!=decoder}}     Hq = Hq ./ log(size(A, 1))
     E[:, l] = vec(mean(Hq; dims=(1, 3)))
     h = b(h; mask)
 end

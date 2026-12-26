@@ -387,8 +387,8 @@ Random.seed!(1)  # Bootstrap.jl draws with the global RNG
 kx = size(X, 2)
 function refit(M)  # one resample of (y, x, z) rows, estimated as in the main code
     d = (y = M[:, 1], X = M[:, 2:1+kx], Z = M[:, 2+kx:end])
-{{?vcov=het}}    r = GMMTools.fit(d, mom_fn, theta0; mode = :twostep, opts = opts)
-{{?vcov=hom}}    r = GMMTools.fit(d, mom_fn, theta0; W = inv(transpose(d.Z) * d.Z ./ length(d.y)), opts = opts)
+{{?vcov=het}}     r = GMMTools.fit(d, mom_fn, theta0; mode = :twostep, opts = opts)
+{{?vcov=hom}}     r = GMMTools.fit(d, mom_fn, theta0; W = inv(transpose(d.Z) * d.Z ./ length(d.y)), opts = opts)
     return Tuple(r.theta_hat)
 end
 bs = bootstrap(refit, hcat(y, X, Z), BasicSampling(200))

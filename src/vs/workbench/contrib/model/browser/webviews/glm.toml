@@ -616,8 +616,8 @@ code = '''
 {{?inference=HAC}}{{?data-hac=data}}T = 300
 {{?inference=HAC}}{{?data-hac=data}}x = zeros(T); u = zeros(T)
 {{?inference=HAC}}{{?data-hac=data}}for t in 2:T
-{{?inference=HAC}}{{?data-hac=data}}    x[t] = 0.7 * x[t-1] + randn()  # AR(1) predictor
-{{?inference=HAC}}{{?data-hac=data}}    u[t] = 0.6 * u[t-1] + 0.4 * randn()  # AR(1) disturbance
+{{?inference=HAC}}{{?data-hac=data}}     x[t] = 0.7 * x[t-1] + randn()  # AR(1) predictor
+{{?inference=HAC}}{{?data-hac=data}}     u[t] = 0.6 * u[t-1] + 0.4 * randn()  # AR(1) disturbance
 {{?inference=HAC}}{{?data-hac=data}}end
 {{?model=Normal}}{{?inference=HAC}}{{?data-hac=data}}data = (month = 1:T, x = x, y = 1 .+ 0.5 .* x .+ u);  # true intercept 1, true slope 0.5
 {{?model=Poisson}}{{?inference=HAC}}{{?data-hac=data}}exposure = 50 .+ 10 .* rand(T);  # e.g. thousands of people at risk each month

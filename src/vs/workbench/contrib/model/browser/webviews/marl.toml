@@ -412,7 +412,7 @@ using Plots
 {{?model=cooperative}}hline!([best_steps], linestyle=:dash, label="lower bound")
 {{?model=competitive}}w = max(1, div(episodes, 50))
 {{?model=competitive}}plot([movavg(Float64.(res.hist.outcomes .== k), w) for k in (1, 0, -1)], label=["X wins" "draw" "O wins"],
-{{?model=competitive}}    xlabel="self-play game", ylabel="share (moving average of $w)")
+{{?model=competitive}}     xlabel="self-play game", ylabel="share (moving average of $w)")
 '''
 
 [[actionGroups.actions]]
@@ -424,9 +424,9 @@ using Plots
 
 {{?model=cooperative}}plot(movavg(Float64.(res.met), 50), xlabel="episode", ylabel="share of episodes that met (moving average of 50)", legend=false, ylims=(0, 1.05))
 {{?model=competitive}}p1 = plot(res.hist.game, [[r.win for r in res.hist.vs_random], [r.draw for r in res.hist.vs_random], [r.loss for r in res.hist.vs_random]],
-{{?model=competitive}}    label=["win" "draw" "loss"], title="vs random", xlabel="self-play game", ylims=(0, 1))
+{{?model=competitive}}     label=["win" "draw" "loss"], title="vs random", xlabel="self-play game", ylims=(0, 1))
 {{?model=competitive}}p2 = plot(res.hist.game, [[r.win for r in res.hist.vs_perfect], [r.draw for r in res.hist.vs_perfect], [r.loss for r in res.hist.vs_perfect]],
-{{?model=competitive}}    label=["win" "draw" "loss"], title="vs perfect", xlabel="self-play game", ylims=(0, 1))
+{{?model=competitive}}     label=["win" "draw" "loss"], title="vs perfect", xlabel="self-play game", ylims=(0, 1))
 {{?model=competitive}}plot(p1, p2, layout=(1, 2))
 '''
 
@@ -444,8 +444,8 @@ using Plots
 {{?model=cooperative}}plot(res.qtrace, xlabel="episode", ylabel="value of the start state", label=learner)
 {{?model=cooperative}}hline!([-sum(gamma^k for k in 0:(best_steps - 1))], linestyle=:dash, label="optimal")
 {{?model=competitive}}function opening_values(g)
-{{?model=competitive}}    r = train(episodes=g, checkpoints=1)
-{{?model=competitive}}    [value(r.V, place(zeros(Int, 9), m, 1), 1) for m in 1:9]
+{{?model=competitive}}     r = train(episodes=g, checkpoints=1)
+{{?model=competitive}}     [value(r.V, place(zeros(Int, 9), m, 1), 1) for m in 1:9]
 {{?model=competitive}}end
 {{?model=competitive}}gs = unique(round.(Int, range(max(1, div(episodes, 10)), episodes, length=8)))
 {{?model=competitive}}vals = reduce(hcat, [opening_values(g) for g in gs])
@@ -458,18 +458,18 @@ label = "Coordination Test"
 desc = "Cooperative: greedy steps to meet for five training seeds (miscoordination shows up as failures or long detours). Competitive: result of the learned policy against itself and against perfect play from every opening"
 code = '''
 {{?model=cooperative}}function coordination(k)
-{{?model=cooperative}}    p = rollout(train(seed=k).greedy)
-{{?model=cooperative}}    (seed = k, met = all(==(p[end][1]), p[end]), steps = length(p) - 1)
+{{?model=cooperative}}     p = rollout(train(seed=k).greedy)
+{{?model=cooperative}}     (seed = k, met = all(==(p[end][1]), p[end]), steps = length(p) - 1)
 {{?model=cooperative}}end
 {{?model=cooperative}}[coordination(k) for k in 1:5]
 {{?model=competitive}}rng = MersenneTwister(5)
 {{?model=competitive}}me = (b, p, r) -> greedy_move(res.V, b, p, r)
 {{?model=competitive}}function selfplay_from(m)  # learned policy plays both sides after X opens at m
-{{?model=competitive}}    b = place(zeros(Int, 9), m, 1); p = -1
-{{?model=competitive}}    while !isover(b)
-{{?model=competitive}}        b = place(b, me(b, p, rng), p); p = -p
-{{?model=competitive}}    end
-{{?model=competitive}}    winner(b)
+{{?model=competitive}}     b = place(zeros(Int, 9), m, 1); p = -1
+{{?model=competitive}}     while !isover(b)
+{{?model=competitive}}         b = place(b, me(b, p, rng), p); p = -p
+{{?model=competitive}}     end
+{{?model=competitive}}     winner(b)
 {{?model=competitive}}end
 {{?model=competitive}}[(opening = m, perfect_value_for_X = -negamax(place(zeros(Int, 9), m, 1), -1), learned_vs_learned = selfplay_from(m)) for m in 1:9]
 '''
@@ -487,18 +487,18 @@ code = '''
 
 {{?model=cooperative}}plt = plot(xlims=(0.5, n + 0.5), ylims=(0.5, n + 0.5), yflip=true, aspect_ratio=:equal, xlabel="column", ylabel="row", title="greedy paths")
 {{?model=cooperative}}for i in 1:N
-{{?model=cooperative}}    plot!(plt, [s[i][2] for s in path], [s[i][1] for s in path], marker=:circle, linewidth=2, label="agent $i")
+{{?model=cooperative}}     plot!(plt, [s[i][2] for s in path], [s[i][1] for s in path], marker=:circle, linewidth=2, label="agent $i")
 {{?model=cooperative}}end
 {{?model=cooperative}}plt
 {{?model=competitive}}rng = MersenneTwister(9)
 {{?model=competitive}}show_board(b) = join([join([c == 1 ? "X" : c == -1 ? "O" : "." for c in b[3r-2:3r]]) for r in 1:3], " / ")
 {{?model=competitive}}function match_vs_perfect()
-{{?model=competitive}}    b = zeros(Int, 9); p = 1; boards = String[]
-{{?model=competitive}}    while !isover(b)
-{{?model=competitive}}        b = place(b, p == 1 ? greedy_move(res.V, b, p, rng) : perfect_move(b, p, rng), p); p = -p
-{{?model=competitive}}        push!(boards, show_board(b))
-{{?model=competitive}}    end
-{{?model=competitive}}    (moves = boards, result = ("O wins", "draw", "X wins")[winner(b) + 2])
+{{?model=competitive}}     b = zeros(Int, 9); p = 1; boards = String[]
+{{?model=competitive}}     while !isover(b)
+{{?model=competitive}}         b = place(b, p == 1 ? greedy_move(res.V, b, p, rng) : perfect_move(b, p, rng), p); p = -p
+{{?model=competitive}}         push!(boards, show_board(b))
+{{?model=competitive}}     end
+{{?model=competitive}}     (moves = boards, result = ("O wins", "draw", "X wins")[winner(b) + 2])
 {{?model=competitive}}end
 {{?model=competitive}}match_vs_perfect()
 '''
@@ -509,16 +509,16 @@ label = "Evaluation"
 desc = "Cooperative: success rate and mean steps of the greedy joint policy when one agent instead acts randomly. Competitive: win, draw and loss shares over 400 games against random and perfect opponents"
 code = '''
 {{?model=cooperative}}function with_random_agent(j; reps=200, rng=MersenneTwister(4))
-{{?model=cooperative}}    runs = map(1:reps) do k
-{{?model=cooperative}}        s = Tuple(starts)
-{{?model=cooperative}}        for t in 1:maxsteps
-{{?model=cooperative}}            a = collect(res.greedy(s)); j > 0 && (a[j] = rand(rng, 1:5))
-{{?model=cooperative}}            s, r, done = step_env(s, Tuple(a))
-{{?model=cooperative}}            done && return (met = true, steps = t)
-{{?model=cooperative}}        end
-{{?model=cooperative}}        (met = false, steps = maxsteps)
-{{?model=cooperative}}    end
-{{?model=cooperative}}    (random_agent = j == 0 ? "none" : "agent $j", met_share = mean(x.met for x in runs), mean_steps = mean(x.steps for x in runs))
+{{?model=cooperative}}     runs = map(1:reps) do k
+{{?model=cooperative}}         s = Tuple(starts)
+{{?model=cooperative}}         for t in 1:maxsteps
+{{?model=cooperative}}             a = collect(res.greedy(s)); j > 0 && (a[j] = rand(rng, 1:5))
+{{?model=cooperative}}             s, r, done = step_env(s, Tuple(a))
+{{?model=cooperative}}             done && return (met = true, steps = t)
+{{?model=cooperative}}         end
+{{?model=cooperative}}         (met = false, steps = maxsteps)
+{{?model=cooperative}}     end
+{{?model=cooperative}}     (random_agent = j == 0 ? "none" : "agent $j", met_share = mean(x.met for x in runs), mean_steps = mean(x.steps for x in runs))
 {{?model=cooperative}}end
 {{?model=cooperative}}[with_random_agent(j) for j in 0:N]
 {{?model=competitive}}[merge((opponent = "random",), evaluate(res.V, randomp; games=400)), merge((opponent = "perfect",), evaluate(res.V, perfectp; games=400))]
@@ -537,12 +537,12 @@ code = '''
 
 {{?model=cooperative}}plt = plot(xlabel="episode", ylabel="steps to meet (moving average of 50)")
 {{?model=cooperative}}for l in ["iql", "vdn", "central"]
-{{?model=cooperative}}    plot!(plt, movavg(train(learner=l).lens, 50), label=l)
+{{?model=cooperative}}     plot!(plt, movavg(train(learner=l).lens, 50), label=l)
 {{?model=cooperative}}end
 {{?model=cooperative}}hline!(plt, [best_steps], linestyle=:dash, label="lower bound")
 {{?model=competitive}}function stage(frac)
-{{?model=competitive}}    r = train(episodes=max(1, round(Int, frac * episodes)), checkpoints=1)
-{{?model=competitive}}    (games = round(Int, frac * episodes), random_win = r.hist.vs_random[end].win, random_loss = r.hist.vs_random[end].loss,
+{{?model=competitive}}     r = train(episodes=max(1, round(Int, frac * episodes)), checkpoints=1)
+{{?model=competitive}}     (games = round(Int, frac * episodes), random_win = r.hist.vs_random[end].win, random_loss = r.hist.vs_random[end].loss,
 {{?model=competitive}}     perfect_draw = r.hist.vs_perfect[end].draw, perfect_loss = r.hist.vs_perfect[end].loss)
 {{?model=competitive}}end
 {{?model=competitive}}[stage(f) for f in [0.1, 0.3, 1.0]]
@@ -554,12 +554,12 @@ label = "Exploration Sweep"
 desc = "Final performance for a range of exploration rates epsilon"
 code = '''
 {{?model=cooperative}}function sweep(e)
-{{?model=cooperative}}    r = train(epsilon=e); p = rollout(r.greedy)
-{{?model=cooperative}}    (epsilon = e, mean_steps_last_100 = mean(r.lens[max(1, end - 99):end]), greedy_met = all(==(p[end][1]), p[end]), greedy_steps = length(p) - 1)
+{{?model=cooperative}}     r = train(epsilon=e); p = rollout(r.greedy)
+{{?model=cooperative}}     (epsilon = e, mean_steps_last_100 = mean(r.lens[max(1, end - 99):end]), greedy_met = all(==(p[end][1]), p[end]), greedy_steps = length(p) - 1)
 {{?model=cooperative}}end
 {{?model=competitive}}function sweep(e)
-{{?model=competitive}}    r = train(epsilon=e, checkpoints=1)
-{{?model=competitive}}    (epsilon = e, random_win = r.hist.vs_random[end].win, perfect_draw = r.hist.vs_perfect[end].draw, perfect_loss = r.hist.vs_perfect[end].loss)
+{{?model=competitive}}     r = train(epsilon=e, checkpoints=1)
+{{?model=competitive}}     (epsilon = e, random_win = r.hist.vs_random[end].win, perfect_draw = r.hist.vs_perfect[end].draw, perfect_loss = r.hist.vs_perfect[end].loss)
 {{?model=competitive}}end
 [sweep(e) for e in [0.01, 0.05, 0.1, 0.2, 0.4]]
 '''
@@ -576,7 +576,7 @@ code = '''
 {{?model=cooperative}}names = ["stay", "up", "right", "down", "left"]
 {{?model=cooperative}}s0 = Tuple(starts)
 {{?model=cooperative}}learner == "central" ? [(joint_action = Tuple(names[k] for k in joint[j]), q = round(res.qj(s0)[j], digits=2)) for j in sortperm(res.qj(s0), rev=true)[1:5]] :
-{{?model=cooperative}}    [merge((agent = i,), NamedTuple{Tuple(Symbol.(names))}(round.(res.qi(i, s0), digits=2))) for i in 1:N]
+{{?model=cooperative}}     [merge((agent = i,), NamedTuple{Tuple(Symbol.(names))}(round.(res.qi(i, s0), digits=2))) for i in 1:N]
 {{?model=competitive}}grid(b, p) = [b[3(r - 1) + c] != 0 ? NaN : round(value(res.V, place(b, 3(r - 1) + c, p), p), digits=2) for r in 1:3, c in 1:3]
 {{?model=competitive}}b2 = place(place(zeros(Int, 9), 5, 1), 1, -1)
 {{?model=competitive}}(empty_board_X = grid(zeros(Int, 9), 1), after_X_centre_O_corner = grid(b2, 1))
@@ -589,10 +589,10 @@ desc = "Cooperative: each agent's greedy action in every cell with the other age
 code = '''
 {{?model=cooperative}}arrow = ["o", "^", ">", "v", "<"]
 {{?model=cooperative}}function action_map(i)
-{{?model=cooperative}}    [begin
-{{?model=cooperative}}        s = Tuple(j == i ? (r, c) : starts[j] for j in 1:N)
-{{?model=cooperative}}        arrow[res.greedy(s)[i]]
-{{?model=cooperative}}    end for r in 1:n, c in 1:n]
+{{?model=cooperative}}     [begin
+{{?model=cooperative}}         s = Tuple(j == i ? (r, c) : starts[j] for j in 1:N)
+{{?model=cooperative}}         arrow[res.greedy(s)[i]]
+{{?model=cooperative}}     end for r in 1:n, c in 1:n]
 {{?model=cooperative}}end
 {{?model=cooperative}}[action_map(i) for i in 1:N]
 {{?model=competitive}}rng = MersenneTwister(2)

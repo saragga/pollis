@@ -131,8 +131,8 @@ ode = @ODEmodel(
     E'(t) = -c1 * S(t) * E(t) + (c2 + 3) * SE(t),
     SE'(t) = c1 * S(t) * E(t) - (c2 + 3) * SE(t),
     P'(t) = 3 * SE(t),
-{{?struct-observed=both|se}}    y1(t) = S(t) + E(t),
-{{?struct-observed=both|p}}    y2(t) = P(t),
+{{?struct-observed=both|se}}     y1(t) = S(t) + E(t),
+{{?struct-observed=both|p}}     y2(t) = P(t),
 )
 
 # E, SE and P start at known values (50, 0, 0); only S(0) = S0 is unknown, as in the estimation panels

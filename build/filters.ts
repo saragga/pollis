@@ -147,6 +147,8 @@ export const indentationFilter = Object.freeze<string[]>([
 
 	// extensions/language-julia is a third-party fork with its own code style
 	'!extensions/language-julia/**',
+	// Java is indented with spaces
+	'!extensions/fortress/debugger/**',
 
 	// Pollis-owned new contributions have their own indentation conventions
 	'!src/vs/workbench/contrib/model/**',
@@ -233,6 +235,8 @@ export const copyrightFilter = Object.freeze<string[]>([
 	'!extensions/copilot/**',
 	// extensions/language-julia is a third-party fork with its own code style
 	'!extensions/language-julia/**',
+	// extensions/fortress is Pollis-owned, and has its own copyright header
+	'!extensions/fortress/**',
 	// Pollis-owned new contributions have their own copyright header
 	'!src/vs/workbench/contrib/model/**',
 	'!toolboxes/**',

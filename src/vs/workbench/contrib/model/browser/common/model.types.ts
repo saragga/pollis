@@ -723,7 +723,7 @@ export interface IModelStep {
 	readonly codeTitle?: string;
 	/**
 	 * The ids of the steps before it whose code its own uses, when not all of them: only those run before it, so that a
-	 * step that saves what an earlier one found does not first run the one that shows it.
+	 * step that saves what an earlier one found does not first run the one that shows it. Empty, none runs before it.
 	 */
 	readonly needs?: readonly string[];
 	/**

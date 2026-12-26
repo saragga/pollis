@@ -1,0 +1,179 @@
+{
+	"name": "Fortress",
+	"scopeName": "source.fortress",
+	"patterns": [
+		{
+			"include": "#lineComment"
+		},
+		{
+			"include": "#blockComment"
+		},
+		{
+			"include": "#strings"
+		},
+		{
+			"include": "#declarations"
+		},
+		{
+			"include": "#keywords"
+		},
+		{
+			"include": "#numbers"
+		},
+		{
+			"include": "#types"
+		},
+		{
+			"include": "#operatorWords"
+		},
+		{
+			"include": "#functions"
+		},
+		{
+			"include": "#operators"
+		}
+	],
+	"repository": {
+		"lineComment": {
+			"name": "comment.line.fortress",
+			"match": "\\(\\*\\).*$"
+		},
+		"blockComment": {
+			"name": "comment.block.fortress",
+			"begin": "\\(\\*(?!\\))",
+			"end": "\\*\\)",
+			"patterns": [
+				{
+					"include": "#blockComment"
+				}
+			]
+		},
+		"strings": {
+			"patterns": [
+				{
+					"name": "string.quoted.double.fortress",
+					"begin": "\"",
+					"end": "\"",
+					"patterns": [
+						{
+							"name": "constant.character.escape.fortress",
+							"match": "\\\\."
+						}
+					]
+				},
+				{
+					"name": "string.quoted.single.fortress",
+					"match": "(?<!\\w)'(?:\\\\.|[^'\\\\])'"
+				}
+			]
+		},
+		"declarations": {
+			"patterns": [
+				{
+					"match": "(?<![\\w'])(component|api|grammar)\\s+([\\w.]+)",
+					"captures": {
+						"1": {
+							"name": "keyword.other.fortress"
+						},
+						"2": {
+							"name": "entity.name.type.module.fortress"
+						}
+					}
+				},
+				{
+					"match": "(?<![\\w'])(import|export)\\s+(?:(api)\\s+)?([\\w.]*\\w)?",
+					"captures": {
+						"1": {
+							"name": "keyword.control.import.fortress"
+						},
+						"2": {
+							"name": "keyword.other.fortress"
+						},
+						"3": {
+							"name": "entity.name.type.module.fortress"
+						}
+					}
+				},
+				{
+					"match": "(?<![\\w'])(trait|object|type)\\s+(\\w+)",
+					"captures": {
+						"1": {
+							"name": "storage.type.fortress"
+						},
+						"2": {
+							"name": "entity.name.type.fortress"
+						}
+					}
+				}
+			]
+		},
+		"keywords": {
+			"patterns": [
+				{
+					"name": "constant.language.fortress",
+					"match": "(?<![\\w'])(?:true|false)(?![\\w'])"
+				},
+				{
+					"name": "variable.language.fortress",
+					"match": "(?<![\\w'])(?:self)(?![\\w'])"
+				},
+				{
+					"name": "keyword.control.fortress",
+					"match": "(?<![\\w'])(?:if|then|elif|else|end|case|most|typecase|of|for|while|do|also|at|atomic|tryatomic|try|catch|finally|forbid|throw|exit|label|with|spawn)(?![\\w'])"
+				},
+				{
+					"name": "storage.modifier.fortress",
+					"match": "(?<![\\w'])(?:abstract|override|private|transient|native|value|var|getter|setter|settable|hidden|wrapped)(?![\\w'])"
+				},
+				{
+					"name": "storage.type.fortress",
+					"match": "(?<![\\w'])(?:component|api|trait|object|opr|fn|nat|int|bool|dim|unit|type|test|property|syntax|grammar)(?![\\w'])"
+				},
+				{
+					"name": "keyword.other.fortress",
+					"match": "(?<![\\w'])(?:extends|comprises|excludes|throws|requires|ensures|invariant|provided|where|coerce|coerces|widens|as|asif|import|export|except|from|default|io|juxtaposition|absorbs|or|BIG|FORALL|SI_unit)(?![\\w'])"
+				}
+			]
+		},
+		"numbers": {
+			"name": "constant.numeric.fortress",
+			"match": "(?<![\\w'])\\d[\\d_]*(?:\\.\\d+)?(?:_\\d+)?(?![\\w'])"
+		},
+		"types": {
+			"patterns": [
+				{
+					"name": "support.type.fortress",
+					"match": "(?<![\\w'])(?:(?:ZZ|NN|RR|QQ|CC)(?:32|64|128)?|[ℤℕℝℚℂ](?:32|64|128)?)(?![\\w'])"
+				},
+				{
+					"name": "support.type.fortress",
+					"match": "(?<![\\w'])[A-Z]\\w*[a-z]\\w*(?![\\w'])"
+				}
+			]
+		},
+		"operatorWords": {
+			"name": "keyword.operator.word.fortress",
+			"match": "(?<![\\w'])[A-Z](?:[A-Z_]*[A-Z])(?![\\w'])"
+		},
+		"functions": {
+			"name": "entity.name.function.fortress",
+			"match": "(?<![\\w'])[A-Za-z_][\\w']*(?=\\(|\\[\\\\)"
+		},
+		"operators": {
+			"patterns": [
+				{
+					"name": "punctuation.definition.parameters.fortress",
+					"match": "\\[\\\\|\\\\\\]"
+				},
+				{
+					"name": "keyword.operator.assignment.fortress",
+					"match": ":=|[+\\-*/]=|<-|←"
+				},
+				{
+					"name": "keyword.operator.fortress",
+					"match": "=>|->|<=|>=|=/=|\\|\\|\\||\\|\\||<\\||\\|>|[=<>+\\-*/^|#:∧∨¬∈∉∪∩⊂⊆≤≥≠·×÷√∑∏]+"
+				}
+			]
+		}
+	}
+}

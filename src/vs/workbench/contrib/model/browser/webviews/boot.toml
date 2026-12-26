@@ -596,8 +596,8 @@ for (name, rs) in alternatives
         ",  percentile [", round(ci[2]; digits = 3), ", ", round(ci[3]; digits = 3), "]")
 end
 {{?model=nonparam}}if Bootstrap.nrun_exact(length(x)) <= 10^5
-{{?model=nonparam}}    ex = bootstrap(stat, x, ExactSampling())
-{{?model=nonparam}}    println(rpad("Exact (unweighted)", 28), "SE ", round(stderror(ex, 1); digits = 3), " over ", nrun(ex), " distinct resamples; Bootstrap.jl weights them equally, not by their multinomial probability, so this SE is biased")
+{{?model=nonparam}}     ex = bootstrap(stat, x, ExactSampling())
+{{?model=nonparam}}     println(rpad("Exact (unweighted)", 28), "SE ", round(stderror(ex, 1); digits = 3), " over ", nrun(ex), " distinct resamples; Bootstrap.jl weights them equally, not by their multinomial probability, so this SE is biased")
 {{?model=nonparam}}end
 '''
 

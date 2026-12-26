@@ -294,10 +294,10 @@ gp  = ElasticGPE(n, mean = MeanConst(0.0),
          kernel = SEArd(zeros(n), 1.0), logNoise = -2.0)  # GP surrogate
 mopt = MAPGPOptimizer(every = 10, noisebounds = [-4, 3], kernbounds = [[fill(-1.0, n); 0.0], [fill(4.0, n); 10.0]], maxeval = 40)  # refit the GP hyperparameters (MAP) every 10 evaluations
 opt = BOpt(
-{{?model=ei}}    obj_tracked, gp, ExpectedImprovement(),
-{{?model=pi}}    obj_tracked, gp, ProbabilityOfImprovement(),
-{{?model=ucb}}    obj_tracked, gp, UpperConfidenceBound(NoBetaScaling(), 2.0),
-{{?model=ts}}    obj_tracked, gp, ThompsonSamplingSimple(),
+{{?model=ei}}     obj_tracked, gp, ExpectedImprovement(),
+{{?model=pi}}     obj_tracked, gp, ProbabilityOfImprovement(),
+{{?model=ucb}}     obj_tracked, gp, UpperConfidenceBound(NoBetaScaling(), 2.0),
+{{?model=ts}}     obj_tracked, gp, ThompsonSamplingSimple(),
     mopt,
     fill(lb, n), fill(ub, n), maxiterations = {{budget}}, sense = Min)  # BO configuration
 boptimize!(opt)
@@ -334,10 +334,10 @@ gp  = ElasticGPE(n, mean = MeanConst(0.0),
          kernel = SEArd(zeros(n), 1.0), logNoise = -2.0)  # GP surrogate
 mopt = MAPGPOptimizer(every = 10, noisebounds = [-4, 3], kernbounds = [[fill(-1.0, n); 0.0], [fill(4.0, n); 10.0]], maxeval = 40)  # refit the GP hyperparameters (MAP) every 10 evaluations
 opt = BOpt(
-{{?model=ei}}    obj_tracked, gp, ExpectedImprovement(),
-{{?model=pi}}    obj_tracked, gp, ProbabilityOfImprovement(),
-{{?model=ucb}}    obj_tracked, gp, UpperConfidenceBound(NoBetaScaling(), 2.0),
-{{?model=ts}}    obj_tracked, gp, ThompsonSamplingSimple(),
+{{?model=ei}}     obj_tracked, gp, ExpectedImprovement(),
+{{?model=pi}}     obj_tracked, gp, ProbabilityOfImprovement(),
+{{?model=ucb}}     obj_tracked, gp, UpperConfidenceBound(NoBetaScaling(), 2.0),
+{{?model=ts}}     obj_tracked, gp, ThompsonSamplingSimple(),
     mopt,
     fill(lb, n), fill(ub, n), maxiterations = {{budget}}, sense = Min)  # BO configuration
 boptimize!(opt)
@@ -375,10 +375,10 @@ gp  = ElasticGPE(n, mean = MeanConst(0.0),
          kernel = SEArd(zeros(n), 1.0), logNoise = -2.0)  # GP surrogate
 mopt = MAPGPOptimizer(every = 10, noisebounds = [-4, 3], kernbounds = [[fill(-1.0, n); 0.0], [fill(4.0, n); 10.0]], maxeval = 40)  # refit the GP hyperparameters (MAP) every 10 evaluations
 opt = BOpt(
-{{?model=ei}}    obj_tracked, gp, ExpectedImprovement(),
-{{?model=pi}}    obj_tracked, gp, ProbabilityOfImprovement(),
-{{?model=ucb}}    obj_tracked, gp, UpperConfidenceBound(NoBetaScaling(), 2.0),
-{{?model=ts}}    obj_tracked, gp, ThompsonSamplingSimple(),
+{{?model=ei}}     obj_tracked, gp, ExpectedImprovement(),
+{{?model=pi}}     obj_tracked, gp, ProbabilityOfImprovement(),
+{{?model=ucb}}     obj_tracked, gp, UpperConfidenceBound(NoBetaScaling(), 2.0),
+{{?model=ts}}     obj_tracked, gp, ThompsonSamplingSimple(),
     mopt,
     fill(lb, 1), fill(ub, 1), maxiterations = {{budget}}, sense = Min)  # BO configuration
 boptimize!(opt)
@@ -462,10 +462,10 @@ best_bo = map(seeds) do s
     gp  = ElasticGPE(n, mean = MeanConst(0.0),
              kernel = SEArd(zeros(n), 1.0), logNoise = -2.0)  # GP surrogate
     mopt = MAPGPOptimizer(every = 10, noisebounds = [-4, 3], kernbounds = [[fill(-1.0, n); 0.0], [fill(4.0, n); 10.0]], maxeval = 40)  # refit the GP hyperparameters (MAP) every 10 evaluations
-{{?model=ei}}    acq = ExpectedImprovement()  # expected improvement: balances exploration and exploitation
-{{?model=pi}}    acq = ProbabilityOfImprovement()  # probability of improvement: exploitation-heavy, greedy toward current best
-{{?model=ucb}}    acq = UpperConfidenceBound(NoBetaScaling(), 2.0)  # upper confidence bound: exploration via GP uncertainty (beta = 2.0)
-{{?model=ts}}    acq = ThompsonSamplingSimple()  # simple Thompson sampling: an independent posterior draw at each candidate point
+{{?model=ei}}     acq = ExpectedImprovement()  # expected improvement: balances exploration and exploitation
+{{?model=pi}}     acq = ProbabilityOfImprovement()  # probability of improvement: exploitation-heavy, greedy toward current best
+{{?model=ucb}}     acq = UpperConfidenceBound(NoBetaScaling(), 2.0)  # upper confidence bound: exploration via GP uncertainty (beta = 2.0)
+{{?model=ts}}     acq = ThompsonSamplingSimple()  # simple Thompson sampling: an independent posterior draw at each candidate point
     opt = BOpt(
         obj, gp, acq, mopt,
         fill(lb, n), fill(ub, n), maxiterations = {{budget}}, sense = Min, verbosity = Silent)  # BO configuration
@@ -494,10 +494,10 @@ bests = map(1:10) do _  # repeat BO 10 times
     gp  = ElasticGPE(n, mean = MeanConst(0.0),
              kernel = SEArd(zeros(n), 1.0), logNoise = -2.0)  # fresh GP each run
     mopt = MAPGPOptimizer(every = 10, noisebounds = [-4, 3], kernbounds = [[fill(-1.0, n); 0.0], [fill(4.0, n); 10.0]], maxeval = 40)  # refit the GP hyperparameters (MAP) every 10 evaluations
-{{?model=ei}}    acq = ExpectedImprovement()  # expected improvement: balances exploration and exploitation
-{{?model=pi}}    acq = ProbabilityOfImprovement()  # probability of improvement: exploitation-heavy, greedy toward current best
-{{?model=ucb}}    acq = UpperConfidenceBound(NoBetaScaling(), 2.0)  # upper confidence bound: exploration via GP uncertainty (beta = 2.0)
-{{?model=ts}}    acq = ThompsonSamplingSimple()  # simple Thompson sampling: an independent posterior draw at each candidate point
+{{?model=ei}}     acq = ExpectedImprovement()  # expected improvement: balances exploration and exploitation
+{{?model=pi}}     acq = ProbabilityOfImprovement()  # probability of improvement: exploitation-heavy, greedy toward current best
+{{?model=ucb}}     acq = UpperConfidenceBound(NoBetaScaling(), 2.0)  # upper confidence bound: exploration via GP uncertainty (beta = 2.0)
+{{?model=ts}}     acq = ThompsonSamplingSimple()  # simple Thompson sampling: an independent posterior draw at each candidate point
     opt = BOpt(
         obj, gp, acq, mopt,
         fill(lb, n), fill(ub, n), maxiterations = {{budget}}, sense = Min)  # BO configuration
@@ -607,10 +607,10 @@ for _ in 1:n_starts
     gp  = ElasticGPE(n, mean = MeanConst(0.0),
              kernel = SEArd(zeros(n), 1.0), logNoise = -2.0)  # fresh GP each start
     mopt = MAPGPOptimizer(every = 10, noisebounds = [-4, 3], kernbounds = [[fill(-1.0, n); 0.0], [fill(4.0, n); 10.0]], maxeval = 40)  # refit the GP hyperparameters (MAP) every 10 evaluations
-{{?model=ei}}    acq = ExpectedImprovement()  # expected improvement: balances exploration and exploitation
-{{?model=pi}}    acq = ProbabilityOfImprovement()  # probability of improvement: exploitation-heavy, greedy toward current best
-{{?model=ucb}}    acq = UpperConfidenceBound(NoBetaScaling(), 2.0)  # upper confidence bound: exploration via GP uncertainty (beta = 2.0)
-{{?model=ts}}    acq = ThompsonSamplingSimple()  # simple Thompson sampling: an independent posterior draw at each candidate point
+{{?model=ei}}     acq = ExpectedImprovement()  # expected improvement: balances exploration and exploitation
+{{?model=pi}}     acq = ProbabilityOfImprovement()  # probability of improvement: exploitation-heavy, greedy toward current best
+{{?model=ucb}}     acq = UpperConfidenceBound(NoBetaScaling(), 2.0)  # upper confidence bound: exploration via GP uncertainty (beta = 2.0)
+{{?model=ts}}     acq = ThompsonSamplingSimple()  # simple Thompson sampling: an independent posterior draw at each candidate point
     opt = BOpt(
         obj, gp, acq, mopt,
         fill(lb, n), fill(ub, n), maxiterations = {{budget}}, sense = Min)  # BO configuration
@@ -683,10 +683,10 @@ for T in budgets
         gp  = ElasticGPE(n, mean = MeanConst(0.0),
                  kernel = SEArd(zeros(n), 1.0), logNoise = -2.0)  # fresh GP per run
         mopt = MAPGPOptimizer(every = 10, noisebounds = [-4, 3], kernbounds = [[fill(-1.0, n); 0.0], [fill(4.0, n); 10.0]], maxeval = 40)  # refit the GP hyperparameters (MAP) every 10 evaluations
-{{?model=ei}}        acq = ExpectedImprovement()  # expected improvement: balances exploration and exploitation
-{{?model=pi}}        acq = ProbabilityOfImprovement()  # probability of improvement: exploitation-heavy, greedy toward current best
-{{?model=ucb}}        acq = UpperConfidenceBound(NoBetaScaling(), 2.0)  # upper confidence bound: exploration via GP uncertainty (beta = 2.0)
-{{?model=ts}}        acq = ThompsonSamplingSimple()  # simple Thompson sampling: an independent posterior draw at each candidate point
+{{?model=ei}}         acq = ExpectedImprovement()  # expected improvement: balances exploration and exploitation
+{{?model=pi}}         acq = ProbabilityOfImprovement()  # probability of improvement: exploitation-heavy, greedy toward current best
+{{?model=ucb}}         acq = UpperConfidenceBound(NoBetaScaling(), 2.0)  # upper confidence bound: exploration via GP uncertainty (beta = 2.0)
+{{?model=ts}}         acq = ThompsonSamplingSimple()  # simple Thompson sampling: an independent posterior draw at each candidate point
         opt = BOpt(
             obj, gp, acq, mopt,
             fill(lb, n), fill(ub, n), maxiterations = T, sense = Min, verbosity = Silent)  # vary budget

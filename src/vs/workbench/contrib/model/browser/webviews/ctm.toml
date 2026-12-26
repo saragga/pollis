@@ -425,8 +425,8 @@ function umass(model, corp; n=10)  # UMass coherence of each topic from document
 end
 
 for k in [5, 10, 20, 50]  # sweep over topic counts
-{{?model=ctm}}    m = CTM(train, k); train!(m, iter={{iters}}, printelbo=false)  # fit on the training documents only
-{{?model=fctm}}    m = fCTM(train, k); train!(m, iter={{iters}}, printelbo=false)  # fit on the training documents only
+{{?model=ctm}}     m = CTM(train, k); train!(m, iter={{iters}}, printelbo=false)  # fit on the training documents only
+{{?model=fctm}}     m = fCTM(train, k); train!(m, iter={{iters}}, printelbo=false)  # fit on the training documents only
     println("k=", k, "  held-out perplexity=", round(heldout_perplexity(m, held), digits=1), "  mean coherence=", round(mean(umass(m, corp)), digits=2))
 end
 '''

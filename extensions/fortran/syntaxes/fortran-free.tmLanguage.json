@@ -1,0 +1,106 @@
+{
+	"name": "Fortran (Free Form)",
+	"scopeName": "source.fortran.free",
+	"patterns": [
+		{
+			"name": "keyword.control.directive.openmp.fortran.free",
+			"match": "(?i)^\\s*!\\$(omp|acc)\\b.*$"
+		},
+		{
+			"name": "comment.line.exclamation.fortran.free",
+			"match": "!.*$"
+		},
+		{
+			"name": "meta.preprocessor.fortran.free",
+			"match": "^\\s*#.*$"
+		},
+		{
+			"name": "entity.name.label.fortran.free",
+			"match": "^\\s*\\d{1,5}(?=\\s+[a-zA-Z])"
+		},
+		{
+			"name": "keyword.operator.continuation.fortran.free",
+			"match": "&"
+		},
+		{
+			"name": "string.quoted.double.fortran.free",
+			"begin": "\"",
+			"end": "\"(?!\")|$",
+			"patterns": [
+				{
+					"name": "constant.character.escape.fortran.free",
+					"match": "\"\""
+				}
+			]
+		},
+		{
+			"name": "string.quoted.single.fortran.free",
+			"begin": "'",
+			"end": "'(?!')|$",
+			"patterns": [
+				{
+					"name": "constant.character.escape.fortran.free",
+					"match": "''"
+				}
+			]
+		},
+		{
+			"name": "constant.language.logical.fortran.free",
+			"match": "(?i)\\.(true|false)\\."
+		},
+		{
+			"name": "keyword.operator.word.fortran.free",
+			"match": "(?i)\\.(and|or|not|eqv|neqv|eq|ne|lt|le|gt|ge|[a-z]+)\\."
+		},
+		{
+			"name": "constant.numeric.fortran.free",
+			"match": "(?i)(?<![\\w.])(?:\\d+\\.(?![a-z]{2,}\\.)\\d*|\\.\\d+|\\d+)(?:[ed][+-]?\\d+)?(?:_\\w+)?"
+		},
+		{
+			"match": "(?i)\\b(program|module|submodule|subroutine|function)\\s+(?!procedure\\b)([a-z]\\w*)",
+			"captures": {
+				"1": {
+					"name": "keyword.control.fortran.free"
+				},
+				"2": {
+					"name": "entity.name.function.fortran.free"
+				}
+			}
+		},
+		{
+			"match": "(?i)\\b(call)\\s+([a-z]\\w*)",
+			"captures": {
+				"1": {
+					"name": "keyword.control.fortran.free"
+				},
+				"2": {
+					"name": "entity.name.function.fortran.free"
+				}
+			}
+		},
+		{
+			"name": "storage.type.fortran.free",
+			"match": "(?i)\\b(integer|real|double\\s*precision|complex|logical|character|type|end\\s*type|class|enum|enumerator|end\\s*enum)\\b(?!\\s*=[^=])"
+		},
+		{
+			"name": "storage.modifier.fortran.free",
+			"match": "(?i)\\b(implicit|none|parameter|dimension|allocatable|pointer|target|optional|intent|inout|in|out|save|data|common|equivalence|external|intrinsic|public|private|protected|sequence|value|volatile|asynchronous|contiguous|codimension|abstract|extends|deferred|final|generic|non_overridable|nopass|pass|recursive|pure|elemental|impure|namelist)\\b(?=\\s*(?:[,()/:!&]|$|[a-zA-Z]))"
+		},
+		{
+			"name": "support.function.io.fortran.free",
+			"match": "(?i)\\b(print|write|read|open|close|inquire|rewind|backspace|endfile|flush|format)\\b(?=\\s*(?:[(*'\\\",]|\\d|$))"
+		},
+		{
+			"name": "support.function.fortran.free",
+			"match": "(?i)\\b(abs|achar|acos|acosh|adjustl|adjustr|aimag|aint|all|allocated|anint|any|asin|asinh|associated|atan|atan2|atanh|bessel_j0|bessel_j1|ceiling|char|cmplx|conjg|cos|cosh|count|cpu_time|cshift|date_and_time|dble|digits|dim|dot_product|epsilon|erf|erfc|exp|findloc|float|floor|fraction|gamma|get_command_argument|huge|iachar|iand|ichar|ieor|index|int|ior|ishft|kind|lbound|len|len_trim|log|log10|log_gamma|matmul|max|maxloc|maxval|merge|min|minloc|minval|mod|modulo|move_alloc|nint|norm2|not|pack|precision|present|product|random_number|random_seed|range|repeat|reshape|scan|selected_int_kind|selected_real_kind|shape|sign|sin|sinh|size|spread|sqrt|sum|system_clock|tan|tanh|tiny|transfer|transpose|trim|ubound|unpack|verify)\\b(?=\\s*\\()"
+		},
+		{
+			"name": "keyword.control.fortran.free",
+			"match": "(?i)\\b(program|end\\s*program|module|submodule|end\\s*module|end\\s*submodule|subroutine|end\\s*subroutine|function|end\\s*function|procedure|end\\s*procedure|contains|interface|end\\s*interface|use|only|import|result|bind|block\\s*data|entry|if|then|else|else\\s*if|end\\s*if|do|end\\s*do|while|concurrent|select\\s*case|select\\s*type|select\\s*rank|case|default|end\\s*select|where|elsewhere|end\\s*where|forall|end\\s*forall|associate|end\\s*associate|block|end\\s*block|critical|end\\s*critical|exit|cycle|continue|go\\s*to|assign|call|return|stop|error\\s+stop|pause|allocate|deallocate|nullify|end)\\b(?!\\s*=[^=])"
+		},
+		{
+			"name": "keyword.operator.fortran.free",
+			"match": "\\*\\*|==|/=|<=|>=|=>|//|[-+*/<>=%]"
+		}
+	]
+}

@@ -1,0 +1,69 @@
+{
+	"comments": {
+		"lineComment": "!"
+	},
+	"brackets": [
+		[
+			"[",
+			"]"
+		],
+		[
+			"(",
+			")"
+		]
+	],
+	"autoClosingPairs": [
+		[
+			"[",
+			"]"
+		],
+		[
+			"(",
+			")"
+		],
+		{
+			"open": "\"",
+			"close": "\"",
+			"notIn": [
+				"string",
+				"comment"
+			]
+		},
+		{
+			"open": "'",
+			"close": "'",
+			"notIn": [
+				"string",
+				"comment"
+			]
+		}
+	],
+	"surroundingPairs": [
+		[
+			"[",
+			"]"
+		],
+		[
+			"(",
+			")"
+		],
+		[
+			"\"",
+			"\""
+		],
+		[
+			"'",
+			"'"
+		]
+	],
+	"indentationRules": {
+		"increaseIndentPattern": {
+			"pattern": "^\\s*(?:(?:(?:recursive|pure|elemental|impure|integer|real|logical|complex|double\\s+precision|character)\\b[^!'\\\"]*)?\\b(?:function|subroutine)\\s+\\w+|program\\s+\\w+|module\\s+(?!procedure\\b)\\w+|submodule\\b|interface\\b|contains\\s*(?:!.*)?$|else\\b|else\\s*if\\b|case\\b|(?:\\w+\\s*:\\s*)?(?:do\\b(?!\\s+\\d)|if\\s*\\(.*\\)\\s*then\\b|select\\b|associate\\b|block\\s*(?:!.*)?$)|type\\s*(?:,.*)?(?:::)?\\s*\\w+\\s*(?:!.*)?$)(?!.*\\bend\\b).*$",
+			"flags": "i"
+		},
+		"decreaseIndentPattern": {
+			"pattern": "^\\s*(?:end\\b|end\\s*(?:do|if|function|subroutine|program|module|select|type|interface|associate|block)\\b|else\\b|elseif\\b|case\\b|contains\\b)",
+			"flags": "i"
+		}
+	}
+}

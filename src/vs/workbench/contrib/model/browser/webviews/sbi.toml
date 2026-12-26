@@ -229,9 +229,9 @@ nsets(Z) = Z isa AbstractVector ? length(Z) : size(Z, ndims(Z))  # number of dat
 dataset(Z, k) = Z isa AbstractVector ? Z[k:k] : selectdim(Z, ndims(Z), k:k)  # the k-th data set, in the same container as Z
 
 {{?arch=DeepSet}} network(out) = DeepSet(Chain(Dense(1 => 64, relu), Dense(64 => 64, relu)),  # psi: summarises each replicate
-{{?arch=DeepSet}}                        Chain(Dense(64 => 64, relu), Dense(64 => out)))  # phi: pooled summary -> estimates
+{{?arch=DeepSet}}                         Chain(Dense(64 => 64, relu), Dense(64 => out)))  # phi: pooled summary -> estimates
 {{?arch=GNN}} network(out) = DeepSet(GNNSummary(GNNChain(SpatialGraphConv(1 => 16), SpatialGraphConv(16 => 32)), GlobalPool(mean)),  # graph summary
-{{?arch=GNN}}                        Chain(Dense(32 => 64, relu), Dense(64 => out)))
+{{?arch=GNN}}                         Chain(Dense(32 => 64, relu), Dense(64 => out)))
 {{?arch=LSTM}} network(out) = Chain(LSTM(1 => 64), h -> h[:, end, :], Dense(64 => out))  # final hidden state summarises the sequence
 
 estimator = PointEstimator(network(p))
@@ -275,9 +275,9 @@ end
 nsets(Z) = Z isa AbstractVector ? length(Z) : size(Z, ndims(Z))  # number of data sets in Z
 
 {{?arch=DeepSet}} network(out) = DeepSet(Chain(Dense(1 => 64, relu), Dense(64 => 64, relu)),  # psi: summarises each replicate
-{{?arch=DeepSet}}                        Chain(Dense(64 => 64, relu), Dense(64 => out)))  # phi: pooled summary -> estimates
+{{?arch=DeepSet}}                         Chain(Dense(64 => 64, relu), Dense(64 => out)))  # phi: pooled summary -> estimates
 {{?arch=GNN}} network(out) = DeepSet(GNNSummary(GNNChain(SpatialGraphConv(1 => 16), SpatialGraphConv(16 => 32)), GlobalPool(mean)),  # graph summary
-{{?arch=GNN}}                        Chain(Dense(32 => 64, relu), Dense(64 => out)))
+{{?arch=GNN}}                         Chain(Dense(32 => 64, relu), Dense(64 => out)))
 {{?arch=LSTM}} network(out) = Chain(LSTM(1 => 64), h -> h[:, end, :], Dense(64 => out))  # final hidden state summarises the sequence
 
 estimator = IntervalEstimator(network(p), network(p))  # lower-bound and upper-bound networks
@@ -320,9 +320,9 @@ end
 nsets(Z) = Z isa AbstractVector ? length(Z) : size(Z, ndims(Z))  # number of data sets in Z
 
 {{?arch=DeepSet}} network(out) = DeepSet(Chain(Dense(1 => 64, relu), Dense(64 => 64, relu)),  # psi: summarises each replicate
-{{?arch=DeepSet}}                        Chain(Dense(64 => 64, relu), Dense(64 => out)))  # phi: pooled summary -> estimates
+{{?arch=DeepSet}}                         Chain(Dense(64 => 64, relu), Dense(64 => out)))  # phi: pooled summary -> estimates
 {{?arch=GNN}} network(out) = DeepSet(GNNSummary(GNNChain(SpatialGraphConv(1 => 16), SpatialGraphConv(16 => 32)), GlobalPool(mean)),  # graph summary
-{{?arch=GNN}}                        Chain(Dense(32 => 64, relu), Dense(64 => out)))
+{{?arch=GNN}}                         Chain(Dense(32 => 64, relu), Dense(64 => out)))
 {{?arch=LSTM}} network(out) = Chain(LSTM(1 => 64), h -> h[:, end, :], Dense(64 => out))  # final hidden state summarises the sequence
 
 probs = [0.05, 0.25, 0.5, 0.75, 0.95]  # posterior probabilities to estimate

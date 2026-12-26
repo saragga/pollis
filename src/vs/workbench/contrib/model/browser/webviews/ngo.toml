@@ -545,7 +545,7 @@ m = size(W, 1)
 {{?model=bm|am}}seg(i, j) = ([xy[i][1], xy[m + j][1]], [xy[i][2], xy[m + j][2]])
 plt = plot(legend=false, axis=false, grid=false)
 {{?model!=am}}for i in 1:m, j in 1:size(W, 2)
-{{?model!=am}}    is_edge(W, i, j) && plot!(plt, seg(i, j)..., color=:lightgray)
+{{?model!=am}}     is_edge(W, i, j) && plot!(plt, seg(i, j)..., color=:lightgray)
 {{?model!=am}}end
 for (i, j) in sol_edges(sol)
     plot!(plt, seg(i, j)..., color=:red, linewidth=3)
@@ -605,7 +605,7 @@ code = '''
 {{?model=nf}} source_outflow = net[source], reported_value = sol.value)
 {{?model=st}}tg = SimpleGraph(size(W, 1))
 {{?model=st}}for (i, j) in sol.tree
-{{?model=st}}    add_edge!(tg, i, j)
+{{?model=st}}     add_edge!(tg, i, j)
 {{?model=st}}end
 {{?model=st}}(edges = ne(tg), vertices = nv(tg), connected = is_connected(tg), acyclic = ne(tg) == nv(tg) - 1 && is_connected(tg))
 {{?model=bm}}(rows_used_once = allunique(first.(sol.pairs)), columns_used_once = allunique(last.(sol.pairs)),
@@ -623,8 +623,8 @@ code = '''
 {{?model=sp}}(dijkstra = sol.cost, bellman_ford = bf.dists[target], same_path = enumerate_paths(bf, target) == sol.path)
 {{?model=rsp}}Random.seed!(2); g = SimpleDiGraph(adjacency(W))
 {{?model=rsp}}sampled = map(1:500) do k  # random scenarios inside the intervals
-{{?model=rsp}}    C = ifelse.(adjacency(W), W .+ rand(size(W)...) .* (Wu .- W), Inf)
-{{?model=rsp}}    pathcost(sol.path, C) - dijkstra_shortest_paths(g, source, C).dists[target]
+{{?model=rsp}}     C = ifelse.(adjacency(W), W .+ rand(size(W)...) .* (Wu .- W), Inf)
+{{?model=rsp}}     pathcost(sol.path, C) - dijkstra_shortest_paths(g, source, C).dists[target]
 {{?model=rsp}}end
 {{?model=rsp}}(largest_sampled_regret = maximum(sampled), worst_case_regret = sol.regret, bound_holds = maximum(sampled) <= sol.regret + 1e-9)
 {{?model=nf}}part1, part2, cut = mincut(SimpleDiGraph(adjacency(W)), source, target, W, PushRelabelAlgorithm())
@@ -670,8 +670,8 @@ code = '''
 Random.seed!(4)
 runs = map(1:100) do k
     Fm = 1 .+ 0.2 .* (2 .* rand(size(W)...) .- 1)  # +-20% noise on every weight
-{{?model!=rsp}}    s2 = solve(W .* Fm)
-{{?model=rsp}}    s2 = solve(W .* Fm; Wu=Wu .* Fm)
+{{?model!=rsp}}     s2 = solve(W .* Fm)
+{{?model=rsp}}     s2 = solve(W .* Fm; Wu=Wu .* Fm)
     (objective = objective(s2), same_solution = sort(sol_edges(s2)) == sort(sol_edges(sol)))
 end
 (same_solution_share = count(r -> r.same_solution, runs) / length(runs), objective_mean = sum(r.objective for r in runs) / length(runs),
@@ -687,7 +687,7 @@ code = '''
 {{?model=nf}}[(sink = t, max_flow = solve(W; target=t).value) for t in 1:size(W, 1) if t != source]
 {{?model=st}}Wu = symmetrise(W); tg = SimpleGraph(size(W, 1))
 {{?model=st}}for (i, j) in sol.tree
-{{?model=st}}    add_edge!(tg, i, j)
+{{?model=st}}     add_edge!(tg, i, j)
 {{?model=st}}end
 {{?model=st}}round.(floyd_warshall_shortest_paths(tg, Wu).dists, digits=2)
 {{?model=bm|am}}[(row = i, objective_without_row = objective(solve(W[setdiff(1:size(W, 1), i), :])),
@@ -724,8 +724,8 @@ bench(f) = (f(); @elapsed f())  # second run, after compilation
 {{?model=sp}} (algorithm = "Floyd-Warshall (all pairs)", seconds = bench(() -> floyd_warshall_shortest_paths(g, W)))]
 {{?model=rsp}}g = SimpleDiGraph(adjacency(W))
 {{?model=rsp}}cand = ["robust (min-max regret)" => sol.path, "nominal (lower bounds)" => enumerate_paths(dijkstra_shortest_paths(g, source, W), target),
-{{?model=rsp}}        "pessimistic (upper bounds)" => enumerate_paths(dijkstra_shortest_paths(g, source, Wu), target),
-{{?model=rsp}}        "midpoint" => enumerate_paths(dijkstra_shortest_paths(g, source, (W .+ Wu) ./ 2), target)]
+{{?model=rsp}}         "pessimistic (upper bounds)" => enumerate_paths(dijkstra_shortest_paths(g, source, Wu), target),
+{{?model=rsp}}         "midpoint" => enumerate_paths(dijkstra_shortest_paths(g, source, (W .+ Wu) ./ 2), target)]
 {{?model=rsp}}[(path_type = name, path = p, max_regret = regret(p, W, Wu, g), cost_low = pathcost(p, W), cost_high = pathcost(p, Wu)) for (name, p) in cand]
 {{?model=nf}}[(algorithm = name, max_flow = solve(; algorithm=a).value, seconds = bench(() -> solve(; algorithm=a)))
 {{?model=nf}} for (name, a) in ["Push-relabel" => PushRelabelAlgorithm(), "Edmonds-Karp" => EdmondsKarpAlgorithm(),
@@ -734,15 +734,15 @@ bench(f) = (f(); @elapsed f())  # second run, after compilation
 {{?model=st}}[(algorithm = "Kruskal", seconds = bench(() -> kruskal_mst(g, Wu))), (algorithm = "Prim", seconds = bench(() -> prim_mst(g, Wu)))]
 {{?model=bm|am}}using JuMP, HiGHS
 {{?model=bm|am}}function lp_solve(W)
-{{?model=bm|am}}    m, k = size(W)
-{{?model=bm|am}}    lp = Model(HiGHS.Optimizer); set_silent(lp)
-{{?model=bm|am}}    @variable(lp, 0 <= x[1:m, 1:k] <= 1)
-{{?model=bm|am}}    @constraint(lp, [i in 1:m], sum(x[i, :]) <= 1)
-{{?model=bm|am}}    @constraint(lp, [j in 1:k], sum(x[:, j]) <= 1)
-{{?model=bm}}    @objective(lp, Max, sum(W .* x))
-{{?model=am}}    @constraint(lp, sum(x) == min(m, k))
-{{?model=am}}    @objective(lp, Min, sum(W .* x))
-{{?model=bm|am}}    optimize!(lp); objective_value(lp)
+{{?model=bm|am}}     m, k = size(W)
+{{?model=bm|am}}     lp = Model(HiGHS.Optimizer); set_silent(lp)
+{{?model=bm|am}}     @variable(lp, 0 <= x[1:m, 1:k] <= 1)
+{{?model=bm|am}}     @constraint(lp, [i in 1:m], sum(x[i, :]) <= 1)
+{{?model=bm|am}}     @constraint(lp, [j in 1:k], sum(x[:, j]) <= 1)
+{{?model=bm}}     @objective(lp, Max, sum(W .* x))
+{{?model=am}}     @constraint(lp, sum(x) == min(m, k))
+{{?model=am}}     @objective(lp, Min, sum(W .* x))
+{{?model=bm|am}}     optimize!(lp); objective_value(lp)
 {{?model=bm|am}}end
 {{?model=bm|am}}[(algorithm = "Hungarian", objective = objective(sol), seconds = bench(() -> solve(W))),
 {{?model=bm|am}} (algorithm = "Linear programming (HiGHS)", objective = lp_solve(W), seconds = bench(() -> lp_solve(W)))]
@@ -756,11 +756,11 @@ code = '''
 {{?model!=rsp}}sizes = [10, 20, 40, 80, 160]
 {{?model=rsp}}sizes = [5, 6, 7, 8, 9]
 map(sizes) do m
-{{?model!=am}}    Wm = random_weights(m, density, seed)
-{{?model=am}}    Wm = Float64.(rand(MersenneTwister(seed), 1:20, m, m))
-{{?model=sp|nf}}    run = () -> solve(Wm; target=m)
-{{?model=rsp}}    run = () -> solve(Wm; target=m, Wu=1.5 .* Wm)
-{{?model=st|bm|am}}    run = () -> solve(Wm)
+{{?model!=am}}     Wm = random_weights(m, density, seed)
+{{?model=am}}     Wm = Float64.(rand(MersenneTwister(seed), 1:20, m, m))
+{{?model=sp|nf}}     run = () -> solve(Wm; target=m)
+{{?model=rsp}}     run = () -> solve(Wm; target=m, Wu=1.5 .* Wm)
+{{?model=st|bm|am}}     run = () -> solve(Wm)
     run()
     (vertices = m, seconds = @elapsed run())
 end
@@ -780,9 +780,9 @@ code = '''
 {{?model=bm|am}}used_rows = Set{Int}(); used_cols = Set{Int}(); greedy = 0.0
 {{?model=bm}}for (i, j) in sort([(i, j) for i in axes(W, 1), j in axes(W, 2) if W[i, j] > 0], by=e -> -W[e...])  # heaviest edge first
 {{?model=am}}for (i, j) in sort([(i, j) for i in axes(W, 1), j in axes(W, 2)], by=e -> W[e...])  # cheapest pair first
-{{?model=bm|am}}    if !(i in used_rows) && !(j in used_cols)
-{{?model=bm|am}}        push!(used_rows, i); push!(used_cols, j); global greedy += W[i, j]
-{{?model=bm|am}}    end
+{{?model=bm|am}}     if !(i in used_rows) && !(j in used_cols)
+{{?model=bm|am}}         push!(used_rows, i); push!(used_cols, j); global greedy += W[i, j]
+{{?model=bm|am}}     end
 {{?model=bm|am}}end
 {{?model=bm|am}}(optimal = objective(sol), greedy = greedy, gap = abs(objective(sol) - greedy))
 '''

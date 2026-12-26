@@ -1,0 +1,291 @@
+# Fortran Webview Configuration
+# A Time Arrow panel of Compose > Historical Languages, in seven steps: install LFortran, choose a program, from 1956 to today, run
+# it in the Julia REPL, see what the compiler makes of it, type Fortran at LFortran's prompt, compare it with Julia, and, when no longer
+# wanted, uninstall LFortran. `pageCommand` is the command that opens it. The build script generates:
+# - src/vs/workbench/contrib/model/browser/webviews/fortran.data.ts
+# Run: npm run gulp compile-toml
+
+[meta]
+title = "Fortran"
+viewType = "pollis.fortran"
+pageCommand = "pollis.historicalLanguages.fortran"
+style = "timeArrow"
+intro = "Fortran is the oldest programming language still in wide use: IBM released its first compiler in 1957, and new standards are still published. `LFortran`, a compiler built on LLVM, as Julia is, compiles programs of every age of the language, shows each stage of the compilation, and runs Fortran a line at a time. `HistoricalLanguages.jl` translates programs to Julia from what LFortran reads. LFortran is still in development, and does not yet compile every program. A step first runs the steps before it that have not run in the Julia REPL as they are now."
+
+[[packages]]
+name = "HistoricalLanguages.jl"
+github = "https://github.com/Trumpingtons/HistoricalLanguages.jl"
+
+[[packages]]
+name = "MicroMamba.jl"
+github = "https://github.com/JuliaPy/MicroMamba.jl"
+
+[[wikis]]
+name = "Overview"
+file = "fortran/overview.md"
+bundled = true
+description = "What Fortran is, what LFortran does, and the steps of Fortran in Pollis"
+
+[[wikis]]
+name = "Factsheet"
+file = "fortran/factsheet.md"
+bundled = true
+description = "Steps, programs, stages of compilation, files and options at a glance"
+
+[[wikis]]
+separator = true
+label = "Languages"
+
+[[wikis]]
+name = "The Fortran Language"
+file = "fortran/fortran-language.md"
+bundled = true
+description = "How Fortran is written, from punched cards to modules: fixed and free form, types, arrays, procedures and parallel loops"
+
+[[references]]
+separator = true
+label = "Original Papers"
+
+[[references]]
+key = "BBBGH...1956a"
+
+[[references]]
+key = "BBBGH...1957a"
+
+[[references]]
+key = "Bac1978a"
+
+[[references]]
+key = "HS1952a"
+
+[[steps]]
+id = "install"
+title = "Install LFortran"
+intro = "Downloads LFortran 0.71, from conda-forge, with `MicroMamba.jl`, to the folder `~/.pollis/lfortran`, about 250 MB. Nothing else is needed, neither another compiler nor the developer tools of macOS, and nothing outside the folder changes."
+code = '''
+Pollis.packages("HistoricalLanguages")  # installs the package if this Julia does not have it
+using HistoricalLanguages
+install_fortran()
+'''
+
+[[steps]]
+id = "choose"
+title = "Choose a Program"
+intro = "Copies a program to a folder of yours and opens it in the editor, where you can read it, change it and save it before you run it: a program already there is kept as you left it. To have the original back, delete your copy and run the step again. A file ending in `.f90` is in free form, the layout of today, and one ending in `.f` in fixed form, that of punched cards."
+tableAfter = "program"
+tableColumns = ["Program", "What It Shows"]
+code = '''
+using InteractiveUtils
+{{?program=largest}} program_file = copy_program("largest.f", raw"{{folder}}")
+{{?program=hello|squares|buffon|parallel|conjugate}} program_file = copy_program("{{program}}.f90", raw"{{folder}}")
+{{?program=own}} program_file = own_program(raw"{{ownFile}}")
+edit(program_file)  # opens it in the editor
+'''
+
+[[steps.inputs]]
+id = "program"
+label = "Program"
+kind = "select"
+tooltip = "Six programs written for Pollis, one of them after the first example of IBM's manual of 1956, or a file of your own."
+default = "largest"
+
+[[steps.inputs.options]]
+value = "hello"
+label = "Hello, World"
+
+[[steps.inputs.options]]
+value = "largest"
+label = "The Largest Number, 1956"
+
+[[steps.inputs.options]]
+value = "squares"
+label = "Sum of Squares"
+
+[[steps.inputs.options]]
+value = "buffon"
+label = "Buffon's Needle"
+
+[[steps.inputs.options]]
+value = "parallel"
+label = "A Parallel Sum"
+
+[[steps.inputs.options]]
+value = "conjugate"
+label = "Conjugate Gradient, Preconditioned"
+
+[[steps.inputs.options]]
+value = "own"
+label = "A File of Your Own"
+
+[[steps.inputs]]
+id = "ownFile"
+label = "Your File"
+tooltip = "A program of Fortran in one file. The grey name in the box is only an example."
+default = ""
+placeholder = "my_program.f90"
+fileTypes = ["f90", "f95", "f03", "f08", "f18", "f", "for", "ftn", "f77"]
+when = "program=own"
+
+[[steps.inputs]]
+id = "folder"
+label = "Folder"
+tooltip = "Where the programs are copied: programs/fortran of the open Pollis Cabinet, otherwise in Pollis's own folder."
+default = "~/.pollis/programs/fortran"
+folder = "programs/fortran"
+newRow = true
+when = "program!=own"
+
+[[steps.tableRows]]
+cells = ["Hello, World", "The smallest program."]
+
+[[steps.tableRows]]
+cells = ["The Largest Number, 1956", "The first example of IBM's manual for the 704, in fixed form: labels, a `DO` that ends at label 20, and an `IF` that jumps to one of three labels, for a negative, zero or positive value."]
+
+[[steps.tableRows]]
+cells = ["Sum of Squares", "A function in a module: short enough to follow through every stage of the compiler, and to translate to Julia and C."]
+
+[[steps.tableRows]]
+cells = ["Buffon's Needle", "An estimate of pi from 3 million random throws of a needle, the program of the Fortress panel."]
+
+[[steps.tableRows]]
+cells = ["A Parallel Sum", "Pi as the area under a curve, its loop split among threads by a line of OpenMP."]
+
+[[steps.tableRows]]
+cells = ["Conjugate Gradient, Preconditioned", "Linear systems solved with and without a Jacobi preconditioner, with the arrays of Fortran 90: `matmul`, `transpose` and `dot_product`."]
+
+[[steps]]
+id = "run"
+title = "Run"
+intro = "Compiles the program to machine code and runs it, a program of its own beside Julia, and shows what it prints in the Julia REPL. What LFortran cannot compile is shown there too, with the line and the reason."
+code = '''
+fortran(program_file; threads = {{threads}})
+'''
+
+[[steps.inputs]]
+id = "threads"
+label = "Threads"
+kind = "number"
+min = 1
+max = 64
+increment = 1
+default = "4"
+tooltip = "How many threads the loops marked for OpenMP run on, as that of A Parallel Sum. Other loops run on one."
+
+[[steps]]
+id = "stages"
+title = "See What the Compiler Makes"
+optional = true
+optionalNote = "Optional: no other step needs it."
+runFirst = false
+needs = ["install", "choose"]
+intro = "Stops LFortran at a stage of the compilation and opens what it has made in the editor, in the folder `stages` beside the program. The Julia is written by `HistoricalLanguages.jl`, from what LFortran has read. Sum of Squares goes through every stage; for a longer program LFortran may say that it does not have the C or the WebAssembly yet."
+tableAfter = "stage"
+tableColumns = ["Stage", "What It Is"]
+code = '''
+show_stage(program_file, "{{stage}}"; threads = {{threads}})
+'''
+
+[[steps.inputs]]
+id = "stage"
+label = "Stage"
+kind = "select"
+tooltip = "The stage of the compilation to look at, or the language to translate the program to."
+default = "ast-f90"
+
+[[steps.inputs.options]]
+value = "ast"
+label = "Syntax Tree"
+
+[[steps.inputs.options]]
+value = "asr"
+label = "Meaning"
+
+[[steps.inputs.options]]
+value = "llvm"
+label = "LLVM"
+
+[[steps.inputs.options]]
+value = "asm"
+label = "Machine Code"
+
+[[steps.inputs.options]]
+value = "ast-f90"
+label = "Free Form"
+
+[[steps.inputs.options]]
+value = "julia"
+label = "Julia"
+
+[[steps.inputs.options]]
+value = "c"
+label = "C"
+
+[[steps.inputs.options]]
+value = "wat"
+label = "WebAssembly"
+
+[[steps.tableRows]]
+cells = ["Syntax Tree", "The program as read: a tree of its statements and expressions, before anything is known of what the names mean."]
+
+[[steps.tableRows]]
+cells = ["Meaning", "The abstract semantic representation: the same tree with each name found and each type known. Every later stage is made from this one."]
+
+[[steps.tableRows]]
+cells = ["LLVM", "The instructions given to LLVM, the library that also compiles Julia, for any processor."]
+
+[[steps.tableRows]]
+cells = ["Machine Code", "The instructions of this computer's processor, in assembly language."]
+
+[[steps.tableRows]]
+cells = ["Free Form", "The program written again in the layout of today, from its syntax tree, without its comments: try it on The Largest Number, 1956."]
+
+[[steps.tableRows]]
+cells = ["Julia", "The program translated to Julia by `HistoricalLanguages.jl`, from its meaning as LFortran found it, then run in a Julia of its own, on the threads of Run: its answer comes in the Julia REPL. All six programs of Choose a Program are translated. In a program of yours, a statement that is not translated yet is named, with its line."]
+
+[[steps.tableRows]]
+cells = ["C", "The program translated to C."]
+
+[[steps.tableRows]]
+cells = ["WebAssembly", "The program for a web browser, in text."]
+
+[[steps]]
+id = "prompt"
+title = "Type Fortran"
+optional = true
+optionalNote = "Optional: no other step needs it."
+runFirst = false
+needs = ["install"]
+intro = "Starts LFortran's prompt in the Julia REPL, where each line of Fortran runs as you press Enter, as in Julia. The makers of LFortran call it an experimental prototype. Press Ctrl+D to return to Julia."
+code = '''
+fortran_prompt()
+'''
+
+[[steps.sections]]
+heading = "Lines to Try"
+items = ["`integer :: i = 6`, then `i * 7`", "`real :: x(3) = [1.0, 2.0, 3.0]`, then `sum(x)`", "`print *, sqrt(2.0d0)`"]
+
+[[steps]]
+id = "compare"
+title = "Compare with Julia"
+optional = true
+optionalNote = "Optional: no other step needs it."
+runFirst = false
+needs = ["install"]
+intro = "Times the same calculation in Fortran and in Julia, both compiled through LLVM, on one thread: the steps that points of the Mandelbrot set take to escape, arithmetic alone, with no random numbers and no functions of a library. Each takes the median of ten runs, and both count the same steps."
+code = '''
+compare_fortran();
+'''
+
+[[steps]]
+id = "uninstall"
+title = "Uninstall LFortran"
+optional = true
+optionalNote = "Optional: for when you no longer want LFortran on this computer. No other step runs it."
+runFirst = false
+needs = []
+intro = "Deletes the folder `~/.pollis/lfortran`, about 250 MB. Your programs, in the folder of Step 2, stay. To use LFortran again, run Step 1."
+code = '''
+Pollis.packages("HistoricalLanguages")  # installs the package if this Julia does not have it
+using HistoricalLanguages
+uninstall_fortran()
+'''

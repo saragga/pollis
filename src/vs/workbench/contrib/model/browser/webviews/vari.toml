@@ -312,8 +312,8 @@ ts = range(-3, 3, length=41)
 function solution_path(ts)
     xs, prev = Vector{Float64}[], copy(sol.x)
     for t in ts
-{{?model=vi}}        r = solve_vi(x -> Fop(x) .- t; start=prev)
-{{?model=qvi}}        r = solve_qvi(x -> Fop(x) .- t; x0=prev)
+{{?model=vi}}         r = solve_vi(x -> Fop(x) .- t; start=prev)
+{{?model=qvi}}         r = solve_qvi(x -> Fop(x) .- t; x0=prev)
         r.ok && (prev = r.x)
         push!(xs, r.ok ? r.x : fill(NaN, n))
     end

@@ -818,7 +818,7 @@ function modelSteps(value         , nested = false)               {
 		...(tomlCodeLanguage(step.language) ? { language: tomlCodeLanguage(step.language) } : {}),
 		code: asText(step.code),
 		...(typeof step.codeTitle === 'string' ? { codeTitle: step.codeTitle } : {}),
-		...(asTexts(step.needs).length ? { needs: asTexts(step.needs) } : {}),
+		...(Array.isArray(step.needs) ? { needs: asTexts(step.needs) } : {}),
 		...runOrderOf(step),
 		...(step.live === true ? { live: true } : {}),
 		actions: stepActions(step.actions),

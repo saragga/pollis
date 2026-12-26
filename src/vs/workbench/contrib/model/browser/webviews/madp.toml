@@ -406,16 +406,16 @@ code = '''
 using Plots
 
 {{?model=dec}}function tree_plot(p, title)
-{{?model=dec}}    plt = plot(legend=false, axis=false, grid=false, title=title)
-{{?model=dec}}    for nd in 1:length(p)
-{{?model=dec}}        d = floor(Int, log2(nd)); x = (nd - 2^d + 0.5) / 2^d
-{{?model=dec}}        if nd > 1
-{{?model=dec}}            pd = div(nd, 2); px = (pd - 2^(d - 1) + 0.5) / 2^(d - 1)
-{{?model=dec}}            plot!(plt, [px, x], [1 - d, -d], color=:gray)
-{{?model=dec}}        end
-{{?model=dec}}        annotate!(plt, x, -d, text(ACTIONS[p[nd]], 7))
-{{?model=dec}}    end
-{{?model=dec}}    plt
+{{?model=dec}}     plt = plot(legend=false, axis=false, grid=false, title=title)
+{{?model=dec}}     for nd in 1:length(p)
+{{?model=dec}}         d = floor(Int, log2(nd)); x = (nd - 2^d + 0.5) / 2^d
+{{?model=dec}}         if nd > 1
+{{?model=dec}}             pd = div(nd, 2); px = (pd - 2^(d - 1) + 0.5) / 2^(d - 1)
+{{?model=dec}}             plot!(plt, [px, x], [1 - d, -d], color=:gray)
+{{?model=dec}}         end
+{{?model=dec}}         annotate!(plt, x, -d, text(ACTIONS[p[nd]], 7))
+{{?model=dec}}     end
+{{?model=dec}}     plt
 {{?model=dec}}end
 {{?model=dec}}plot(tree_plot(best.p1, "agent 1"), tree_plot(best.p2, "agent 2"), layout=(2, 1))
 {{?model=sg}}heatmap(1:S, 1:A, hcat([e.x for e in eqs]...), xlabel="state", ylabel="player 1 action", title="equilibrium probabilities")
@@ -434,7 +434,7 @@ using Plots
 
 {{?model=dec}}plt = plot(xlabel="JESP iteration", ylabel="joint value", legend=false)
 {{?model=dec}}for r in runs
-{{?model=dec}}    plot!(plt, 0:length(r.trace)-1, r.trace, marker=:circle)
+{{?model=dec}}     plot!(plt, 0:length(r.trace)-1, r.trace, marker=:circle)
 {{?model=dec}}end
 {{?model=dec}}plt
 {{?model=sg}}plot(max.(sh.trace, 1e-16), yscale=:log10, xlabel="iteration", ylabel="max change in V", legend=false)
@@ -450,9 +450,9 @@ code = '''
 {{?model=dec}}(joint_value = best.value, best_response_agent1 = br1, best_response_agent2 = br2,
 {{?model=dec}} is_equilibrium = max(br1, br2) <= best.value + 1e-9)
 {{?model=sg}}map(1:S) do s
-{{?model=sg}}    G = stage(s, sh.V); x, y = eqs[s].x, eqs[s].y
-{{?model=sg}}    v = dot(x, G * y)
-{{?model=sg}}    (state = s, gain_player1 = maximum(G * y) - v, gain_player2 = v - minimum(transpose(G) * x))
+{{?model=sg}}     G = stage(s, sh.V); x, y = eqs[s].x, eqs[s].y
+{{?model=sg}}     v = dot(x, G * y)
+{{?model=sg}}     (state = s, gain_player1 = maximum(G * y) - v, gain_player2 = v - minimum(transpose(G) * x))
 {{?model=sg}}end
 '''
 
@@ -471,13 +471,13 @@ code = '''
 {{?model=sg}}Random.seed!(2)
 {{?model=sg}}draw(p) = something(findfirst(cumsum(p) .>= rand()), length(p))
 {{?model=sg}}function play(s, stages)  # discounted payoff to player 1 when both follow the equilibrium
-{{?model=sg}}    total = 0.0
-{{?model=sg}}    for t in 0:stages-1
-{{?model=sg}}        a1, a2 = draw(eqs[s].x), draw(eqs[s].y)
-{{?model=sg}}        total += gamma^t * Rw[s][a1, a2]
-{{?model=sg}}        s = draw(P[s][a1, a2, :])
-{{?model=sg}}    end
-{{?model=sg}}    total
+{{?model=sg}}     total = 0.0
+{{?model=sg}}     for t in 0:stages-1
+{{?model=sg}}         a1, a2 = draw(eqs[s].x), draw(eqs[s].y)
+{{?model=sg}}         total += gamma^t * Rw[s][a1, a2]
+{{?model=sg}}         s = draw(P[s][a1, a2, :])
+{{?model=sg}}     end
+{{?model=sg}}     total
 {{?model=sg}}end
 {{?model=sg}}H = gamma < 1 ? ceil(Int, log(1e-6) / log(max(gamma, 1e-12))) : 200  # stages until gamma^t falls below 1e-6, so the truncation leaves out almost nothing
 {{?model=sg}}rets = [play(1, H) for k in 1:2000]
@@ -490,19 +490,19 @@ label = "Value of Communication / Discount Sensitivity"
 desc = "Dec-POMDP: value if the agents shared their observations (centralised POMDP) or saw the tiger (MDP). Stochastic game: equilibrium value as the discount changes"
 code = '''
 {{?model=dec}}function central_value(b, t)  # both agents' observations shared: a POMDP over joint actions
-{{?model=dec}}    best_v = -Inf
-{{?model=dec}}    for a1 in 1:NA, a2 in 1:NA
-{{?model=dec}}        v = sum(b[s] * reward(s, a1, a2) for s in 1:NS)
-{{?model=dec}}        if t < T
-{{?model=dec}}            for o1 in 1:NO, o2 in 1:NO
-{{?model=dec}}                bn = [sum(b[s] * trans(s2, s, a1, a2) for s in 1:NS) * obs(o1, o2, s2, a1, a2) for s2 in 1:NS]
-{{?model=dec}}                po = sum(bn)
-{{?model=dec}}                po > 0 && (v += po * central_value(bn ./ po, t + 1))
-{{?model=dec}}            end
-{{?model=dec}}        end
-{{?model=dec}}        best_v = max(best_v, v)
-{{?model=dec}}    end
-{{?model=dec}}    best_v
+{{?model=dec}}     best_v = -Inf
+{{?model=dec}}     for a1 in 1:NA, a2 in 1:NA
+{{?model=dec}}         v = sum(b[s] * reward(s, a1, a2) for s in 1:NS)
+{{?model=dec}}         if t < T
+{{?model=dec}}             for o1 in 1:NO, o2 in 1:NO
+{{?model=dec}}                 bn = [sum(b[s] * trans(s2, s, a1, a2) for s in 1:NS) * obs(o1, o2, s2, a1, a2) for s2 in 1:NS]
+{{?model=dec}}                 po = sum(bn)
+{{?model=dec}}                 po > 0 && (v += po * central_value(bn ./ po, t + 1))
+{{?model=dec}}             end
+{{?model=dec}}         end
+{{?model=dec}}         best_v = max(best_v, v)
+{{?model=dec}}     end
+{{?model=dec}}     best_v
 {{?model=dec}}end
 {{?model=dec}}central = T <= 5 ? central_value(b0, 1) : missing
 {{?model=dec}}(decentralised = best.value, centralised_pomdp = central, fully_observed = 20.0 * T,
@@ -524,8 +524,8 @@ code = '''
 {{?model=dec}}(horizon = H, exhaustive_optimum = maximum(best_response(2, p1; H).value for p1 in pols),
 {{?model=dec}} jesp_best = maximum(jesp(k; H).value for k in 1:restarts), trees_enumerated = length(pols))
 {{?model=sg}}map(1:S) do s
-{{?model=sg}}    G = stage(s, sh.V)
-{{?model=sg}}    (state = s, pure_maximin = maximum(minimum(G, dims=2)), mixed_value = eqs[s].value, pure_minimax = minimum(maximum(G, dims=1)))
+{{?model=sg}}     G = stage(s, sh.V)
+{{?model=sg}}     (state = s, pure_maximin = maximum(minimum(G, dims=2)), mixed_value = eqs[s].value, pure_minimax = minimum(maximum(G, dims=1)))
 {{?model=sg}}end
 '''
 
@@ -535,14 +535,14 @@ label = "Against Baselines"
 desc = "Dec-POMDP: JESP against always listening, listening then opening by majority, and random trees. Stochastic game: a myopic player 1 (ignores the future) against the equilibrium player 2"
 code = '''
 {{?model=dec}}function listen_then_open(H)  # listen until the last stage, then open the door opposite the majority heard
-{{?model=dec}}    p = fill(LISTEN, nodes(H))
-{{?model=dec}}    H == 1 && return p
-{{?model=dec}}    for nd in 2^(H-1):nodes(H)
-{{?model=dec}}        h = digits(nd - 2^(H-1), base=2, pad=H-1)  # 0 = heard left
-{{?model=dec}}        nl = count(==(0), h); nr = length(h) - nl
-{{?model=dec}}        p[nd] = nl > nr ? OPEN_RIGHT : nr > nl ? OPEN_LEFT : LISTEN
-{{?model=dec}}    end
-{{?model=dec}}    p
+{{?model=dec}}     p = fill(LISTEN, nodes(H))
+{{?model=dec}}     H == 1 && return p
+{{?model=dec}}     for nd in 2^(H-1):nodes(H)
+{{?model=dec}}         h = digits(nd - 2^(H-1), base=2, pad=H-1)  # 0 = heard left
+{{?model=dec}}         nl = count(==(0), h); nr = length(h) - nl
+{{?model=dec}}         p[nd] = nl > nr ? OPEN_RIGHT : nr > nl ? OPEN_LEFT : LISTEN
+{{?model=dec}}     end
+{{?model=dec}}     p
 {{?model=dec}}end
 {{?model=dec}}lto = listen_then_open(T)
 {{?model=dec}}Random.seed!(3)
@@ -579,7 +579,7 @@ code = '''
 {{?model=dec}} tiger_met_per_episode = per(st -> st.reward <= -50), safe_door_per_episode = per(st -> st.reward in (9.0, 20.0)),
 {{?model=dec}} mean_total_reward = sum(st.reward for st in steps) / 5000)
 {{?model=sg}}map(1:S) do s
-{{?model=sg}}    immediate = dot(eqs[s].x, Rw[s] * eqs[s].y)
-{{?model=sg}}    (state = s, value = eqs[s].value, immediate_payoff = immediate, continuation = eqs[s].value - immediate)
+{{?model=sg}}     immediate = dot(eqs[s].x, Rw[s] * eqs[s].y)
+{{?model=sg}}     (state = s, value = eqs[s].value, immediate_payoff = immediate, continuation = eqs[s].value - immediate)
 {{?model=sg}}end
 '''

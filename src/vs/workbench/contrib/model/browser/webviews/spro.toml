@@ -406,8 +406,8 @@ using Plots
 {{?model=sddp}}orders = [r[t][:ordered].out for t in 1:T, r in sims[1:30]]
 {{?model=sddp}}stock = [r[t][:stock].out for t in 2:T+1, r in sims[1:30]]
 {{?model=ms|sddp}}plot(plot(0:T-1, orders, label=false, alpha=0.5, marker=:o, xlabel="Period", ylabel="Order", title="Orders"),
-{{?model=ms|sddp}}    plot(1:T, stock, label=false, alpha=0.5, marker=:o, xlabel="Period", ylabel="Stock after sales", title="Stock"),
-{{?model=ms|sddp}}    layout=(1, 2), size=(900, 350))
+{{?model=ms|sddp}}     plot(1:T, stock, label=false, alpha=0.5, marker=:o, xlabel="Period", ylabel="Stock after sales", title="Stock"),
+{{?model=ms|sddp}}     layout=(1, 2), size=(900, 350))
 '''
 
 [[actionGroups]]
@@ -440,9 +440,9 @@ using Plots
 {{?model=ts|ms}}obj, first_order = [r.obj for r in res], [r.x0 for r in res]
 {{?model=sddp}}counts = [3, 5, 10, 20, 50]
 {{?model=sddp}}res = map(counts) do n
-{{?model=sddp}}    m = build_sddp(sample_demand(n))
-{{?model=sddp}}    SDDP.train(m; iteration_limit = min(iters, 50), print_level = 0)
-{{?model=sddp}}    (SDDP.calculate_bound(m), SDDP.simulate(m, 1, [:ordered])[1][1][:ordered].out)
+{{?model=sddp}}     m = build_sddp(sample_demand(n))
+{{?model=sddp}}     SDDP.train(m; iteration_limit = min(iters, 50), print_level = 0)
+{{?model=sddp}}     (SDDP.calculate_bound(m), SDDP.simulate(m, 1, [:ordered])[1][1][:ordered].out)
 {{?model=sddp}}end
 {{?model=sddp}}obj, first_order = first.(res), last.(res)
 plot(plot(counts, obj, marker=:o, xscale=:log10, xlabel="Scenarios per period", ylabel="Expected cost", legend=false),
@@ -464,7 +464,7 @@ using Plots
 {{?model=ts|ms}}pc = path_costs(fresh)
 {{?model=sddp}}fresh = sample_demand(S; seed=99)
 {{?model=sddp}}scheme = SDDP.OutOfSampleMonteCarlo(sd; use_insample_transition = true) do node
-{{?model=sddp}}    node == 1 ? [SDDP.Noise(nothing, 1.0)] : [SDDP.Noise(w, 1 / S) for w in fresh]
+{{?model=sddp}}     node == 1 ? [SDDP.Noise(nothing, 1.0)] : [SDDP.Noise(w, 1 / S) for w in fresh]
 {{?model=sddp}}end
 {{?model=sddp}}pc = sim_cost.(SDDP.simulate(sd, 500; sampling_scheme = scheme))
 println("Mean ", round(mean(pc), digits=2), "   std ", round(std(pc), digits=2), "   95% quantile ", round(quantile(pc, 0.95), digits=2))

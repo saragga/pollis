@@ -1,0 +1,67 @@
+{
+	"name": "fortran",
+	"displayName": "%displayName%",
+	"description": "%description%",
+	"version": "10.0.0",
+	"publisher": "vscode",
+	"license": "MIT",
+	"engines": {
+		"vscode": "*"
+	},
+	"categories": [
+		"Programming Languages"
+	],
+	"contributes": {
+		"languages": [
+			{
+				"id": "FortranFreeForm",
+				"aliases": [
+					"Fortran",
+					"fortran"
+				],
+				"extensions": [
+					".f90",
+					".f95",
+					".f03",
+					".f08",
+					".f18",
+					".F90",
+					".F95",
+					".F03",
+					".F08",
+					".F18"
+				],
+				"configuration": "./language-configuration.json"
+			},
+			{
+				"id": "FortranFixedForm",
+				"aliases": [
+					"Fortran, Fixed Form"
+				],
+				"extensions": [
+					".f",
+					".for",
+					".ftn",
+					".f77",
+					".F",
+					".FOR",
+					".FTN",
+					".F77"
+				],
+				"configuration": "./language-configuration-fixed.json"
+			}
+		],
+		"grammars": [
+			{
+				"language": "FortranFreeForm",
+				"scopeName": "source.fortran.free",
+				"path": "./syntaxes/fortran-free.tmLanguage.json"
+			},
+			{
+				"language": "FortranFixedForm",
+				"scopeName": "source.fortran.fixed",
+				"path": "./syntaxes/fortran-fixed.tmLanguage.json"
+			}
+		]
+	}
+}

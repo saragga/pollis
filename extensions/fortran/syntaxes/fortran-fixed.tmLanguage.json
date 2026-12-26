@@ -1,0 +1,114 @@
+{
+	"name": "Fortran (Fixed Form)",
+	"scopeName": "source.fortran.fixed",
+	"patterns": [
+		{
+			"name": "keyword.control.directive.openmp.fortran.fixed",
+			"match": "(?i)^[c!*]\\$(omp|acc)\\b.*$"
+		},
+		{
+			"name": "comment.line.column.fortran.fixed",
+			"match": "^[cC*!dD].*$"
+		},
+		{
+			"name": "comment.line.sequence.fortran.fixed",
+			"match": "(?<=^.{72}).+$"
+		},
+		{
+			"name": "entity.name.label.fortran.fixed",
+			"match": "^[ \\d]{0,4}\\d(?=[ \\d]*\\s)"
+		},
+		{
+			"name": "keyword.operator.continuation.fortran.fixed",
+			"match": "(?<=^ {5})[^ 0]"
+		},
+		{
+			"name": "string.unquoted.hollerith.fortran.fixed",
+			"match": "(?i)(?<![\\w.])(?:60h.{60}|59h.{59}|58h.{58}|57h.{57}|56h.{56}|55h.{55}|54h.{54}|53h.{53}|52h.{52}|51h.{51}|50h.{50}|49h.{49}|48h.{48}|47h.{47}|46h.{46}|45h.{45}|44h.{44}|43h.{43}|42h.{42}|41h.{41}|40h.{40}|39h.{39}|38h.{38}|37h.{37}|36h.{36}|35h.{35}|34h.{34}|33h.{33}|32h.{32}|31h.{31}|30h.{30}|29h.{29}|28h.{28}|27h.{27}|26h.{26}|25h.{25}|24h.{24}|23h.{23}|22h.{22}|21h.{21}|20h.{20}|19h.{19}|18h.{18}|17h.{17}|16h.{16}|15h.{15}|14h.{14}|13h.{13}|12h.{12}|11h.{11}|10h.{10}|9h.{9}|8h.{8}|7h.{7}|6h.{6}|5h.{5}|4h.{4}|3h.{3}|2h.{2}|1h.{1})"
+		},
+		{
+			"name": "comment.line.exclamation.fortran.fixed",
+			"match": "!.*$"
+		},
+		{
+			"name": "string.quoted.double.fortran.fixed",
+			"begin": "\"",
+			"end": "\"(?!\")|$",
+			"patterns": [
+				{
+					"name": "constant.character.escape.fortran.fixed",
+					"match": "\"\""
+				}
+			]
+		},
+		{
+			"name": "string.quoted.single.fortran.fixed",
+			"begin": "'",
+			"end": "'(?!')|$",
+			"patterns": [
+				{
+					"name": "constant.character.escape.fortran.fixed",
+					"match": "''"
+				}
+			]
+		},
+		{
+			"name": "constant.language.logical.fortran.fixed",
+			"match": "(?i)\\.(true|false)\\."
+		},
+		{
+			"name": "keyword.operator.word.fortran.fixed",
+			"match": "(?i)\\.(and|or|not|eqv|neqv|eq|ne|lt|le|gt|ge|[a-z]+)\\."
+		},
+		{
+			"name": "constant.numeric.fortran.fixed",
+			"match": "(?i)(?<![\\w.])(?:\\d+\\.(?![a-z]{2,}\\.)\\d*|\\.\\d+|\\d+)(?:[ed][+-]?\\d+)?(?:_\\w+)?"
+		},
+		{
+			"match": "(?i)\\b(program|module|submodule|subroutine|function)\\s+(?!procedure\\b)([a-z]\\w*)",
+			"captures": {
+				"1": {
+					"name": "keyword.control.fortran.fixed"
+				},
+				"2": {
+					"name": "entity.name.function.fortran.fixed"
+				}
+			}
+		},
+		{
+			"match": "(?i)\\b(call)\\s+([a-z]\\w*)",
+			"captures": {
+				"1": {
+					"name": "keyword.control.fortran.fixed"
+				},
+				"2": {
+					"name": "entity.name.function.fortran.fixed"
+				}
+			}
+		},
+		{
+			"name": "storage.type.fortran.fixed",
+			"match": "(?i)\\b(integer|real|double\\s*precision|complex|logical|character|type|end\\s*type|class|enum|enumerator|end\\s*enum)\\b(?!\\s*=[^=])"
+		},
+		{
+			"name": "storage.modifier.fortran.fixed",
+			"match": "(?i)\\b(implicit|none|parameter|dimension|allocatable|pointer|target|optional|intent|inout|in|out|save|data|common|equivalence|external|intrinsic|public|private|protected|sequence|value|volatile|asynchronous|contiguous|codimension|abstract|extends|deferred|final|generic|non_overridable|nopass|pass|recursive|pure|elemental|impure|namelist)\\b(?=\\s*(?:[,()/:!&]|$|[a-zA-Z]))"
+		},
+		{
+			"name": "support.function.io.fortran.fixed",
+			"match": "(?i)\\b(print|write|read|open|close|inquire|rewind|backspace|endfile|flush|format)\\b(?=\\s*(?:[(*'\\\",]|\\d|$))"
+		},
+		{
+			"name": "support.function.fortran.fixed",
+			"match": "(?i)\\b(abs|achar|acos|acosh|adjustl|adjustr|aimag|aint|all|allocated|anint|any|asin|asinh|associated|atan|atan2|atanh|bessel_j0|bessel_j1|ceiling|char|cmplx|conjg|cos|cosh|count|cpu_time|cshift|date_and_time|dble|digits|dim|dot_product|epsilon|erf|erfc|exp|findloc|float|floor|fraction|gamma|get_command_argument|huge|iachar|iand|ichar|ieor|index|int|ior|ishft|kind|lbound|len|len_trim|log|log10|log_gamma|matmul|max|maxloc|maxval|merge|min|minloc|minval|mod|modulo|move_alloc|nint|norm2|not|pack|precision|present|product|random_number|random_seed|range|repeat|reshape|scan|selected_int_kind|selected_real_kind|shape|sign|sin|sinh|size|spread|sqrt|sum|system_clock|tan|tanh|tiny|transfer|transpose|trim|ubound|unpack|verify)\\b(?=\\s*\\()"
+		},
+		{
+			"name": "keyword.control.fortran.fixed",
+			"match": "(?i)\\b(program|end\\s*program|module|submodule|end\\s*module|end\\s*submodule|subroutine|end\\s*subroutine|function|end\\s*function|procedure|end\\s*procedure|contains|interface|end\\s*interface|use|only|import|result|bind|block\\s*data|entry|if|then|else|else\\s*if|end\\s*if|do|end\\s*do|while|concurrent|select\\s*case|select\\s*type|select\\s*rank|case|default|end\\s*select|where|elsewhere|end\\s*where|forall|end\\s*forall|associate|end\\s*associate|block|end\\s*block|critical|end\\s*critical|exit|cycle|continue|go\\s*to|assign|call|return|stop|error\\s+stop|pause|allocate|deallocate|nullify|end)\\b(?!\\s*=[^=])"
+		},
+		{
+			"name": "keyword.operator.fortran.fixed",
+			"match": "\\*\\*|==|/=|<=|>=|=>|//|[-+*/<>=%]"
+		}
+	]
+}

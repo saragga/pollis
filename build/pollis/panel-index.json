@@ -54,6 +54,7 @@
 			"menubarGBOSubmenu",
 			"menubarGFOSubmenu",
 			"menubarGOSubmenu",
+			"menubarHistoricalLanguagesMenu",
 			"menubarKnowledgeMenu",
 			"menubarLMSubmenu",
 			"menubarLifeSciencesSubmenu",
@@ -4217,6 +4218,34 @@
 				"Optimisers.jl",
 				"Optimization.jl"
 			]
+		},
+		{
+			"id": "fortran",
+			"source": "pollis",
+			"commands": [
+				{
+					"id": "pollis.historicalLanguages.fortran",
+					"menuTitles": [
+						"Fortran..."
+					]
+				}
+			],
+			"portable": false,
+			"reason": "src/vs/workbench/contrib/model/browser/webviews/fortran.template.ts does not call buildScaffoldHtml"
+		},
+		{
+			"id": "fortress",
+			"source": "pollis",
+			"commands": [
+				{
+					"id": "pollis.historicalLanguages.fortress",
+					"menuTitles": [
+						"Fortress..."
+					]
+				}
+			],
+			"portable": false,
+			"reason": "src/vs/workbench/contrib/model/browser/webviews/fortress.template.ts does not call buildScaffoldHtml"
 		},
 		{
 			"id": "fred",

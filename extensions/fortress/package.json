@@ -1,0 +1,109 @@
+{
+	"name": "fortress",
+	"displayName": "%displayName%",
+	"description": "%description%",
+	"version": "10.0.0",
+	"publisher": "vscode",
+	"license": "MIT",
+	"engines": {
+		"vscode": "^1.5.0"
+	},
+	"categories": [
+		"Programming Languages",
+		"Debuggers"
+	],
+	"capabilities": {
+		"virtualWorkspaces": false,
+		"untrustedWorkspaces": {
+			"supported": true
+		}
+	},
+	"activationEvents": [
+		"onDebugResolve:fortress"
+	],
+	"main": "./out/extension",
+	"scripts": {
+		"compile": "gulp compile-extension:fortress",
+		"watch": "gulp watch-extension:fortress"
+	},
+	"contributes": {
+		"languages": [
+			{
+				"id": "fortress",
+				"aliases": [
+					"Fortress",
+					"fortress"
+				],
+				"extensions": [
+					".fss"
+				],
+				"configuration": "./language-configuration.json"
+			}
+		],
+		"grammars": [
+			{
+				"language": "fortress",
+				"scopeName": "source.fortress",
+				"path": "./syntaxes/fortress.tmLanguage.json"
+			}
+		],
+		"breakpoints": [
+			{
+				"language": "fortress"
+			}
+		],
+		"commands": [
+			{
+				"command": "fortress.debugProgram",
+				"title": "%debugProgram%",
+				"category": "Fortress",
+				"icon": "$(debug-alt)"
+			}
+		],
+		"menus": {
+			"editor/title/run": [
+				{
+					"command": "fortress.debugProgram",
+					"when": "resourceLangId == fortress && !isInDiffEditor"
+				}
+			]
+		},
+		"debuggers": [
+			{
+				"type": "fortress",
+				"label": "Fortress",
+				"languages": [
+					"fortress"
+				],
+				"configurationAttributes": {
+					"launch": {
+						"required": [
+							"program"
+						],
+						"properties": {
+							"program": {
+								"type": "string",
+								"description": "%launch.program%",
+								"default": "${file}"
+							},
+							"stopOnEntry": {
+								"type": "boolean",
+								"description": "%launch.stopOnEntry%",
+								"default": false
+							}
+						}
+					}
+				},
+				"initialConfigurations": [
+					{
+						"type": "fortress",
+						"request": "launch",
+						"name": "Fortress",
+						"program": "${file}",
+						"stopOnEntry": true
+					}
+				]
+			}
+		]
+	}
+}

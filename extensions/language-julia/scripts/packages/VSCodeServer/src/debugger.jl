@@ -68,15 +68,27 @@ function get_obj_by_accessor(accessor, super = nothing)
     return nothing
 end
 
+# POLLIS: `@enter inside=SomeModule command` also steps into the functions of SomeModule, for this run only: by default
+# the debugger steps into those of Main and runs all others compiled.
+macro enter(inside, command)
+    Meta.isexpr(inside, :(=), 2) && inside.args[1] === :inside ||
+        error("@enter takes the module to step into as inside=SomeModule, before the call to debug.")
+    return enter_command(command, :([string($(esc(inside.args[2])))]), __source__)
+end
+
 macro enter(command)
+    return enter_command(command, :(String[]), __source__)
+end
+
+function enter_command(command, inside, source)
     remove_lln!(command)
     quote
         let
-            JSONRPC.send_notification(conn_endpoint[], "debugger/attach", (pipename=DEBUG_PIPENAME[], stopOnEntry=true))
+            JSONRPC.send_notification(conn_endpoint[], "debugger/attach", (pipename=DEBUG_PIPENAME[], stopOnEntry=true, inside=$inside))
 
             debug_session = wait_for_debug_session()
 
-            DebugAdapter.debug_code(debug_session, Main, $(string(command)), $(string(__source__.file)))
+            DebugAdapter.debug_code(debug_session, Main, $(string(command)), $(string(source.file)))
 
             DebugAdapter.terminate(debug_session)
 

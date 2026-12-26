@@ -449,11 +449,11 @@ desc = "Regularisation and penalty: objective and complementarity violation as t
 code = '''
 using Plots
 {{?model=reg}}plot(plot([p.t for p in sol.path], [p.F for p in sol.path], marker=:o, xscale=:log10, xflip=true, xlabel="t", ylabel="Objective", legend=false),
-{{?model=reg}}    plot([p.t for p in sol.path], max.([p.compl for p in sol.path], 1e-16), marker=:o, xscale=:log10, yscale=:log10, xflip=true, xlabel="t", ylabel="max |y_i f_i|", legend=false),
-{{?model=reg}}    layout=(1, 2), size=(900, 350))
+{{?model=reg}}     plot([p.t for p in sol.path], max.([p.compl for p in sol.path], 1e-16), marker=:o, xscale=:log10, yscale=:log10, xflip=true, xlabel="t", ylabel="max |y_i f_i|", legend=false),
+{{?model=reg}}     layout=(1, 2), size=(900, 350))
 {{?model=pen}}plot(plot([p.mu for p in sol.path], [p.F for p in sol.path], marker=:o, xscale=:log10, xlabel="mu", ylabel="Objective", legend=false),
-{{?model=pen}}    plot([p.mu for p in sol.path], max.([p.compl for p in sol.path], 1e-16), marker=:o, xscale=:log10, yscale=:log10, xlabel="mu", ylabel="max |y_i f_i|", legend=false),
-{{?model=pen}}    layout=(1, 2), size=(900, 350))
+{{?model=pen}}     plot([p.mu for p in sol.path], max.([p.compl for p in sol.path], 1e-16), marker=:o, xscale=:log10, yscale=:log10, xlabel="mu", ylabel="max |y_i f_i|", legend=false),
+{{?model=pen}}     layout=(1, 2), size=(900, 350))
 {{?model=imp}}xs = range(xlo, xhi, length=npts)
 {{?model=imp}}plot(xs, [begin r = equilibrium(xv); r.ok ? F(xv, r.y) : NaN end for xv in xs], marker=:circle, ms=2, xlabel="x", ylabel="F(x, y*(x))", legend=false, title="Grid evaluations")
 '''

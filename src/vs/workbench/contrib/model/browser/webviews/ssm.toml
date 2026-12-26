@@ -620,7 +620,7 @@ using LowLevelParticleFilters, Distributions, Plots, Statistics  # filters + MvN
 {{?model=kf}} filters = (KF = kf, EKF = ExtendedKalmanFilter(lin_dyn, lin_meas, Q, R, x0; nu), UKF = UnscentedKalmanFilter(lin_dyn, lin_meas, Q, R, x0; nu, ny))  # on a linear model all three are exact
 {{?model=pf}} Q, R = cov(noise_dist), cov(meas_dist)  # the particle filter's noise covariances
 {{?model!=kf}} filters = (EKF = ExtendedKalmanFilter(dynamics, measurement, Q, R, x0; nu), UKF = UnscentedKalmanFilter(dynamics, measurement, Q, R, x0; nu, ny),
-{{?model!=kf}}            PF = ParticleFilter(1000, dynamics, measurement, MvNormal(zeros(nx), Q), MvNormal(zeros(ny), R), x0))  # the same model, three filters
+{{?model!=kf}}             PF = ParticleFilter(1000, dynamics, measurement, MvNormal(zeros(nx), Q), MvNormal(zeros(ny), R), x0))  # the same model, three filters
 sols = map(f -> forward_trajectory(f, obs.u, obs.y), filters)
 x1(s) = hasproperty(s, :xt) ? [x[1] for x in s.xt] : mean_trajectory(s)[:, 1]  # filtered estimate of the first state
 

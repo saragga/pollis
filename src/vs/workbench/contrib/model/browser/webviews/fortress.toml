@@ -1,0 +1,243 @@
+# Fortress Webview Configuration
+# A Time Arrow panel of Compose > Historical Languages, in seven steps: install Fortress, with the Java it runs on, choose a program,
+# run it in the Julia REPL, compare its interpreter with one of Julia, step through the program in the debugger (extensions/fortress),
+# step inside an interpreter of Julia, and, when no longer wanted, uninstall Fortress. `pageCommand` is the command that opens it. The build script generates:
+# - src/vs/workbench/contrib/model/browser/webviews/fortress.data.ts
+# Run: npm run gulp compile-toml
+
+[meta]
+title = "Fortress"
+viewType = "pollis.fortress"
+pageCommand = "pollis.historicalLanguages.fortress"
+style = "timeArrow"
+intro = "Fortress is a language for scientific computing developed by Sun Microsystems, then Oracle, until 2012, whose programs look like mathematics and whose loops run in parallel by default. Pollis builds it from its own source code, and runs its programs with its interpreter, as its compiler takes only part of the language. A step first runs the steps before it that have not run in the Julia REPL as they are now."
+
+[[packages]]
+name = "HistoricalLanguages.jl"
+github = "https://github.com/Trumpingtons/HistoricalLanguages.jl"
+
+[[packages]]
+name = "JuliaInterpreter.jl"
+github = "https://github.com/JuliaDebug/JuliaInterpreter.jl"
+
+[[wikis]]
+name = "Overview"
+file = "fortress/overview.md"
+bundled = true
+description = "What Fortress was, what its steps do, and what of Fortress runs today"
+
+[[wikis]]
+name = "Factsheet"
+file = "fortress/factsheet.md"
+bundled = true
+description = "Steps, programs, files, downloads and settings at a glance"
+
+[[wikis]]
+separator = true
+label = "Languages"
+
+[[wikis]]
+name = "The Fortress Language"
+file = "fortress/fortress-language.md"
+bundled = true
+description = "How Fortress is written: components, juxtaposition, parallel loops, atomic expressions, types and mathematical symbols typed on a keyboard"
+
+[[references]]
+separator = true
+label = "Fortress"
+
+[[references]]
+key = "ACHLMRST2008a"
+
+[[references]]
+key = "SACFLMR2011a"
+
+[[references]]
+separator = true
+label = "Original Papers"
+
+[[references]]
+key = "HS1952a"
+
+[[steps]]
+id = "install"
+title = "Install Fortress"
+intro = "Downloads Java 11, from Eclipse Temurin, Apache Ant, and the source code of Fortress, from GitHub, then builds Fortress, which takes about half a minute after the downloads. Everything goes in the folder `~/.pollis/fortress`, about 500 MB, and nothing outside it changes: a Java already on the computer is neither used nor touched. What is installed already is not downloaded again."
+code = '''
+Pollis.packages("HistoricalLanguages")  # installs the package if this Julia does not have it
+using HistoricalLanguages
+install_fortress()
+'''
+
+[[steps]]
+id = "choose"
+title = "Choose a Program"
+intro = "Copies a program to a folder of yours and opens it in the editor, where you can read it, change it and save it before you run it: a program already there is kept as you left it. To have the original back, delete your copy and run the step again. A file of Fortress ends in `.fss` and holds one component, named as the file."
+tableAfter = "program"
+tableColumns = ["Program", "What It Shows"]
+code = '''
+using InteractiveUtils
+{{?program!=own}} program_file = copy_program("{{program}}.fss", raw"{{folder}}")
+{{?program=own}} program_file = own_program(raw"{{ownFile}}")
+edit(program_file)  # opens it in the editor
+'''
+
+[[steps.inputs]]
+id = "program"
+label = "Program"
+kind = "select"
+tooltip = "Five programs that come with Fortress, one written for Pollis, or a file of your own."
+default = "hello"
+
+[[steps.inputs.options]]
+value = "hello"
+label = "Hello, World"
+
+[[steps.inputs.options]]
+value = "buffons"
+label = "Buffon's Needle"
+
+[[steps.inputs.options]]
+value = "sudoku"
+label = "Sudoku"
+
+[[steps.inputs.options]]
+value = "tictactoe"
+label = "Tic-Tac-Toe"
+
+[[steps.inputs.options]]
+value = "conjGrad"
+label = "Conjugate Gradient, by Sun"
+
+[[steps.inputs.options]]
+value = "preconditioned"
+label = "Conjugate Gradient, Preconditioned"
+
+[[steps.inputs.options]]
+value = "own"
+label = "A File of Your Own"
+
+[[steps.inputs]]
+id = "ownFile"
+label = "Your File"
+tooltip = "A program of Fortress, a file that ends in .fss. The grey name in the box is only an example."
+default = ""
+placeholder = "my_program.fss"
+fileTypes = ["fss"]
+when = "program=own"
+
+[[steps.inputs]]
+id = "folder"
+label = "Folder"
+tooltip = "Where the programs are copied: programs/fortress of the open Pollis Cabinet, otherwise in Pollis's own folder."
+default = "~/.pollis/programs/fortress"
+folder = "programs/fortress"
+newRow = true
+when = "program!=own"
+
+[[steps.tableRows]]
+cells = ["Hello, World", "The smallest program: a component that exports `Executable` and defines `run`."]
+
+[[steps.tableRows]]
+cells = ["Buffon's Needle", "An estimate of pi from 3,000 random throws of a needle, in a parallel loop whose counts are kept by `atomic`."]
+
+[[steps.tableRows]]
+cells = ["Sudoku", "A puzzle solved by ruling out candidates in parallel, on a board that is an array of sets."]
+
+[[steps.tableRows]]
+cells = ["Tic-Tac-Toe", "A game against the computer, played in the Julia REPL: type the number of a square, then Enter. It reads the keyboard in a way that Windows does not have, so it runs on macOS and Linux only."]
+
+[[steps.tableRows]]
+cells = ["Conjugate Gradient, by Sun", "Linear systems with random sparse matrices, solved in 25 steps whatever the error left. For many of these matrices 25 steps are too few, so the errors it prints can be large."]
+
+[[steps.tableRows]]
+cells = ["Conjugate Gradient, Preconditioned", "The same kind of systems, solved with and without a Jacobi preconditioner, each until its error is small, with the steps each took."]
+
+[[steps]]
+id = "run"
+title = "Run"
+intro = "Runs the program with the interpreter of Fortress, a program of its own beside Julia, and shows what it prints in the Julia REPL. Loops, tuples and the arguments of a function run in parallel on the threads chosen, so a program can print its lines in another order each time."
+code = '''
+fortress(program_file; threads = {{threads}})
+'''
+
+[[steps.inputs]]
+id = "threads"
+label = "Threads"
+kind = "number"
+min = 1
+max = 64
+increment = 1
+default = "4"
+tooltip = "How many threads Fortress runs the parallel parts of the program on."
+
+[[steps]]
+id = "compare"
+title = "Compare with a Julia Interpreter"
+optional = true
+optionalNote = "Optional: no other step needs it."
+runFirst = false
+needs = ["install"]
+intro = "Times Buffon's needle, 30,000 throws, in the interpreter of Fortress, in `JuliaInterpreter.jl`, the interpreter of Julia's debugger, and in Julia compiled, as it usually runs. Each takes the median of ten runs on one thread: `JuliaInterpreter.jl` keeps its working memory in one place that threads cannot share safely, so Fortress is given one thread too."
+code = '''
+compare_fortress();
+'''
+
+[[steps.sections]]
+heading = "What Is Interpreted"
+items = ["In Julia, only the lines of the program. The functions of the standard library they call, such as `rand`, `sqrt` and `floor`, are compiled already, and are called as they are.", "In Fortress, the lines of the program and much of the library too: `random` and the arithmetic of numbers are ready-made Java, but loops, ranges, `MIN` and `MAX` are themselves written in Fortress, and interpreted."]
+
+[[steps]]
+id = "debug"
+title = "Step Through the Program"
+optional = true
+optionalNote = "Optional: no other step needs it."
+runFirst = false
+needs = []
+intro = "Runs a program in the debugger of Pollis, a line of Fortress at a time: the one of Step 2, or another, open in any tab. Press the button here, or the one above the program, at the right of its tab. It needs Fortress installed, by Step 1."
+
+[[steps.buttons]]
+label = "Step Through the Program"
+command = "fortress.debugProgram"
+tooltip = "Start the program of Fortress open in the editor in the debugger. It can be in another tab."
+
+[[steps.sections]]
+heading = "In the Debugger"
+items = ["Click to the left of a line number to stop there, before or while the program runs. A program with no such breakpoint stops at its first line.", "Step Over (F10) goes to the next line, Step Into (F11) into a function of the program or the body of a loop, Step Out (Shift+F11) back to the line that called it, and Continue (F5) to the next breakpoint.", "Run and Debug shows the variables at that line, with the fields of objects and the elements of arrays, and the calls that led there. What the program prints is in the Debug Console."]
+
+[[steps.sections]]
+heading = "What It Leaves Out"
+items = ["The library of Fortress runs without stopping: `random`, `SQRT` and the arithmetic of numbers are ready-made Java, with no lines of Fortress to show.", "The program runs on one thread, so that a parallel loop can be followed, one turn after another.", "Tic-Tac-Toe reads the keyboard, which it cannot do in the debugger: run it in Step 3."]
+
+[[steps]]
+id = "insideJulia"
+title = "Inside the Julia Interpreter"
+optional = true
+optionalNote = "Optional: no other step needs it."
+runFirst = false
+needs = []
+intro = "Runs a short function, `quarter_circle`, the share of random points of a square that fall in a quarter of a circle, with `JuliaInterpreter.jl` in the debugger of Pollis, which steps here into the interpreter's own code. Pollis's debugger is built on a copy of the same package: one interpreter of Julia looks at another. The Julia REPL is busy until the function ends or the debugger is stopped."
+code = '''
+Pollis.packages("HistoricalLanguages", "JuliaInterpreter")  # installs those this Julia does not have
+using HistoricalLanguages, JuliaInterpreter
+interpreter, frame = ready_to_interpret(quarter_circle, 3);  # quarter_circle(3): its statements, variables and place
+@enter inside=JuliaInterpreter JuliaInterpreter.finish_and_return!(interpreter, frame)
+'''
+
+[[steps.sections]]
+heading = "Where to Look"
+items = ["Step Into (F11) goes from the call to `finish_and_return!`, then `finish!`, whose loop carries out one statement after another until the function returns.", "Step Into again reaches `step_expr!`, in `interpret.jl`, which carries out one statement: its variable `node` is the statement, and `frame` holds the variables of `quarter_circle`.", "A breakpoint in `step_expr!`, at `if isa(node, Expr)`, makes Continue (F5) go from statement to statement. One line of Julia is several statements, as Julia first rewrites it in simpler ones."]
+
+[[steps]]
+id = "uninstall"
+title = "Uninstall Fortress"
+optional = true
+optionalNote = "Optional: for when you no longer want Fortress on this computer. No other step runs it."
+runFirst = false
+needs = []
+intro = "Deletes the folder `~/.pollis/fortress`, with Java, Ant, Fortress and its debugger, about 500 MB. Your programs, in the folder of Step 2, stay. To use Fortress again, run Step 1."
+code = '''
+Pollis.packages("HistoricalLanguages")  # installs the package if this Julia does not have it
+using HistoricalLanguages
+uninstall_fortress()
+'''

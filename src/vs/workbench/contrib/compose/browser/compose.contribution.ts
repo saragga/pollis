@@ -88,6 +88,8 @@ import { SHAREDLIB_PANEL } from '../../model/browser/commands/sharedLib.command.
 import { COMPILEEXE_PANEL } from '../../model/browser/commands/compileExe.command.js';
 import { COMPILEXLA_PANEL } from '../../model/browser/commands/compileXla.command.js';
 import { DUCKDBFUNCTIONS_PANEL } from '../../model/browser/commands/duckdbFunctions.command.js';
+import { FORTRESS_PANEL } from '../../model/browser/commands/fortress.command.js';
+import { FORTRAN_PANEL } from '../../model/browser/commands/fortran.command.js';
 import { EXCELSETUP_PANEL } from '../../model/browser/commands/excelSetup.command.js';
 import { CALCSETUP_PANEL } from '../../model/browser/commands/calcSetup.command.js';
 import { ODS_PANEL } from '../../model/browser/commands/ods.command.js';
@@ -109,6 +111,7 @@ const GSHEETS_COMMAND_ID = 'pollis.spreadsheets.gsheets';
 const CorrectnessMenu = new MenuId('menubarCorrectnessMenu');
 const ComparisonsMenu = new MenuId('menubarComparisonsMenu');
 const CompileGaloreMenu = new MenuId('menubarCompileGaloreMenu');
+const HistoricalLanguagesMenu = new MenuId('menubarHistoricalLanguagesMenu');
 const ExcelLabMenu = new MenuId('menubarExcelLabMenu');
 const DatabasesLabMenu = new MenuId('menubarDatabasesLabMenu');
 const CollaborationMenu = new MenuId('menubarCollaborationMenu');
@@ -119,7 +122,7 @@ const PdfFilesMenu = new MenuId('menubarPdfFilesMenu');
 // ------------------- COMPOSE ------------------------
 
 // The Compose menu: Coding Agents and Agent Skills (codingAgentPage.ts, pollisAgents.ts), MCP Servers (mcpServersPage.ts), Orchestration, Local AI Models, Knowledge for AI Models, New Panels and Package a Toolbox, Literature (Discover Literature, Import References, Browse References), Article Replication, with the article methods, Prediction Challenges (Manage Challenge Datasets, Score Models, Agents' Forecasting Competition), Workflows, Reports, PDF Files,
-// Correctness Tests, Horse Races, Compile Galore and Collaboration, which combine panels. The Toolbox Panels page (toolboxPanelsPage.ts) opens from
+// Correctness Tests, Horse Races, Compile Galore, Historical Languages and Collaboration, which combine panels. The Toolbox Panels page (toolboxPanelsPage.ts) opens from
 // the Edit button of an installed toolbox in the Extensions pane.
 MenuRegistry.appendMenuItem(MenuId.MenubarMainMenu, {
 	submenu: MenuId.MenubarComposeMenu,
@@ -307,6 +310,13 @@ MenuRegistry.appendMenuItem(MenuId.MenubarComposeMenu, {
 	submenu: CompileGaloreMenu,
 	title: localize('pollisCompileGalore.menu', "Compilation Lab"),
 	order: 3,
+});
+
+MenuRegistry.appendMenuItem(MenuId.MenubarComposeMenu, {
+	group: '5_compose',
+	submenu: HistoricalLanguagesMenu,
+	title: localize('historicalLanguages.menu', "Historical Languages"),
+	order: 4,
 });
 
 // Julia in other programs, below a separator: in the formulas of spreadsheets, and in the SQL of databases
@@ -743,7 +753,7 @@ MenuRegistry.appendMenuItem(ComparisonsMenu, {
 });
 
 // Compilation Lab, in two groups: Compile Julia (1_compile: a shared library, an executable, MLIR and XLA, WebAssembly) and Other
-// Languages (2_languages: Julia mixed with compiled code, Julia translated to Rust, Julia functions in DuckDB).
+// Languages (2_languages: Julia mixed with compiled code, and Julia translated to Rust).
 CommandsRegistry.registerCommand('pollis.compilation.sharedLibrary', (accessor: ServicesAccessor) => openScaffoldWebview(accessor, SHAREDLIB_PANEL));
 CommandsRegistry.registerCommand('pollis.compilation.executable', (accessor: ServicesAccessor) => openScaffoldWebview(accessor, COMPILEEXE_PANEL));
 CommandsRegistry.registerCommand('pollis.compilation.mlirXla', (accessor: ServicesAccessor) => openScaffoldWebview(accessor, COMPILEXLA_PANEL));
@@ -783,6 +793,20 @@ MenuRegistry.appendMenuItem(CompileGaloreMenu, {
 MenuRegistry.appendMenuItem(CompileGaloreMenu, {
 	group: '2_languages',
 	command: { id: TRANSLATE_RUST_COMMAND_ID, title: localize('compilation.translateRust', "Translate Julia to Rust...") },
+	order: 2,
+});
+
+// Historical Languages: Fortress, no longer developed, built from its source code, and Fortran, from 1957 to today, with LFortran
+CommandsRegistry.registerCommand('pollis.historicalLanguages.fortress', (accessor: ServicesAccessor) => openScaffoldWebview(accessor, FORTRESS_PANEL));
+CommandsRegistry.registerCommand('pollis.historicalLanguages.fortran', (accessor: ServicesAccessor) => openScaffoldWebview(accessor, FORTRAN_PANEL));
+
+MenuRegistry.appendMenuItem(HistoricalLanguagesMenu, {
+	command: { id: 'pollis.historicalLanguages.fortran', title: localize('historicalLanguages.fortran', "Fortran...") },
+	order: 1,
+});
+
+MenuRegistry.appendMenuItem(HistoricalLanguagesMenu, {
+	command: { id: 'pollis.historicalLanguages.fortress', title: localize('historicalLanguages.fortress', "Fortress...") },
 	order: 2,
 });
 

@@ -480,12 +480,12 @@ desc = "Rerun with 1, 2, 5, 10 and 20 iterations and compare the final free ener
 code = '''
 {{?model=bp}}println("BP on a tree is exact after one sweep; more iterations change nothing")
 {{?model=vmp}}for k in (1, 2, 5, 10, 20)
-{{?model=vmp}}    r = infer(model = {{vmp-model}}(), data = (y = {{vmp-data}},), constraints = constraints, initialization = init, returnvars = (mu = KeepLast(),), iterations = k, free_energy = true)
-{{?model=vmp}}    println("iterations = ", k, "  E[mu] = ", mean(r.posteriors[:mu]), "  free energy = ", last(r.free_energy))
+{{?model=vmp}}     r = infer(model = {{vmp-model}}(), data = (y = {{vmp-data}},), constraints = constraints, initialization = init, returnvars = (mu = KeepLast(),), iterations = k, free_energy = true)
+{{?model=vmp}}     println("iterations = ", k, "  E[mu] = ", mean(r.posteriors[:mu]), "  free energy = ", last(r.free_energy))
 {{?model=vmp}}end
 {{?model=ep}}for k in (1, 2, 5, 10, 20)
-{{?model=ep}}    r = infer(model = {{ep-model}}(), data = (y = {{ep-data}},), returnvars = (x = KeepLast(),), iterations = k, free_energy = true)
-{{?model=ep}}    println("iterations = ", k, "  E[x_T] = ", mean(r.posteriors[:x][end]), "  free energy = ", last(r.free_energy))
+{{?model=ep}}     r = infer(model = {{ep-model}}(), data = (y = {{ep-data}},), returnvars = (x = KeepLast(),), iterations = k, free_energy = true)
+{{?model=ep}}     println("iterations = ", k, "  E[x_T] = ", mean(r.posteriors[:x][end]), "  free energy = ", last(r.free_energy))
 {{?model=ep}}end
 '''
 

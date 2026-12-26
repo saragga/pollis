@@ -416,7 +416,7 @@ using Plots
 {{?model=smdp}}scatter(0:S, act.(0:S), yticks=(1:3, ACTIONS), ylims=(0.5, 3.5), xlabel="condition", ylabel="optimal action", legend=false, markersize=6)
 {{?model=pomdp}}acts = [:open_left, :open_right, :listen]
 {{?model=pomdp}}scatter(0:0.01:1, [findfirst(==(act(p)), acts) for p in 0:0.01:1], yticks=(1:3, string.(acts)), ylims=(0.5, 3.5),
-{{?model=pomdp}}    xlabel="belief that the tiger is behind the left door", legend=false, markersize=2)
+{{?model=pomdp}}     xlabel="belief that the tiger is behind the left door", legend=false, markersize=2)
 '''
 
 [[actionGroups]]
@@ -446,8 +446,8 @@ code = '''
 {{?model=pomdp}}up = DiscreteUpdater(m)
 {{?model=pomdp}}b = initialize_belief(up, initialstate(m))
 {{?model=pomdp}}map([:hear_left, :hear_left, :hear_right, :hear_left, :hear_left]) do o
-{{?model=pomdp}}    global b = update(up, b, :listen, o)  # Bayes rule after listening
-{{?model=pomdp}}    (heard = o, belief_left = round(pdf(b, :tiger_left), digits=4), next_action = action(policy, b))
+{{?model=pomdp}}     global b = update(up, b, :listen, o)  # Bayes rule after listening
+{{?model=pomdp}}     (heard = o, belief_left = round(pdf(b, :tiger_left), digits=4), next_action = action(policy, b))
 {{?model=pomdp}}end
 {{?model=mdp}}T(s) = maximum(reward(m, s, a) + gamma * sum(p * V(sp) for (sp, p) in weighted_iterator(transition(m, s, a))) for a in actions(m))
 {{?model=mdp}}(max_bellman_residual = maximum(abs(T(s) - V(s)) for s in 0:S),)
@@ -510,7 +510,7 @@ Random.seed!(3)
 {{?model=pomdp}} pomcp = mean(simulate(RolloutSimulator(max_steps=30), m, planner) for k in 1:50))
 {{?model=smdp}}Vp = zeros(S + 1)  # plain MDP: every decision discounted by gamma whatever its duration
 {{?model=smdp}}for it in 1:5000
-{{?model=smdp}}    Vp .= [maximum(R(s, a) + gamma * sum(p * Vp[s2 + 1] for (s2, p) in outcomes(s, a)) for a in 1:3) for s in 0:S]
+{{?model=smdp}}     Vp .= [maximum(R(s, a) + gamma * sum(p * Vp[s2 + 1] for (s2, p) in outcomes(s, a)) for a in 1:3) for s in 0:S]
 {{?model=smdp}}end
 {{?model=smdp}}naive(s) = argmax(a -> R(s, a) + gamma * sum(p * Vp[s2 + 1] for (s2, p) in outcomes(s, a)), 1:3)
 {{?model=smdp}}(semi_markov_policy = mean(rollout(act, S, 400).discounted_return for k in 1:500),
@@ -552,7 +552,7 @@ using Plots
 
 {{?model=pomdp}}plt = plot(xlabel="belief that the tiger is behind the left door", ylabel="value")
 {{?model=pomdp}}for (alpha, a) in alphapairs(policy)
-{{?model=pomdp}}    plot!(plt, 0:0.01:1, [p * alpha[1] + (1 - p) * alpha[2] for p in 0:0.01:1], label=string(a))
+{{?model=pomdp}}     plot!(plt, 0:0.01:1, [p * alpha[1] + (1 - p) * alpha[2] for p in 0:0.01:1], label=string(a))
 {{?model=pomdp}}end
 {{?model=pomdp}}plt
 {{?model=mdp}}heatmap(0:A, 0:S, policy.qmat, xlabel="order quantity", ylabel="stock level", title="Q(s, a)")

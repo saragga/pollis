@@ -607,14 +607,18 @@ async function disconnectREPL() {
     }
 }
 
-function debuggerAttach(params: { stopOnEntry: boolean; pipename: string }) {
+// POLLIS: `inside` names the modules that this run also steps into, those of `@enter inside=SomeModule`
+function debuggerAttach(params: { stopOnEntry: boolean; pipename: string; inside?: string[] }) {
     vscode.debug.startDebugging(undefined, {
         type: 'julia',
         request: 'attach',
         name: 'Julia REPL',
         pipename: params.pipename,
         stopOnEntry: params.stopOnEntry,
-        compiledModulesOrFunctions: g_compiledProvider.getCompiledItems(),
+        compiledModulesOrFunctions: [
+            ...g_compiledProvider.getCompiledItems(),
+            ...(params.inside ?? []).map((name) => `-${name}`),
+        ],
         compiledMode: g_compiledProvider.compiledMode,
     })
 }
@@ -664,7 +668,7 @@ export async function getDocFromWord(word: string): Promise<string | undefined> 
 // }
 
 export const notifyTypeDisplay = new rpc.NotificationType<{ kind: string; data: string }>('display')
-const notifyTypeReplAttachDebgger = new rpc.NotificationType<{ pipename: string }>('debugger/attach')
+const notifyTypeReplAttachDebgger = new rpc.NotificationType<{ pipename: string; inside?: string[] }>('debugger/attach')
 const notifyTypeReplStartEval = new rpc.NotificationType<void>('repl/starteval')
 export const notifyTypeReplFinishEval = new rpc.NotificationType<void>('repl/finisheval')
 export const notifyTypeReplShowInGrid = new rpc.NotificationType<{ code: string }>('repl/showingrid')

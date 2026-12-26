@@ -737,9 +737,9 @@ using Plots
 {{?model=vision}}grid = 1:stride:224 - patch + 1  # patch positions, rows and columns
 {{?model=vision}}heat = zeros(length(grid), length(grid))
 {{?model=vision}}for (a, i) in enumerate(grid), (b, j) in enumerate(grid)
-{{?model=vision}}    x = copy(x0)
-{{?model=vision}}    x[1, :, i:i+patch-1, j:j+patch-1] .= 0  # 0 is the mean colour after normalisation
-{{?model=vision}}    heat[a, b] = probs[c] - softmax(vec(first(values(model(Dict(inname => x))))))[c]
+{{?model=vision}}     x = copy(x0)
+{{?model=vision}}     x[1, :, i:i+patch-1, j:j+patch-1] .= 0  # 0 is the mean colour after normalisation
+{{?model=vision}}     heat[a, b] = probs[c] - softmax(vec(first(values(model(Dict(inname => x))))))[c]
 {{?model=vision}}end
 {{?model=vision}}heatmap(heat, yflip = true, title = "Fall in P(" * IMAGENET_CLASSES[c - 1] * ")", xlabel = "patch column", ylabel = "patch row")
 {{?model=nlp}}enc = encode(tok, text)  # tokens and ids, with [CLS] and [SEP]

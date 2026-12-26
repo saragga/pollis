@@ -1,0 +1,7 @@
+{
+	"displayName": "Fortress",
+	"description": "Provides syntax highlighting, bracket matching and debugging for Fortress files.",
+	"debugProgram": "Step Through the Program",
+	"launch.program": "The program to debug, a file that ends in .fss.",
+	"launch.stopOnEntry": "Whether to stop at the first line of the program."
+}

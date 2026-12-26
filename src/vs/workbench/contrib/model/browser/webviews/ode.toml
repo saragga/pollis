@@ -504,7 +504,7 @@ using LinearAlgebra, Statistics
 {{?model=single|multi}}println("FIM eigenvalues ", round.(ev.values; sigdigits = 3), ", condition number ", round(ev.values[end] / ev.values[1]; sigdigits = 3))
 {{?model=single|multi}}println("Least informed direction ", collect(zip(pname.(keys(res.xmin)), round.(ev.vectors[:, 1]; digits = 2))))
 {{?model=profile}}for (k, rc) in zip(profile_labels(pl_sol), retcodes(pl_sol))
-{{?model=profile}}    println(pname(k), ": ", rc.left == :Identifiable && rc.right == :Identifiable ? "identifiable" : "not identifiable on at least one side", " (", rc.left, ", ", rc.right, ")")
+{{?model=profile}}     println(pname(k), ": ", rc.left == :Identifiable && rc.right == :Identifiable ? "identifiable" : "not identifiable on at least one side", " (", rc.left, ", ", rc.right, ")")
 {{?model=profile}}end
 '''
 
@@ -590,12 +590,12 @@ code = '''
 using LinearAlgebra, Statistics
 
 {{?model=profile}}for (k, pc) in zip(profile_labels(pl_sol), pl_sol.profiles)
-{{?model=profile}}    ci = endpoints(pc)  # on the estimation scale; linear() maps back
-{{?model=profile}}    println(pname(k), " profile CI: [", isnothing(ci.left) ? "open" : round(linear(k, ci.left); sigdigits = 4), ", ", isnothing(ci.right) ? "open" : round(linear(k, ci.right); sigdigits = 4), "]")
+{{?model=profile}}     ci = endpoints(pc)  # on the estimation scale; linear() maps back
+{{?model=profile}}     println(pname(k), " profile CI: [", isnothing(ci.left) ? "open" : round(linear(k, ci.left); sigdigits = 4), ", ", isnothing(ci.right) ? "open" : round(linear(k, ci.right); sigdigits = 4), "]")
 {{?model=profile}}end
 {{?model=single|multi}}se = sqrt.(diag(inv(petab_prob.FIM(res.xmin))))  # Wald standard errors on the log10 scale
 {{?model=single|multi}}for (i, k) in enumerate(keys(res.xmin))
-{{?model=single|multi}}    println(pname(k), " Wald 95% CI: [", round(linear(k, res.xmin[k] - 1.96 * se[i]); sigdigits = 4), ", ", round(linear(k, res.xmin[k] + 1.96 * se[i]); sigdigits = 4), "] (symmetric on the log scale; compare the Profile Likelihood tab)")
+{{?model=single|multi}}     println(pname(k), " Wald 95% CI: [", round(linear(k, res.xmin[k] - 1.96 * se[i]); sigdigits = 4), ", ", round(linear(k, res.xmin[k] + 1.96 * se[i]); sigdigits = 4), "] (symmetric on the log scale; compare the Profile Likelihood tab)")
 {{?model=single|multi}}end
 '''
 

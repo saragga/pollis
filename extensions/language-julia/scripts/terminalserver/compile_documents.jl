@@ -56,6 +56,7 @@ const GROUPS = filter(!isempty, [filter(((source, _),) -> isfile(joinpath(SOURCE
 		("workflows/workflow_pollistex.tex", "pollis-drilldown-pollistex.pdf"),
 		("workflows/workflow_notebooks.tex", "pollis-drilldown-notebooks.pdf"),
 		("workflows/workflow_riemannian_geometry.tex", "pollis-drilldown-riemannian-geometry.pdf"),
+		("workflows/workflow_historical_languages.tex", "pollis-drilldown-historical-languages.pdf"),
 		("companions/riemann/riemann.tex", "pollis-companion-riemann.pdf"),
 		("companions/cambridge1893/cambridge1893.tex", "pollis-companion-cambridge1893.pdf"),
 		("companions/nightingale/nightingale.tex", "pollis-companion-nightingale.pdf"),

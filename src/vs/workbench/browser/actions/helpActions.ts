@@ -574,6 +574,7 @@ const DOCUMENT_TITLES: Readonly<Record<string, string>> = {
 	'pollis-drilldown-pollistex.pdf': localize('openDrillDownPollisTeX', "Drill-down: PollisTeX and Tectonic"),
 	'pollis-drilldown-notebooks.pdf': localize('openDrillDownNotebooks', "Drill-down: Panels and Notebooks"),
 	'pollis-drilldown-riemannian-geometry.pdf': localize('openDrillDownRiemannianGeometry', "Drill-down: Riemannian Geometry"),
+	'pollis-drilldown-historical-languages.pdf': localize('openDrillDownHistoricalLanguages', "Drill-down: Historical Languages"),
 	'pollis-companion-riemann.pdf': localize('openCompanionRiemann', "The Shape of Space: A Companion to Bernhard Riemann"),
 	'pollis-companion-cambridge1893.pdf': localize('openCompanionCambridge1893', "The Number of the Muses: A Companion to the Cambridge Jubilee of 1893"),
 	'pollis-companion-nightingale.pdf': localize('openCompanionNightingale', "The Song of the Nightingale: From Boccaccio to Shakespeare"),
@@ -967,6 +968,24 @@ registerAction2(class extends Action2 {
 
 	run(accessor: ServicesAccessor): Promise<void> {
 		return openDocument(accessor, 'pollis-drilldown-riemannian-geometry.pdf');
+	}
+});
+
+registerAction2(class extends Action2 {
+	constructor() {
+		super({
+			id: 'pollis.action.openDrillDownHistoricalLanguages',
+			title: {
+				...localize2('openDrillDownHistoricalLanguages', "Drill-down: Historical Languages"),
+				mnemonicTitle: localize({ key: 'miDrillDownHistoricalLanguages', comment: ['&& denotes a mnemonic'] }, "&&Historical Languages"),
+			},
+			category: Categories.Help,
+			...documentPlacement('pollis-drilldown-historical-languages.pdf', { id: MenubarHelpDrillDownsMenu, group: '1_drilldowns', order: 17 })
+		});
+	}
+
+	run(accessor: ServicesAccessor): Promise<void> {
+		return openDocument(accessor, 'pollis-drilldown-historical-languages.pdf');
 	}
 });
 

@@ -244,10 +244,10 @@ Random.seed!({{seed}})  # MultilevelEstimators draws from the global random numb
 {{?problem=integral}}exact = sqrt(pi / 2) * erfi(1 / sqrt(2))  # E[Q] = integral of exp(t^2 / 2) over [0, 1] = 1.194958...
 {{?problem=integral}}midpoint(x, n) = sum(exp(x * (k - 0.5) / n) for k in 1:n) / n
 {{?problem=integral}}function sample_fn(level::Level, x::Vector{<:Real})
-{{?problem=integral}}    n  = 2^level[1]
-{{?problem=integral}}    Qf = midpoint(x[1], n)  # fine approximation Q_l
-{{?problem=integral}}    level == Level(0) && return Qf, Qf
-{{?problem=integral}}    Qf - midpoint(x[1], div(n, 2)), Qf  # (Q_l - Q_(l-1), Q_l) from the same random input
+{{?problem=integral}}     n  = 2^level[1]
+{{?problem=integral}}     Qf = midpoint(x[1], n)  # fine approximation Q_l
+{{?problem=integral}}     level == Level(0) && return Qf, Qf
+{{?problem=integral}}     Qf - midpoint(x[1], div(n, 2)), Qf  # (Q_l - Q_(l-1), Q_l) from the same random input
 {{?problem=integral}}end
 {{?problem=integral}}distributions = [Normal()]
 
@@ -257,20 +257,20 @@ Random.seed!({{seed}})  # MultilevelEstimators draws from the global random numb
 {{?problem=gbm}}d1 = (log(S0 / K) + (r + vol^2 / 2) * T) / (vol * sqrt(T))
 {{?problem=gbm}}exact = S0 * Phi(d1) - K * exp(-r * T) * Phi(d1 - vol * sqrt(T))  # Black-Scholes price
 {{?problem=gbm}}function euler_call(dW, h)
-{{?problem=gbm}}    S = S0
-{{?problem=gbm}}    for w in dW
-{{?problem=gbm}}        S += r * S * h + vol * S * w
-{{?problem=gbm}}    end
-{{?problem=gbm}}    exp(-r * T) * max(S - K, 0.0)
+{{?problem=gbm}}     S = S0
+{{?problem=gbm}}     for w in dW
+{{?problem=gbm}}         S += r * S * h + vol * S * w
+{{?problem=gbm}}     end
+{{?problem=gbm}}     exp(-r * T) * max(S - K, 0.0)
 {{?problem=gbm}}end
 {{?problem=gbm}}function sample_fn(level::Level, x::Vector{<:Real})
-{{?problem=gbm}}    n  = 2^level[1]
-{{?problem=gbm}}    h  = T / n
-{{?problem=gbm}}    dW = sqrt(h) .* x[1:n]  # Brownian increments on the fine grid
-{{?problem=gbm}}    Pf = euler_call(dW, h)  # fine payoff Q_l
-{{?problem=gbm}}    level == Level(0) && return Pf, Pf
-{{?problem=gbm}}    dWc = dW[1:2:end] .+ dW[2:2:end]  # the same Brownian path on the coarse grid
-{{?problem=gbm}}    Pf - euler_call(dWc, 2h), Pf  # (Q_l - Q_(l-1), Q_l)
+{{?problem=gbm}}     n  = 2^level[1]
+{{?problem=gbm}}     h  = T / n
+{{?problem=gbm}}     dW = sqrt(h) .* x[1:n]  # Brownian increments on the fine grid
+{{?problem=gbm}}     Pf = euler_call(dW, h)  # fine payoff Q_l
+{{?problem=gbm}}     level == Level(0) && return Pf, Pf
+{{?problem=gbm}}     dWc = dW[1:2:end] .+ dW[2:2:end]  # the same Brownian path on the coarse grid
+{{?problem=gbm}}     Pf - euler_call(dWc, 2h), Pf  # (Q_l - Q_(l-1), Q_l)
 {{?problem=gbm}}end
 {{?problem=gbm}}distributions = [Normal() for _ in 1:2^{{maxlevel}}]
 
@@ -278,7 +278,7 @@ cost(level) = 2.0^level[1]  # cost model: grid points or time steps of one fine 
 method = MC()  # independent random samples on each level
 estimator = Estimator(ML(), method, sample_fn, distributions;
     max_index_set_param = {{maxlevel}},  # finest level allowed
-{{?problem=gbm}}    nb_of_uncertainties = level -> 2^level[1],  # level l uses 2^l normals
+{{?problem=gbm}}     nb_of_uncertainties = level -> 2^level[1],  # level l uses 2^l normals
     cost_model = cost,
     save = false,  # no .jld2 history files in the working directory
     verbose = false)
@@ -305,10 +305,10 @@ Random.seed!({{seed}})  # MultilevelEstimators draws from the global random numb
 {{?problem=integral}}exact = sqrt(pi / 2) * erfi(1 / sqrt(2))  # E[Q] = integral of exp(t^2 / 2) over [0, 1] = 1.194958...
 {{?problem=integral}}midpoint(x, n) = sum(exp(x * (k - 0.5) / n) for k in 1:n) / n
 {{?problem=integral}}function sample_fn(level::Level, x::Vector{<:Real})
-{{?problem=integral}}    n  = 2^level[1]
-{{?problem=integral}}    Qf = midpoint(x[1], n)  # fine approximation Q_l
-{{?problem=integral}}    level == Level(0) && return Qf, Qf
-{{?problem=integral}}    Qf - midpoint(x[1], div(n, 2)), Qf  # (Q_l - Q_(l-1), Q_l) from the same random input
+{{?problem=integral}}     n  = 2^level[1]
+{{?problem=integral}}     Qf = midpoint(x[1], n)  # fine approximation Q_l
+{{?problem=integral}}     level == Level(0) && return Qf, Qf
+{{?problem=integral}}     Qf - midpoint(x[1], div(n, 2)), Qf  # (Q_l - Q_(l-1), Q_l) from the same random input
 {{?problem=integral}}end
 {{?problem=integral}}distributions = [Normal()]
 
@@ -318,20 +318,20 @@ Random.seed!({{seed}})  # MultilevelEstimators draws from the global random numb
 {{?problem=gbm}}d1 = (log(S0 / K) + (r + vol^2 / 2) * T) / (vol * sqrt(T))
 {{?problem=gbm}}exact = S0 * Phi(d1) - K * exp(-r * T) * Phi(d1 - vol * sqrt(T))  # Black-Scholes price
 {{?problem=gbm}}function euler_call(dW, h)
-{{?problem=gbm}}    S = S0
-{{?problem=gbm}}    for w in dW
-{{?problem=gbm}}        S += r * S * h + vol * S * w
-{{?problem=gbm}}    end
-{{?problem=gbm}}    exp(-r * T) * max(S - K, 0.0)
+{{?problem=gbm}}     S = S0
+{{?problem=gbm}}     for w in dW
+{{?problem=gbm}}         S += r * S * h + vol * S * w
+{{?problem=gbm}}     end
+{{?problem=gbm}}     exp(-r * T) * max(S - K, 0.0)
 {{?problem=gbm}}end
 {{?problem=gbm}}function sample_fn(level::Level, x::Vector{<:Real})
-{{?problem=gbm}}    n  = 2^level[1]
-{{?problem=gbm}}    h  = T / n
-{{?problem=gbm}}    dW = sqrt(h) .* x[1:n]  # Brownian increments on the fine grid
-{{?problem=gbm}}    Pf = euler_call(dW, h)  # fine payoff Q_l
-{{?problem=gbm}}    level == Level(0) && return Pf, Pf
-{{?problem=gbm}}    dWc = dW[1:2:end] .+ dW[2:2:end]  # the same Brownian path on the coarse grid
-{{?problem=gbm}}    Pf - euler_call(dWc, 2h), Pf  # (Q_l - Q_(l-1), Q_l)
+{{?problem=gbm}}     n  = 2^level[1]
+{{?problem=gbm}}     h  = T / n
+{{?problem=gbm}}     dW = sqrt(h) .* x[1:n]  # Brownian increments on the fine grid
+{{?problem=gbm}}     Pf = euler_call(dW, h)  # fine payoff Q_l
+{{?problem=gbm}}     level == Level(0) && return Pf, Pf
+{{?problem=gbm}}     dWc = dW[1:2:end] .+ dW[2:2:end]  # the same Brownian path on the coarse grid
+{{?problem=gbm}}     Pf - euler_call(dWc, 2h), Pf  # (Q_l - Q_(l-1), Q_l)
 {{?problem=gbm}}end
 {{?problem=gbm}}distributions = [Normal() for _ in 1:2^{{maxlevel}}]
 
@@ -339,7 +339,7 @@ cost(level) = 2.0^level[1]  # cost model: grid points or time steps of one fine 
 method = QMC()  # randomly shifted rank-1 lattice rule on each level
 estimator = Estimator(ML(), method, sample_fn, distributions;
     max_index_set_param = {{maxlevel}},  # finest level allowed
-{{?problem=gbm}}    nb_of_uncertainties = level -> 2^level[1],  # level l uses 2^l normals
+{{?problem=gbm}}     nb_of_uncertainties = level -> 2^level[1],  # level l uses 2^l normals
     nb_of_shifts = level -> {{nshifts}},  # independent random shifts
     cost_model = cost,
     save = false,  # no .jld2 history files in the working directory
@@ -403,16 +403,16 @@ function ml_run(tol; maxlevel = {{maxlevel}})
     est = Estimator(ML(), method, sample_fn, distributions;
         max_index_set_param = maxlevel,
         min_index_set_param = min(2, maxlevel),  # the package default 2 must not exceed the maximum
-{{?problem=gbm}}        nb_of_uncertainties = level -> 2^level[1],
-{{?model=mlqmc}}        nb_of_shifts = level -> {{nshifts}},
+{{?problem=gbm}}         nb_of_uncertainties = level -> 2^level[1],
+{{?model=mlqmc}}         nb_of_shifts = level -> {{nshifts}},
         cost_model = cost, save = false, verbose = false)
     run(est, tol)
 end
 function sl_run(Lf, tol)
     fine(level, x) = (Q = sample_fn(Level(Lf), x)[2]; (Q, Q))  # every sample on level Lf only
     est = Estimator(SL(), method, fine, distributions;
-{{?problem=gbm}}        nb_of_uncertainties = level -> 2^Lf,
-{{?model=mlqmc}}        nb_of_shifts = level -> {{nshifts}},
+{{?problem=gbm}}         nb_of_uncertainties = level -> 2^Lf,
+{{?model=mlqmc}}         nb_of_shifts = level -> {{nshifts}},
         cost_model = level -> cost(Level(Lf)), save = false, verbose = false)
     run(est, tol)
 end
@@ -554,16 +554,16 @@ function ml_run(tol; maxlevel = {{maxlevel}})
     est = Estimator(ML(), method, sample_fn, distributions;
         max_index_set_param = maxlevel,
         min_index_set_param = min(2, maxlevel),  # the package default 2 must not exceed the maximum
-{{?problem=gbm}}        nb_of_uncertainties = level -> 2^level[1],
-{{?model=mlqmc}}        nb_of_shifts = level -> {{nshifts}},
+{{?problem=gbm}}         nb_of_uncertainties = level -> 2^level[1],
+{{?model=mlqmc}}         nb_of_shifts = level -> {{nshifts}},
         cost_model = cost, save = false, verbose = false)
     run(est, tol)
 end
 function sl_run(Lf, tol)
     fine(level, x) = (Q = sample_fn(Level(Lf), x)[2]; (Q, Q))  # every sample on level Lf only
     est = Estimator(SL(), method, fine, distributions;
-{{?problem=gbm}}        nb_of_uncertainties = level -> 2^Lf,
-{{?model=mlqmc}}        nb_of_shifts = level -> {{nshifts}},
+{{?problem=gbm}}         nb_of_uncertainties = level -> 2^Lf,
+{{?model=mlqmc}}         nb_of_shifts = level -> {{nshifts}},
         cost_model = level -> cost(Level(Lf)), save = false, verbose = false)
     run(est, tol)
 end
@@ -602,16 +602,16 @@ function ml_run(tol; maxlevel = {{maxlevel}})
     est = Estimator(ML(), method, sample_fn, distributions;
         max_index_set_param = maxlevel,
         min_index_set_param = min(2, maxlevel),  # the package default 2 must not exceed the maximum
-{{?problem=gbm}}        nb_of_uncertainties = level -> 2^level[1],
-{{?model=mlqmc}}        nb_of_shifts = level -> {{nshifts}},
+{{?problem=gbm}}         nb_of_uncertainties = level -> 2^level[1],
+{{?model=mlqmc}}         nb_of_shifts = level -> {{nshifts}},
         cost_model = cost, save = false, verbose = false)
     run(est, tol)
 end
 function sl_run(Lf, tol)
     fine(level, x) = (Q = sample_fn(Level(Lf), x)[2]; (Q, Q))  # every sample on level Lf only
     est = Estimator(SL(), method, fine, distributions;
-{{?problem=gbm}}        nb_of_uncertainties = level -> 2^Lf,
-{{?model=mlqmc}}        nb_of_shifts = level -> {{nshifts}},
+{{?problem=gbm}}         nb_of_uncertainties = level -> 2^Lf,
+{{?model=mlqmc}}         nb_of_shifts = level -> {{nshifts}},
         cost_model = level -> cost(Level(Lf)), save = false, verbose = false)
     run(est, tol)
 end
@@ -671,16 +671,16 @@ function ml_run(tol; maxlevel = {{maxlevel}})
     est = Estimator(ML(), method, sample_fn, distributions;
         max_index_set_param = maxlevel,
         min_index_set_param = min(2, maxlevel),  # the package default 2 must not exceed the maximum
-{{?problem=gbm}}        nb_of_uncertainties = level -> 2^level[1],
-{{?model=mlqmc}}        nb_of_shifts = level -> {{nshifts}},
+{{?problem=gbm}}         nb_of_uncertainties = level -> 2^level[1],
+{{?model=mlqmc}}         nb_of_shifts = level -> {{nshifts}},
         cost_model = cost, save = false, verbose = false)
     run(est, tol)
 end
 function sl_run(Lf, tol)
     fine(level, x) = (Q = sample_fn(Level(Lf), x)[2]; (Q, Q))  # every sample on level Lf only
     est = Estimator(SL(), method, fine, distributions;
-{{?problem=gbm}}        nb_of_uncertainties = level -> 2^Lf,
-{{?model=mlqmc}}        nb_of_shifts = level -> {{nshifts}},
+{{?problem=gbm}}         nb_of_uncertainties = level -> 2^Lf,
+{{?model=mlqmc}}         nb_of_shifts = level -> {{nshifts}},
         cost_model = level -> cost(Level(Lf)), save = false, verbose = false)
     run(est, tol)
 end

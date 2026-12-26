@@ -319,8 +319,8 @@ exact_sd   = is_ou ? abs(sigma) * sqrt((1 - exp(-2theta * T)) / (2theta)) : NaN
 is_ou && println("Exact OU moments: E[X(T)] = ", round(exact_mean, sigdigits=4), ", sd[X(T)] = ", round(exact_sd, sigdigits=4))
 
 for N in [50, 100, 250, 500, 1000]  # sweep ensemble sizes
-{{?solver=SRIW1|LambaEM}}    ens = solve(EnsembleProblem(prob), {{solver}}(), EnsembleThreads(), trajectories=N)
-{{?solver!=SRIW1|LambaEM}}    ens = solve(EnsembleProblem(prob), {{solver}}(), EnsembleThreads(), trajectories=N, dt={{dt}})
+{{?solver=SRIW1|LambaEM}}     ens = solve(EnsembleProblem(prob), {{solver}}(), EnsembleThreads(), trajectories=N)
+{{?solver!=SRIW1|LambaEM}}     ens = solve(EnsembleProblem(prob), {{solver}}(), EnsembleThreads(), trajectories=N, dt={{dt}})
     xT = [s.u[end] for s in ens.u]
     m, sd = mean(xT), std(xT)
     se = sd / sqrt(N)  # Monte Carlo standard error of the mean
@@ -368,8 +368,8 @@ plt = plot(xlabel="t", ylabel="std of X(t)")
 for sigma in [0.1, 0.3, 0.6]  # sweep noise strengths
     g(X, p, t) = sigma
     prob = SDEProblem(f, g, {{X0}}, (0.0, {{T}}))
-{{?solver=SRIW1|LambaEM}}    ens = solve(EnsembleProblem(prob), {{solver}}(), EnsembleThreads(), trajectories={{N}})
-{{?solver!=SRIW1|LambaEM}}    ens = solve(EnsembleProblem(prob), {{solver}}(), EnsembleThreads(), trajectories={{N}}, dt={{dt}})
+{{?solver=SRIW1|LambaEM}}     ens = solve(EnsembleProblem(prob), {{solver}}(), EnsembleThreads(), trajectories={{N}})
+{{?solver!=SRIW1|LambaEM}}     ens = solve(EnsembleProblem(prob), {{solver}}(), EnsembleThreads(), trajectories={{N}}, dt={{dt}})
     sd  = [std(s(ti) for s in ens.u) for ti in t]  # spread across paths: this is what the noise level changes
     plot!(plt, t, sd, label="sigma=" * string(sigma))
 end
