@@ -61,7 +61,7 @@ key = "HS1952a"
 [[steps]]
 id = "install"
 title = "Install LFortran"
-intro = "Downloads LFortran 0.71, from conda-forge, with `MicroMamba.jl`, to the folder `~/.pollis/lfortran`, about 250 MB. Nothing else is needed, neither another compiler nor the developer tools of macOS, and nothing outside the folder changes."
+intro = "Downloads LFortran 0.71 and the library of OpenMP, from conda-forge, with `MicroMamba.jl`, to the folder `~/.pollis/lfortran`, about 250 MB. Nothing outside the folder changes. macOS and Linux need nothing else. Windows also needs Microsoft's linker, from the free Build Tools for Visual Studio, with Desktop development with C++."
 code = '''
 Pollis.packages("HistoricalLanguages")  # installs the package if this Julia does not have it
 using HistoricalLanguages

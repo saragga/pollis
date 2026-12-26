@@ -6,7 +6,7 @@ The steps, programs, stages, files and options of the Fortran panel at a glance.
 
 | Step | What it does | Done |
 |---|---|---|
-| **Install LFortran** | Downloads LFortran from conda-forge with `MicroMamba.jl` | Once |
+| **Install LFortran** | Downloads LFortran and the library of OpenMP from conda-forge with `MicroMamba.jl`; Windows also needs Microsoft's linker, from the Build Tools for Visual Studio | Once |
 | **Choose a Program** | Copies a program to your folder, unless it is there already, and opens it in the editor | For each program |
 | **Run** | Compiles the program and runs it, on the threads chosen, in the Julia REPL | As needed |
 | **See What the Compiler Makes** | Opens a stage of the compilation, or a translation, in the editor | Optional |
