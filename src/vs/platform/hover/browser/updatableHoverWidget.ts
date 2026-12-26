@@ -104,6 +104,10 @@ export class ManagedHoverWidget implements IDisposable {
 				},
 			};
 
+			// POLLIS: a hover shown by a click is sticky, so locked: its 'Loading' gives way to the content
+			if (oldHoverWidget) {
+				oldHoverWidget.isLocked = false;
+			}
 			this._hoverWidget = this.hoverDelegate.showHover(hoverOptions, focus);
 		}
 		oldHoverWidget?.dispose();

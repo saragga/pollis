@@ -146,6 +146,11 @@ export interface IHoverWidget extends IDisposable {
 	 * Whether the hover widget has been disposed.
 	 */
 	readonly isDisposed: boolean;
+
+	/**
+	 * POLLIS: Whether the hover is locked, such as a sticky one: it does not hide, and no other hover takes its place.
+	 */
+	isLocked?: boolean;
 }
 
 export const enum HoverStyle {

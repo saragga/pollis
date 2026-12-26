@@ -5,6 +5,7 @@
 
 import * as assert from 'assert';
 import { Event } from '../../../../base/common/event.js';
+import { isMarkdownString, MarkdownString } from '../../../../base/common/htmlContent.js';
 import { toDisposable } from '../../../../base/common/lifecycle.js';
 import { timeout } from '../../../../base/common/async.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
@@ -500,6 +501,32 @@ suite('HoverService', () => {
 
 			hover.dispose();
 		});
+
+		test('should replace the loading of a sticky hover with its content', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const shown: { hover: IHoverWidget | undefined; content: unknown }[] = [];
+			const hover = hoverService.setupManagedHover(
+				{
+					showHover: (options, focus) => {
+						const widget = hoverService.showInstantHover({ ...options, persistence: { sticky: focus } }, focus);
+						shown.push({ hover: widget, content: isMarkdownString(options.content) ? options.content.value : options.content });
+						return widget;
+					},
+					delay: 0
+				},
+				createTarget(),
+				{ markdown: () => timeout(10).then(() => new MarkdownString('Content')), markdownNotSupportedFallback: undefined }
+			);
+
+			hover.show(true);
+			await timeout(50);
+
+			assert.deepStrictEqual(
+				shown.map(({ hover, content }) => ({ content, inDOM: !!hover && isInDOM(hover) })),
+				[{ content: '$(sync~spin) Loading...', inDOM: false }, { content: 'Content', inDOM: true }]
+			);
+
+			hover.dispose();
+		}));
 	});
 
 	suite('showDelayedHover', () => {

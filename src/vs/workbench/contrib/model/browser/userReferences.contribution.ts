@@ -95,7 +95,8 @@ class PollisUserReferences extends Disposable implements IWorkbenchContribution 
 		for (const line of lines.split('\n')) {
 			try {
 				const key = line.trim() && JSON.parse(line).key;
-				if (typeof key === 'string') {
+				// Empty for a line with nothing on it, such as the only one of a file that is not there
+				if (key && typeof key === 'string') {
 					keys.add(key);
 				}
 			} catch {

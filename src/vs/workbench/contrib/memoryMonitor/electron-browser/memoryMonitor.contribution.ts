@@ -19,9 +19,9 @@ import { INotificationService } from '../../../../platform/notification/common/n
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
 import { IStatusbarEntry, IStatusbarEntryAccessor, IStatusbarService, ShowTooltipCommand, StatusbarAlignment } from '../../../services/statusbar/browser/statusbar.js';
 
-// Pollis: the memory used on the computer, in the status bar, read every minute. Its hover, also on a click, shows the
-// apps that use the most, with the Julia processes of each Pollis, another Pollis left running, and Julia processes
-// that outlived theirs, with End.
+// Pollis: the memory used on the computer, in the status bar, read every minute and whenever its hover shows, as on a
+// click. The hover shows the apps that use the most, with the Julia processes of each Pollis, another Pollis left
+// running, and Julia processes that outlived theirs, with End.
 
 /** The command of the End link of a Julia process that outlived its app: (pid). */
 const END_JULIA_COMMAND_ID = 'pollis.memory.endJulia';
@@ -182,7 +182,7 @@ function memoryMarkdown(reading: IMemoryReading, snapshot: IMemoryProcesses): Ma
 	return markdown;
 }
 
-/** The status bar entry: the memory used on the computer, read every minute, and its hover. */
+/** The status bar entry: the memory used on the computer, read every minute and whenever its hover shows, and its hover. */
 class MemoryStatus extends Disposable implements IWorkbenchContribution {
 
 	static readonly ID = 'workbench.contrib.pollisMemoryStatus';
@@ -203,33 +203,46 @@ class MemoryStatus extends Disposable implements IWorkbenchContribution {
 	) {
 		super();
 		this.service = memoryService(mainProcessService);
-		this._register(new IntervalTimer()).cancelAndSet(() => this.update(), READING_INTERVAL);
-		this.update();
+		this._register(new IntervalTimer()).cancelAndSet(() => this.updateQuietly(), READING_INTERVAL);
+		this.updateQuietly();
 	}
 
 	private async hoverMarkdown(): Promise<MarkdownString | string> {
 		try {
-			const [reading, snapshot] = await Promise.all([
-				this.service.reading(),
-				this.processes && Date.now() - this.processes.time < PROCESSES_KEPT ? Promise.resolve(this.processes.snapshot) : this.service.processes(),
-			]);
-			this.processes = { snapshot, time: Date.now() };
+			const [reading, snapshot] = await Promise.all([this.update(), this.readProcesses()]);
 			return memoryMarkdown(reading, snapshot);
 		} catch (error) {
 			return localize('memory.failed', "The memory of the computer could not be read: {0}", error instanceof Error ? error.message : String(error));
 		}
 	}
 
-	private async update(): Promise<void> {
-		let reading: IMemoryReading;
+	/** The processes for the hover, read again once those last read are older than PROCESSES_KEPT. */
+	private async readProcesses(): Promise<IMemoryProcesses> {
+		if (!this.processes || Date.now() - this.processes.time >= PROCESSES_KEPT) {
+			this.processes = { snapshot: await this.service.processes(), time: Date.now() };
+		}
+		return this.processes.snapshot;
+	}
+
+	/** Reads the memory and shows it in the status bar. */
+	private async update(): Promise<IMemoryReading> {
+		const reading = await this.service.reading();
+		if (!this._store.isDisposed) {
+			this.showReading(reading);
+		}
+		return reading;
+	}
+
+	/** The reading of every minute: one that fails leaves the last one shown. */
+	private async updateQuietly(): Promise<void> {
 		try {
-			reading = await this.service.reading();
+			await this.update();
 		} catch {
-			return;
+			// The hover says why the memory cannot be read
 		}
-		if (this._store.isDisposed) {
-			return;
-		}
+	}
+
+	private showReading(reading: IMemoryReading): void {
 		const share = reading.used / reading.total;
 		const used = gigabytes(reading.used);
 		const total = gigabytes(reading.total);
