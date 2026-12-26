@@ -11,6 +11,7 @@
 // pollis-linux.yml, on a virtual screen (xvfb-run). Home, settings and extensions are in a new temporary folder, so
 // nothing of the computer it runs on is read or changed. No code of the pages is run.
 
+import { spawn } from 'child_process';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
@@ -73,7 +74,8 @@ function writeProfile(): void {
 	fs.writeFileSync(path.join(user, 'settings.json'), JSON.stringify({ 'keyboard.dispatch': 'keyCode' }));
 }
 
-async function start(sandbox: boolean): Promise<ElectronApplication> {
+/** The environment Pollis starts in: that of this script, with a home of its own. */
+function environment(): Record<string, string> {
 	const env: Record<string, string> = {};
 	for (const [name, value] of Object.entries(process.env)) {
 		// a token of the workflow is not for the app
@@ -82,21 +84,37 @@ async function start(sandbox: boolean): Promise<ElectronApplication> {
 		}
 	}
 	env.HOME = path.join(work, 'home');
-	return _electron.launch({
-		executablePath: path.resolve(program),
-		args: [
-			`--user-data-dir=${path.join(work, 'data')}`,
-			`--extensions-dir=${path.join(work, 'extensions')}`,
-			`--logsPath=${path.resolve(outFolder, 'logs')}`,
-			'--skip-welcome',
-			'--skip-release-notes',
-			'--disable-updates',
-			'--disable-telemetry',
-			'--use-inmemory-secretstorage',
-		],
-		chromiumSandbox: sandbox,
-		env,
-		timeout: START_TIMEOUT,
+	return env;
+}
+
+const ARGS: readonly string[] = [
+	`--user-data-dir=${path.join(work, 'data')}`,
+	`--extensions-dir=${path.join(work, 'extensions')}`,
+	`--logsPath=${path.resolve(outFolder, 'logs')}`,
+	'--skip-welcome',
+	'--skip-release-notes',
+	'--disable-updates',
+	'--disable-telemetry',
+	'--use-inmemory-secretstorage',
+];
+
+function start(sandbox: boolean): Promise<ElectronApplication> {
+	return _electron.launch({ executablePath: path.resolve(program), args: [...ARGS], chromiumSandbox: sandbox, env: environment(), timeout: START_TIMEOUT });
+}
+
+/** What Pollis itself says when it does not start, which Playwright leaves out: it is started once more, alone, for a few seconds. */
+function ownWords(): Promise<string> {
+	return new Promise(resolve => {
+		let said = '';
+		const child = spawn(path.resolve(program), ARGS, { env: environment(), stdio: ['ignore', 'pipe', 'pipe'] });
+		const timer = setTimeout(() => child.kill('SIGKILL'), 10_000);
+		child.stdout.on('data', data => said += data);
+		child.stderr.on('data', data => said += data);
+		child.on('error', error => said += error.message);
+		child.on('close', (code, signal) => {
+			clearTimeout(timer);
+			resolve(`${said.trim()}\n(ended with ${signal ?? code})`);
+		});
 	});
 }
 
@@ -154,9 +172,9 @@ async function main(): Promise<boolean> {
 		app = await start(true);
 	} catch (error) {
 		// Some Linux systems do not let a program unpacked by its user make a sandbox. Users would meet the same.
-		console.log(`::warning title=Pollis did not start in its sandbox::Started again with --no-sandbox. ${String(error).split('\n')[0]}`);
-		console.log(String(error));
+		console.log(`Pollis did not start in its sandbox: ${error}\nPollis says:\n${await ownWords()}`);
 		app = await start(false);
+		console.log('::warning title=Pollis did not start in its sandbox::It started only with --no-sandbox. What it said is in the log of this step.');
 	}
 
 	const window = await app.firstWindow({ timeout: START_TIMEOUT });
@@ -182,6 +200,9 @@ async function main(): Promise<boolean> {
 	await Promise.race([app.close(), sleep(10_000)]);
 	return allOpened;
 }
+
+// Playwright reports a program that ends at once twice, the second time where no caller can catch it
+process.on('unhandledRejection', error => console.log(`Reported again by Playwright: ${String(error).split('\n')[0]}`));
 
 let passed = false;
 try {
