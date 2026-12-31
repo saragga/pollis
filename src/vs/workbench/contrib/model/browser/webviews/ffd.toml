@@ -299,7 +299,7 @@ monthly = first(readFamaFrench("F-F_Research_Data_5_Factors_2x3"))[1]
 col(n) = Tables.getcolumn(monthly, n)
 y = col(:HML)
 X = [ones(length(y)) col(Symbol("Mkt-RF")) col(:SMB) col(:RMW) col(:CMA)]
-b = X \\ y
+b = X \ y
 e = y - X * b
 se = sqrt.(sum(abs2, e) / (length(y) - size(X, 2)) .* diag(inv(X' * X)))
 for (n, bi, si) in zip(["intercept", "Mkt-RF", "SMB", "RMW", "CMA"], b, se)
@@ -378,7 +378,7 @@ fk = Tables.getcolumn(ff, :Date) .>= start
 
 rf = Tables.getcolumn(ff, :RF)[fk]
 X = [ones(count(fk)) Tables.getcolumn(ff, Symbol("Mkt-RF"))[fk]]
-alpha = [first(X \\ (Tables.getcolumn(vw, n)[pk] .- rf)) for n in Tables.columnnames(vw)[2:26]]
+alpha = [first(X \ (Tables.getcolumn(vw, n)[pk] .- rf)) for n in Tables.columnnames(vw)[2:26]]
 grid = permutedims(reshape(alpha, 5, 5))
 println("CAPM alpha, % per month")
 println("          BM1    BM2    BM3    BM4    BM5")

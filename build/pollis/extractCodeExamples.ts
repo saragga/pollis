@@ -10,16 +10,16 @@
 // For every panel TOML (src/vs/workbench/contrib/model/browser/webviews/<id>.toml, or a toolbox
 // extension's toolboxes/pollis-toolbox-*/panels/<id>.toml) and every
 // model toggle, the default code and every Next Steps action are rendered with every input at
-// its default. The rendering is a port of the panel's own template code (inputRaw, holds,
-// codeLine and applyInputsForModel in webviewScaffold.ts; codeLinesJs and buildCodeBranchesJs
-// in scaffoldParts.ts). Output, in .build/code-examples/:
+// its default, as panelCode.ts does. Output, in .build/code-examples/:
 //   <id>/<model>.jl  the default code, then each action as a commented block
 //   index.json       one record per snippet
 //   SUMMARY.md       counts per panel and the anomalies found (nothing is fixed here)
 
 import * as fs from 'fs';
 import * as path from 'path';
+import type { IModelInput } from '../../src/vs/workbench/contrib/model/browser/common/model.types.ts';
 import { parseToml } from '../../src/vs/workbench/contrib/model/browser/common/tomlPanelData.ts';
+import { branchFor, GUARD_RE, InputState, isChoice, panelModels, SQL_GROUP, WHEN_RE } from './panelCode.ts';
 
 const ROOT = path.join(import.meta.dirname, '..', '..');
 const WEBVIEWS_DIR = path.join(ROOT, 'src', 'vs', 'workbench', 'contrib', 'model', 'browser', 'webviews');
@@ -27,28 +27,8 @@ const OUT_DIR = path.join(ROOT, '.build', 'code-examples');
 /** The toolbox sources: a clone of Trumpingtons/pollis-toolboxes, ignored by Pollis' git. */
 const TOOLBOXES_DIR = path.join(ROOT, 'toolboxes');
 
-/** The action group of SQL queries (Query in SQL), which run in the duckdb> terminal, not in Julia. */
-const SQL_GROUP = 'sql';
 /** Expected totals, from the Pollis Polish Roadmap (task 3.1). */
 const EXPECTED = { panels: 209, branches: 683, actions: 2063 };
-
-interface InputOption {
-	readonly value: string;
-	readonly label?: string;
-	readonly models?: string[];
-	/** The tabs whose example it is: chosen as one of them is chosen (setModel). */
-	readonly defaultFor?: string[];
-	readonly when?: string;
-}
-
-interface Input {
-	readonly id: string;
-	readonly kind?: string;
-	readonly default?: string;
-	readonly options?: InputOption[];
-	readonly models?: string[];
-	readonly when?: string;
-}
 
 interface CodeBranch {
 	readonly model: string;
@@ -87,7 +67,7 @@ interface PanelToml {
 	readonly models?: ModelToggle[];
 	readonly codeBranches?: CodeBranch[];
 	readonly actionGroups?: ActionGroup[];
-	readonly inputs?: Input[];
+	readonly inputs?: IModelInput[];
 }
 
 /** One rendered code example, as written to index.json. */
@@ -137,129 +117,6 @@ const ANOMALY_TITLES: Record<AnomalyKind, string> = {
 	'dataframes-or-zygote': '`DataFrames` or `Zygote` in the TOML',
 	'possible-postfix-transpose': 'Possible postfix transpose (identifier, `)` or `]` directly followed by `\'`)',
 };
-
-// -- Rendering: a port of the panel template code
-
-const GUARD_RE = /^[{][{][?]([\w-]+)(!?=)([^}]*)[}][}] ?/;
-const PLACEHOLDER_RE = /[{][{]([\w-]+)[}][}]/g;
-const WHEN_RE = /^([\w-]+)(!?=)(.*)$/;
-
-/** The input values of one panel for one model, and the placeholder ids it could not resolve. */
-class InputState {
-	readonly values = new Map<string, string>();
-	readonly unknownIds = new Set<string>();
-	readonly model: string;
-
-	constructor(model: string) {
-		this.model = model;
-	}
-
-	/** Port of inputRaw: the current model, a select's value, or a text input's value (its default when empty). */
-	inputRaw(id: string): string {
-		if (id === 'model') {
-			return this.model;
-		}
-		const value = this.values.get(id);
-		if (value === undefined) {
-			this.unknownIds.add(id);
-			return '';
-		}
-		return value;
-	}
-
-	/** Port of holds; every input is at its default here, so a value @default holds. */
-	holds(id: string, op: string, values: string): boolean {
-		const raw = this.inputRaw(id);
-		return values.split('|').some(value => value === '@default' || value === raw) !== (op === '!=');
-	}
-
-	/** Port of whenHolds. */
-	whenHolds(when: string | undefined): boolean {
-		const m = when ? WHEN_RE.exec(when) : null;
-		return !m || this.holds(m[1], m[2], m[3]);
-	}
-
-	/** Port of codeLine: the plain source lines one template line renders to (none when one of its guards fails). */
-	codeLine(s: string): string[] {
-		for (let m = GUARD_RE.exec(s); m; m = GUARD_RE.exec(s)) {
-			if (!this.holds(m[1], m[2], m[3])) {
-				return [];
-			}
-			s = s.slice(m[0].length);
-		}
-		if (!s) {
-			return [''];
-		}
-		// A multi-line value (a textarea) becomes one code line per line.
-		return s.replace(PLACEHOLDER_RE, (_, id: string) => this.inputRaw(id)).split('\n');
-	}
-
-	/** Port of codeLinesJs + extractCode: the plain source of a whole template. */
-	render(code: string): string {
-		return code.trim().split('\n').flatMap(l => this.codeLine(l.trimEnd())).join('\n');
-	}
-}
-
-function availableFor(models: string[] | undefined, model: string): boolean {
-	return !models?.length || models.indexOf(model) >= 0;
-}
-
-/**
- * The input values of a freshly opened panel showing `model`: a port of the initial DOM state
- * (buildInputHtml) followed by applyInputsForModel, which visits the selects in page order.
- */
-function initialInputs(inputs: Input[], model: string): InputState {
-	const state = new InputState(model);
-	const selected = new Map<Input, number>();
-	for (const input of inputs) {
-		if (state.values.has(input.id)) {
-			continue; // document.getElementById finds the first element with an id
-		}
-		const def = input.default ?? '';
-		if (input.kind === 'select') {
-			const options = input.options ?? [];
-			// The last option marked `selected` wins; with none, the browser selects the first one
-			let index = -1;
-			options.forEach((o, i) => { if (o.value === input.default) { index = i; } });
-			// setModel then chooses the example of the tab shown (defaultFor), the last one marked
-			options.forEach((o, i) => { if (o.defaultFor?.includes(model)) { index = i; } });
-			index = Math.max(index, 0);
-			selected.set(input, index);
-			state.values.set(input.id, options[index]?.value ?? '');
-		} else if (input.kind === 'textarea') {
-			state.values.set(input.id, def.trim() || def);
-		} else {
-			state.values.set(input.id, def);
-		}
-	}
-	for (const input of inputs) {
-		const index = selected.get(input);
-		if (index === undefined) {
-			continue;
-		}
-		const options = input.options ?? [];
-		const ok = options.map(o => availableFor(o.models, model) && state.whenHolds(o.when));
-		const first = ok.indexOf(true);
-		if (first >= 0 && (!options[index] || !ok[index])) {
-			state.values.set(input.id, options[first].value);
-		}
-	}
-	return state;
-}
-
-/** Port of panelModels: the declared models, else one per non-`*` code branch. */
-function panelModels(data: PanelToml): ModelToggle[] {
-	if (data.models?.length) {
-		return data.models;
-	}
-	return (data.codeBranches ?? []).filter(b => b.model !== '*').map(b => ({ id: b.model, label: b.model.charAt(0).toUpperCase() + b.model.slice(1) }));
-}
-
-/** Port of buildCodeBranchesJs: the first branch for the model, else the `*` fallback. */
-function branchFor(data: PanelToml, model: string): CodeBranch | undefined {
-	const branches = data.codeBranches ?? [];
-	return branches.find(b => b.model !== '*' && b.model === model) ?? branches.find(b => b.model === '*');
-}
 
 // -- Static checks
 
@@ -327,9 +184,9 @@ function unguarded(code: string): string {
 }
 
 /** Guards, `when` conditions and select defaults of a panel; selects without a default go to `withoutDefault`. */
-function checkInputs(panel: string, data: PanelToml, models: ModelToggle[], anomalies: Anomaly[], withoutDefault: string[]): void {
+function checkInputs(panel: string, data: PanelToml, models: readonly ModelToggle[], anomalies: Anomaly[], withoutDefault: string[]): void {
 	const inputs = data.inputs ?? [];
-	const byId = new Map<string, Input>();
+	const byId = new Map<string, IModelInput>();
 	for (const input of inputs) {
 		if (!byId.has(input.id)) {
 			byId.set(input.id, input);
@@ -350,7 +207,7 @@ function checkInputs(panel: string, data: PanelToml, models: ModelToggle[], anom
 			anomalies.push({ kind: 'guard-unknown-input', panel, where, detail: `unknown input \`${id}\`` });
 			return;
 		}
-		if (input.kind === 'select') {
+		if (isChoice(input)) {
 			const optionValues = new Set((input.options ?? []).map(o => o.value));
 			const unknown = values.split('|').filter(v => !optionValues.has(v));
 			if (unknown.length) {
@@ -359,9 +216,11 @@ function checkInputs(panel: string, data: PanelToml, models: ModelToggle[], anom
 		}
 	};
 	const checkWhen = (where: string, when: string | undefined) => {
-		const m = when ? WHEN_RE.exec(when) : null;
-		if (m) {
-			checkCondition(where, m[1], m[3]);
+		for (const condition of when ? when.split('&') : []) {
+			const m = WHEN_RE.exec(condition);
+			if (m) {
+				checkCondition(where, m[1], m[3]);
+			}
 		}
 	};
 	const checkCode = (where: string, code: string) => {
@@ -377,7 +236,7 @@ function checkInputs(panel: string, data: PanelToml, models: ModelToggle[], anom
 
 	for (const input of inputs) {
 		checkWhen(`input \`${input.id}\` when`, input.when);
-		if (input.kind === 'select') {
+		if (isChoice(input)) {
 			const options = input.options ?? [];
 			if (input.default === undefined) {
 				withoutDefault.push(`\`${panel}\` \`${input.id}\``);
@@ -487,7 +346,7 @@ function extractPanel(panel: string, content: string, snippets: Snippet[], anoma
 		if (!branch) {
 			anomalies.push({ kind: 'model-without-branch', panel, where: `model \`${model.id}\``, detail: 'no codeBranch and no `*` fallback' });
 		}
-		const state = initialInputs(inputs, model.id);
+		const state = new InputState(inputs, model.id);
 		const render = (where: string, code: string) => {
 			state.unknownIds.clear();
 			const out = state.render(code);

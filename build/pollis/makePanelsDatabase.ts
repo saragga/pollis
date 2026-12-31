@@ -9,12 +9,19 @@
 //
 //   node build/pollis/makePanelsDatabase.ts
 //
-// Three tables, linked by the code of a panel, the short one in its TOML (JLC for Translate Julia to C), which no other
+// Five tables, linked by the code of a panel, the short one in its TOML (JLC for Translate Julia to C), which no other
 // panel has and which never changes:
 //   panels      a panel to a row: its code, its id, which names its files (translateC), its title, scaffold, commands, menu titles, and its TOML as JSON, with the works its
 //               References cite in full. A panel written in code alone, without a TOML, has no content.
 //   documents   its wikis and notebooks, in the panel's order, each with its text. One that several panels show has a
 //               row for each; one that no panel names has no code.
+//   inputs      its input fields, each with its default value, its choices and the step it is in.
+//   code_boxes  its code boxes: Example Code and the Next Steps of each tab, and the code of steps, of their actions and of
+//               rows. `code` is the box as the page opens, its inputs at their defaults; `runnable` has the code before
+//               it that it needs, so that it runs in a fresh Julia session (or, for SQL, in Pollis's databases) once the
+//               packages in panel_packages are installed. A box that the page shows only with another choice has that
+//               choice made (shown_at_first is false), and `inputs` says the values. `empty_inputs` names those that
+//               have no default, as a file of the user's, which the code may need. `template` is the code as in the TOML.
 //   media       its videos, as links. Images and sounds would have their bytes in content; no panel has any yet.
 // And three views: panel_references, panel_packages, and missing_documents, the files that a panel names and are not there.
 
@@ -22,7 +29,8 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { DuckDBInstance, LIST, VARCHAR, type DuckDBAppender } from '@duckdb/node-api';
 import { panelCommands, expandReferenceKeys, readReferencesDatabase } from '../lib/pollis-bib.ts';
-import { parseToml, type TomlValue } from '../../src/vs/workbench/contrib/model/browser/common/tomlPanelData.ts';
+import { parseToml, tomlToPanelData, type TomlValue } from '../../src/vs/workbench/contrib/model/browser/common/tomlPanelData.ts';
+import { codeBoxes, InputState, isChoice, panelInputs } from './panelCode.ts';
 import { MODEL_DIR, NOTEBOOKS_DIR, Pollis, ROOT, TOOLBOXES_DIR, WEBVIEWS_DIR, WIKI_DIR } from './panelResolver.ts';
 
 const OUT_FILE = path.join(ROOT, 'internal-reports', 'PollisPanels.duckdb');
@@ -36,6 +44,8 @@ const OWN_CODE_CODES: Record<string, string> = { cpviz: 'CATPLT', cviz: 'STPLOT'
 const TABLES = `
 CREATE TABLE panels (code VARCHAR PRIMARY KEY, id VARCHAR NOT NULL UNIQUE, title VARCHAR NOT NULL, source VARCHAR NOT NULL, scaffold VARCHAR NOT NULL, menu_titles VARCHAR[], commands VARCHAR[], file VARCHAR NOT NULL, content JSON);
 CREATE TABLE documents (panel_code VARCHAR REFERENCES panels (code), kind VARCHAR NOT NULL, position INTEGER, name VARCHAR, description VARCHAR, file VARCHAR NOT NULL, content VARCHAR);
+CREATE TABLE inputs (panel_code VARCHAR NOT NULL REFERENCES panels (code), position INTEGER NOT NULL, place VARCHAR, id VARCHAR NOT NULL, label VARCHAR, kind VARCHAR NOT NULL, default_value VARCHAR, placeholder VARCHAR, tooltip VARCHAR, shown_when VARCHAR, tabs VARCHAR[], choices JSON, PRIMARY KEY (panel_code, id));
+CREATE TABLE code_boxes (panel_code VARCHAR NOT NULL REFERENCES panels (code), position INTEGER NOT NULL, box VARCHAR NOT NULL, part VARCHAR NOT NULL, tab VARCHAR, title VARCHAR, description VARCHAR, language VARCHAR NOT NULL, shown_when VARCHAR, shown_at_first BOOLEAN NOT NULL, inputs JSON NOT NULL, empty_inputs VARCHAR[] NOT NULL, runs_first VARCHAR[] NOT NULL, code VARCHAR NOT NULL, runnable VARCHAR NOT NULL, template VARCHAR NOT NULL, PRIMARY KEY (panel_code, box));
 CREATE TABLE media (panel_code VARCHAR REFERENCES panels (code), kind VARCHAR NOT NULL, title VARCHAR, description VARCHAR, package VARCHAR, url VARCHAR, content BLOB);
 CREATE VIEW panel_references AS
 	SELECT code AS panel_code, panels.title AS panel, work ->> 'authors' AS authors, TRY_CAST(work ->> 'year' AS INTEGER) AS year, work ->> 'title' AS title, work ->> 'journal' AS journal, work ->> 'doi' AS doi, work ->> 'url' AS url
@@ -180,6 +190,38 @@ async function main(): Promise<void> {
 		string(appender, panel.toml && JSON.stringify(panel.toml));
 	}));
 
+	const data = panels.flatMap(({ code, toml }) => toml ? [{ code, opensWith: text(meta(toml).defaultModel), panel: tomlToPanelData(toml) }] : []);
+	const list = (appender: DuckDBAppender, values: readonly string[]) => appender.appendList(values, LIST(VARCHAR));
+	await append('inputs', data.flatMap(({ code, opensWith, panel }) => {
+		const inputs = panelInputs(panel);
+		// The first tab is the one the page opens with, unless it names another
+		const state = new InputState(inputs.map(({ input }) => input), opensWith ?? panel.models?.[0]?.id ?? '');
+		// The page reads the first input of an id
+		return inputs.filter(({ input }, index) => inputs.findIndex(other => other.input.id === input.id) === index).map(({ place, input }, index) => (appender: DuckDBAppender) => {
+			string(appender, code);
+			appender.appendInteger(index + 1);
+			for (const value of [place, input.id, input.label, input.kind ?? 'text', state.value(input.id) || undefined, input.placeholder, input.tooltip, input.when]) {
+				string(appender, value);
+			}
+			input.models ? list(appender, input.models) : appender.appendNull();
+			string(appender, isChoice(input) ? JSON.stringify((input.options ?? []).map(({ value, label, models, when }) => ({ value, label, tabs: models, shown_when: when }))) : undefined);
+		});
+	}));
+	await append('code_boxes', data.flatMap(({ code, panel }) => codeBoxes(panel).map((box, index) => (appender: DuckDBAppender) => {
+		string(appender, code);
+		appender.appendInteger(index + 1);
+		for (const value of [box.box, box.part, box.tab, box.title, box.description, box.language, box.when]) {
+			string(appender, value);
+		}
+		appender.appendBoolean(box.shownAtFirst);
+		string(appender, JSON.stringify(box.inputs));
+		list(appender, box.emptyInputs);
+		list(appender, box.runsFirst);
+		for (const value of [box.code, box.runnable, box.template]) {
+			appender.appendVarchar(value);
+		}
+	})));
+
 	const shown = new Set<string>();
 	const document = (code: string | undefined, kind: string, position: number | undefined, name: string | undefined, description: string | undefined, file: string, content: string | undefined) => (appender: DuckDBAppender) => {
 		string(appender, code);
@@ -217,12 +259,12 @@ async function main(): Promise<void> {
 		appender.appendNull();
 	}))));
 
-	const counted = await connection.runAndReadAll('SELECT (SELECT count(*) FROM panels), (SELECT count(*) FROM documents), (SELECT count(*) FROM media), (SELECT count(*) FROM missing_documents), (SELECT count(*) FROM documents WHERE panel_code IS NULL)');
-	const [panelCount, documentCount, mediaCount, missing, withoutPanel] = counted.getRows()[0].map(Number);
+	const counted = await connection.runAndReadAll('SELECT (SELECT count(*) FROM panels), (SELECT count(*) FROM documents), (SELECT count(*) FROM media), (SELECT count(*) FROM inputs), (SELECT count(*) FROM code_boxes), (SELECT count(*) FROM missing_documents), (SELECT count(*) FROM documents WHERE panel_code IS NULL)');
+	const [panelCount, documentCount, mediaCount, inputCount, boxCount, missing, withoutPanel] = counted.getRows()[0].map(Number);
 	connection.closeSync();
 	instance.closeSync();
 	fs.renameSync(partial, OUT_FILE);
-	console.log(`Wrote ${relative(OUT_FILE)} (${(fs.statSync(OUT_FILE).size / 1e6).toFixed(1)} MB): ${panelCount} panels, ${documentCount} documents, ${mediaCount} media; ${missing} documents that a panel names are missing, ${withoutPanel} belong to no panel.`);
+	console.log(`Wrote ${relative(OUT_FILE)} (${(fs.statSync(OUT_FILE).size / 1e6).toFixed(1)} MB): ${panelCount} panels, ${documentCount} documents, ${mediaCount} media, ${inputCount} inputs, ${boxCount} code boxes; ${missing} documents that a panel names are missing, ${withoutPanel} belong to no panel.`);
 }
 
 await main();

@@ -324,7 +324,7 @@ using WorldBankData, Tables, Plots
 
 tbl = wdi("NY.GDP.PCAP.KD", "PT", 1990, 2024)
 plot(Tables.getcolumn(tbl, :year), Tables.getcolumn(tbl, :NY_GDP_PCAP_KD),
-     xlabel = "year", ylabel = "GDP per capita (constant 2015 US\\$)", legend = false, marker = :circle)
+     xlabel = "year", ylabel = "GDP per capita (constant 2015 US\$)", legend = false, marker = :circle)
 """
 
 [[actionGroups.actions]]
@@ -357,7 +357,7 @@ tbl = wdi(["NY.GDP.PCAP.KD", "SP.DYN.LE00.IN"], "all", 2022, 2022; extra = true)
 rows = [r for r in Tables.rows(tbl)
         if r.region != "Aggregates" && !ismissing(r.NY_GDP_PCAP_KD) && !ismissing(r.SP_DYN_LE00_IN)]
 scatter([r.NY_GDP_PCAP_KD for r in rows], [r.SP_DYN_LE00_IN for r in rows],
-        xscale = :log10, xlabel = "GDP per capita (constant 2015 US\\$, log)",
+        xscale = :log10, xlabel = "GDP per capita (constant 2015 US\$, log)",
         ylabel = "life expectancy (years)", legend = false, markersize = 3)
 """
 
