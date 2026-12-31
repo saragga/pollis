@@ -5,6 +5,7 @@
 
 [meta]
 title = "Decomposition and Constrained Multi-Objective Optimisation"
+code = "DCMOO"
 viewType = "pollis.dcm"
 defaultModel = "moead"
 

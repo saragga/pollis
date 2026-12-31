@@ -5,6 +5,7 @@
 
 [meta]
 title = "Stochastic Gradient Methods"
+code = "SGM"
 viewType = "pollis.fom"
 defaultModel = "sgd"
 

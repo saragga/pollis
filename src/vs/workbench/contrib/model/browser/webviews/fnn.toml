@@ -5,6 +5,7 @@
 
 [meta]
 title = "Feedforward Neural Networks"
+code = "FNN"
 viewType = "pollis.fnn"
 defaultModel = "mlp"
 

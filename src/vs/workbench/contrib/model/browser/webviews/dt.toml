@@ -5,6 +5,7 @@
 
 [meta]
 title = "Decision Tree Models"
+code = "DTREE"
 viewType = "pollis.dt"
 defaultModel = "dt"
 

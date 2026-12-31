@@ -6,6 +6,7 @@
 
 [meta]
 title = "Snowball Search Map"
+code = "SNOWB"
 viewType = "pollis.snowballSearch"
 pageCommand = "pollis.compose.snowballSearch"
 

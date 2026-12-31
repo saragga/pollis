@@ -5,6 +5,7 @@
 
 [meta]
 title = "Regression Performance"
+code = "REGPER"
 viewType = "pollis.rp"
 defaultModel = "main"
 

@@ -6,6 +6,7 @@
 
 [meta]
 title = "Translate Julia to Rust"
+code = "JLRUST"
 viewType = "pollis.translateRust"
 pageCommand = "pollis.compilation.translateRust"
 

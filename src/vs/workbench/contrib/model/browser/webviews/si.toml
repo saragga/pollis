@@ -5,6 +5,7 @@
 
 [meta]
 title = "System Identification Methods"
+code = "SYSID"
 viewType = "pollis.si"
 defaultModel = "arx"
 

@@ -12,6 +12,7 @@
 
 [meta]
 title = "Transcribe a Document"
+code = "TRDOC"
 viewType = "pollis.transcription"
 pageCommand = "pollis.transcription"
 style = "timeArrow"

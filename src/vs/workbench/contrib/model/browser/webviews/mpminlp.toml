@@ -5,6 +5,7 @@
 
 [meta]
 title = "Mixed-Integer Nonlinear Programming"
+code = "MINLP"
 viewType = "pollis.mpminlp"
 defaultModel = "scip"
 

@@ -6,6 +6,7 @@
 
 [meta]
 title = "Benchmark Answering Models"
+code = "BENANS"
 viewType = "pollis.modelBenchmarks"
 pageCommand = "pollis.modelBenchmarks"
 

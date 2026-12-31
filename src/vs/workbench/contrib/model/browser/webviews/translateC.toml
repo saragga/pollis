@@ -1,0 +1,532 @@
+# Translate Julia to C Webview Configuration
+# A Time Arrow panel of Compose > Compilation Lab, in five steps: a Julia function in a file, the C that LegibleC.jl writes from it,
+# a library built from that C and called from Julia, the two compared, and a program in C that needs no Julia. `pageCommand` is the
+# command that opens it. The build script generates:
+# - src/vs/workbench/contrib/model/browser/webviews/translateC.data.ts
+# Run: npm run gulp compile-toml
+
+[meta]
+title = "Translate Julia to C"
+code = "JLC"
+viewType = "pollis.translateC"
+pageCommand = "pollis.compilation.translateC"
+style = "timeArrow"
+intro = "`LegibleC.jl` writes, from a numerical function in Julia, the C a careful engineer would have written by hand: arrays of fixed size, small functions named after the mathematics they do, your names, comments and docstrings, and nothing to link but the C standard library. You keep the Julia, and the C is made again from it whenever it changes. What LegibleC does not understand it refuses, with a message. It needs Julia 1.13 or later. A step first runs the steps before it that have not run in the Julia REPL as they are now."
+
+[[packages]]
+name = "LegibleC.jl"
+github = "https://github.com/JoelHarter/LegibleC.jl"
+
+[[packages]]
+name = "StaticArrays.jl"
+github = "https://github.com/JuliaArrays/StaticArrays.jl"
+
+[[packages]]
+name = "Chairmarks.jl"
+github = "https://github.com/LilithHafner/Chairmarks.jl"
+
+[[wikis]]
+name = "Overview"
+file = "translateC/overview.md"
+bundled = true
+description = "What LegibleC writes from a Julia function, the five steps of Translate Julia to C, its examples, and when to translate rather than compile"
+
+[[wikis]]
+name = "Factsheet"
+file = "translateC/factsheet.md"
+bundled = true
+description = "Steps, inputs, files, options of transpile, compiler flags and requirements at a glance"
+
+[[wikis]]
+separator = true
+label = "The Translation"
+
+[[wikis]]
+name = "Julia That LegibleC Translates"
+file = "translateC/what-translates.md"
+bundled = true
+description = "The types, arrays, linear algebra and control flow that become C, what is refused, how to read a refusal, and how to translate a function of your own"
+
+[[wikis]]
+name = "From Julia to C"
+file = "translateC/julia-to-c.md"
+bundled = true
+description = "What names, matrices, helpers, structs, several results, constants and comments of Julia become in the C of LegibleC"
+
+[[wikis]]
+separator = true
+label = "Using the C"
+
+[[wikis]]
+name = "Calling the C"
+file = "translateC/calling-c.md"
+bundled = true
+description = "The C of LegibleC called from Julia with @ccall and from a program in C: matrices row by row, structs by value, and arrays that C fills"
+
+[[wikis]]
+name = "The Same Result in C"
+file = "translateC/same-result.md"
+bundled = true
+description = "Why the C and the Julia agree to the last digit or to rounding: fused multiply-add, -ffast-math, integers that wrap round, and what Compare checks"
+
+[[references]]
+separator = true
+label = "Software"
+
+[[references]]
+key = "Har2026a"
+
+[[references]]
+separator = true
+label = "Original Papers"
+
+[[references]]
+key = "Jul1918a"
+
+[[references]]
+key = "Kal1960a"
+
+[[references]]
+key = "Man1980a"
+
+[[steps]]
+id = "function"
+title = "The Function"
+intro = "Puts the example in a file of Julia, opens it in the editor and runs it. The file is the program, and the C is made from it: change it there, save it, and run Translate again. A file already there is kept as you left it; to have the original back, delete yours and run the step again. A function of yours is read from its own file, which nothing changes."
+tableAfter = "example"
+tableColumns = ["Example", "What It Shows"]
+code = '''
+Pollis.packages("LegibleC", "StaticArrays", "Chairmarks")  # installs those this Julia does not have
+using StaticArrays, LinearAlgebra, InteractiveUtils
+
+{{?example=mandelbrot|julia}} # The function, in a file of its own: LegibleC reads its comments there. A file already there is kept
+{{?example=mandelbrot|julia}} folder = joinpath(expanduser(raw"{{folder}}"), "fractal")
+{{?example=mandelbrot|julia}} source_file = joinpath(mkpath(folder), "escape_time.jl")
+{{?example=mandelbrot|julia}} isfile(source_file) || write(source_file, """
+{{?example=mandelbrot|julia}} "The iterations of z^2 + c before |z| passes 2, at most `maxiter`, for z = zr + i zi and c = cr + i ci."
+{{?example=mandelbrot|julia}} function escape_time(zr::Float64, zi::Float64, cr::Float64, ci::Float64, maxiter::Int32)
+{{?example=mandelbrot|julia}}     k = zero(maxiter)
+{{?example=mandelbrot|julia}}     while k < maxiter
+{{?example=mandelbrot|julia}}         zr2 = zr * zr
+{{?example=mandelbrot|julia}}         zi2 = zi * zi
+{{?example=mandelbrot|julia}}
+{{?example=mandelbrot|julia}}         # |z| > 2, with no square root
+{{?example=mandelbrot|julia}}         zr2 + zi2 > 4.0 && return k
+{{?example=mandelbrot|julia}}
+{{?example=mandelbrot|julia}}         # z = z^2 + c, the imaginary part first
+{{?example=mandelbrot|julia}}         zi = 2.0 * zr * zi + ci
+{{?example=mandelbrot|julia}}         zr = zr2 - zi2 + cr
+{{?example=mandelbrot|julia}}         k += one(maxiter)
+{{?example=mandelbrot|julia}}     end
+{{?example=mandelbrot|julia}}     return maxiter
+{{?example=mandelbrot|julia}} end
+{{?example=mandelbrot|julia}} """)
+{{?example=mandelbrot|julia}} include(source_file)
+{{?example=mandelbrot|julia}} edit(source_file)  # opens it in the editor
+{{?example=mandelbrot}} # The example: the Mandelbrot set, on a grid of pixels
+{{?example=mandelbrot}} julia_set, c = false, 0.0im
+{{?example=mandelbrot}} x0, x1, y0, y1 = -2.2, 0.8, -1.2, 1.2
+{{?example=julia}} # The example: the Julia set of c, on a grid of pixels
+{{?example=julia}} julia_set, c = true, -0.8 + 0.156im
+{{?example=julia}} x0, x1, y0, y1 = -1.6, 1.6, -1.0, 1.0
+{{?example=mandelbrot|julia}} width = 800
+{{?example=mandelbrot|julia}} height = round(Int, width * (y1 - y0) / (x1 - x0))
+{{?example=mandelbrot|julia}} spacing = (x1 - x0) / (width - 1)  # the distance between two pixels, across and down
+{{?example=mandelbrot|julia}} maxiter = Int32(256)
+{{?example=mandelbrot|julia}}
+{{?example=mandelbrot|julia}} # The count of every pixel, with escape_time in Julia or in C
+{{?example=mandelbrot|julia}} function fractal_counts(escape, x0, y0, spacing, height, width, julia_set, c, maxiter)
+{{?example=mandelbrot|julia}}     counts = Matrix{Int32}(undef, height, width)
+{{?example=mandelbrot|julia}}     for j in 1:width, i in 1:height
+{{?example=mandelbrot|julia}}         x = x0 + (j - 1) * spacing
+{{?example=mandelbrot|julia}}         y = y0 + (i - 1) * spacing
+{{?example=mandelbrot|julia}}         counts[i, j] = julia_set ? escape(x, y, real(c), imag(c), maxiter) : escape(0.0, 0.0, x, y, maxiter)
+{{?example=mandelbrot|julia}}     end
+{{?example=mandelbrot|julia}}     return counts
+{{?example=mandelbrot|julia}} end
+{{?example=mandelbrot|julia}} julia_counts = fractal_counts(escape_time, x0, y0, spacing, height, width, julia_set, c, maxiter)
+{{?example=mandelbrot|julia}} println(count(==(maxiter), julia_counts), " of ", length(julia_counts), " pixels are inside the set")
+{{?example=kalman}} # The function, in a file of its own: LegibleC reads its comments there. A file already there is kept
+{{?example=kalman}} folder = joinpath(expanduser(raw"{{folder}}"), "kalman")
+{{?example=kalman}} source_file = joinpath(mkpath(folder), "kalman.jl")
+{{?example=kalman}} isfile(source_file) || write(source_file, """
+{{?example=kalman}} using StaticArrays, LinearAlgebra
+{{?example=kalman}}
+{{?example=kalman}} "One step of the Kalman filter: the state `x` and its covariance `P`, predicted and then corrected by the measurement `z`."
+{{?example=kalman}} function kalman(x::SVector{4,Float64}, P::SMatrix{4,4,Float64,16}, z::SVector{2,Float64},
+{{?example=kalman}}                 F::SMatrix{4,4,Float64,16}, H::SMatrix{2,4,Float64,8},
+{{?example=kalman}}                 Q::SMatrix{4,4,Float64,16}, R::SMatrix{2,2,Float64,4})
+{{?example=kalman}}     # Predict: where the state should be now, and how uncertain that is
+{{?example=kalman}}     x = F * x
+{{?example=kalman}}     P = F * P * transpose(F) + Q
+{{?example=kalman}}
+{{?example=kalman}}     # Correct: the gain K weighs the measurement against the prediction
+{{?example=kalman}}     S = H * P * transpose(H) + R
+{{?example=kalman}}     K = P * transpose(H) * inv(S)
+{{?example=kalman}}     x = x + K * (z - H * x)
+{{?example=kalman}}     P = P - K * H * P
+{{?example=kalman}}     return x, P
+{{?example=kalman}} end
+{{?example=kalman}} """)
+{{?example=kalman}} include(source_file)
+{{?example=kalman}} edit(source_file)  # opens it in the editor
+{{?example=kalman}}
+{{?example=kalman}} # The example: a target that moves in a straight line at constant speed, its position measured with noise every
+{{?example=kalman}} # tenth of a second. The state is the position and the velocity, each across and up
+{{?example=kalman}} using Random
+{{?example=kalman}} dt = 0.1
+{{?example=kalman}} F = @SMatrix [1.0 0.0 dt 0.0; 0.0 1.0 0.0 dt; 0.0 0.0 1.0 0.0; 0.0 0.0 0.0 1.0]
+{{?example=kalman}} H = @SMatrix [1.0 0.0 0.0 0.0; 0.0 1.0 0.0 0.0]
+{{?example=kalman}} Q = SMatrix{4,4,Float64}(0.0001I)
+{{?example=kalman}} R = SMatrix{2,2,Float64}(0.25I)
+{{?example=kalman}} x_start = @SVector zeros(4)
+{{?example=kalman}} P_start = SMatrix{4,4,Float64}(10.0I)
+{{?example=kalman}} rng = Xoshiro(1)
+{{?example=kalman}} measurements = [SVector(2.0, 1.0) * k * dt + 0.5 * SVector(randn(rng), randn(rng)) for k in 1:1000]
+{{?example=kalman}}
+{{?example=kalman}} # The filter run over every measurement, with its step in Julia or in C
+{{?example=kalman}} function track(filter_step, x, P, measurements, F, H, Q, R)
+{{?example=kalman}}     for z in measurements
+{{?example=kalman}}         x, P = filter_step(x, P, z, F, H, Q, R)
+{{?example=kalman}}     end
+{{?example=kalman}}     return x, P
+{{?example=kalman}} end
+{{?example=kalman}} julia_state, julia_covariance = track(kalman, x_start, P_start, measurements, F, H, Q, R)
+{{?example=kalman}} println("Position and velocity after ", length(measurements), " measurements: ", round.(julia_state, digits = 3))
+{{?example=own}} # The function of yours, from its file, and one call of it
+{{?example=own}} source_file = abspath(expanduser(raw"{{ownFile}}"))
+{{?example=own}} include(source_file)
+{{?example=own}} folder = mkpath(joinpath(expanduser(raw"{{folder}}"), "{{ownFunction}}"))
+{{?example=own}} own_arguments = ({{ownArguments}},)
+{{?example=own}} julia_result = {{ownFunction}}(own_arguments...)
+'''
+
+[[steps.inputs]]
+id = "example"
+label = "Example"
+kind = "select"
+tooltip = "Two examples of the other pages of Compilation Lab, one with matrices, or a function in a file of your own."
+default = "kalman"
+
+[[steps.inputs.options]]
+value = "kalman"
+label = "Kalman Filter"
+
+[[steps.inputs.options]]
+value = "mandelbrot"
+label = "Mandelbrot Set"
+
+[[steps.inputs.options]]
+value = "julia"
+label = "Julia Set"
+
+[[steps.inputs.options]]
+value = "own"
+label = "A Function of Yours"
+
+[[steps.inputs]]
+id = "folder"
+label = "Folder"
+tooltip = "Where the Julia file of the example, the C and what is built from it are written, in a folder for each: programs/c of the open Pollis Cabinet, otherwise in Pollis's own folder."
+default = "~/.pollis/programs/c"
+folder = "programs/c"
+newRow = true
+
+[[steps.inputs]]
+id = "ownFile"
+label = "Your File"
+tooltip = "The Julia file that defines the function. The grey name in the box is only an example."
+default = ""
+placeholder = "my_function.jl"
+fileTypes = ["jl"]
+when = "example=own"
+newRow = true
+
+[[steps.inputs]]
+id = "ownFunction"
+label = "Function"
+tooltip = "The name of the function in your file."
+default = "my_function"
+when = "example=own"
+
+[[steps.inputs]]
+id = "ownArguments"
+label = "Arguments"
+tooltip = "The arguments of one call, with commas between them. Their types and sizes are those of the C: numbers, and vectors and matrices of StaticArrays.jl."
+default = "2.0, SVector(1.0, 2.0, 3.0)"
+when = "example=own"
+
+[[steps.tableRows]]
+cells = ["Kalman Filter", "One step of the filter that follows a moving target from noisy measurements, as in navigation: products of matrices, a transpose and an inverse, and two results. Each operation becomes a small function in C with its size in its name."]
+
+[[steps.tableRows]]
+cells = ["Mandelbrot Set", "How many times z^2 + c is repeated before a point escapes: a loop over numbers, the same function as in Translate Julia to Rust."]
+
+[[steps.tableRows]]
+cells = ["Julia Set", "The same function, with c fixed at -0.8 + 0.156i and z starting at the point."]
+
+[[steps.tableRows]]
+cells = ["A Function of Yours", "A function in a file of yours, called once with the arguments you give."]
+
+[[steps]]
+id = "translate"
+title = "Translate"
+intro = "Writes the C with `LegibleC.jl`, in the folder `out` beside the example's file, lists its files and opens the function in the editor. The folder is written anew each time, so make your changes in the Julia, not in the C. Julia that LegibleC cannot translate is refused, with the line and what to write instead."
+tableAfter = "split"
+tableColumns = ["File", "What It Holds"]
+code = '''
+using LegibleC
+
+# LegibleC 0.1.0 on Julia 1.13.4 and later: Julia takes many minutes to infer LegibleC's own code before the first
+# translation, a fault of Julia reported as JuliaLang/julia#65055, so that code runs without inference here
+if VERSION >= v"1.13.4" && pkgversion(LegibleC) <= v"0.1.0"
+    Core.eval(LegibleC, :(Base.Experimental.@compiler_options compile=min infer=no))
+end
+
+include(source_file)  # as it is now, with the changes you have saved
+rm(joinpath(folder, "out"); recursive = true, force = true)  # the C of the last translation
+{{?example=mandelbrot|julia}} c_files = transpile(escape_time; project = "fractal", outpath = folder, source = {{source}}, split = {{split}})
+{{?example=kalman}} c_files = transpile(kalman; project = "kalman_filter", outpath = folder, source = {{source}}, split = {{split}})
+{{?example=own}} c_files = transpile(({{ownFunction}}, map(typeof, own_arguments)...); project = "{{ownFunction}}_c", outpath = folder, source = {{source}}, split = {{split}})
+c_file = c_files isa AbstractString ? c_files : first(c_files)
+foreach(println, readdir(dirname(c_file); join = true))
+edit(c_file)  # opens it in the editor
+'''
+
+[[steps.inputs]]
+id = "split"
+label = "Files"
+kind = "radio"
+tooltip = "Whether each function has a file of its own, or all are in one."
+default = "true"
+
+[[steps.inputs.options]]
+value = "true"
+label = "One per Function"
+
+[[steps.inputs.options]]
+value = "false"
+label = "All in One"
+
+[[steps.inputs]]
+id = "source"
+label = "Julia Lines"
+kind = "radio"
+tooltip = "Whether each line of Julia is written as a comment above the C made from it. Your own comments are always kept."
+default = "true"
+
+[[steps.inputs.options]]
+value = "true"
+label = "Shown in the C"
+
+[[steps.inputs.options]]
+value = "false"
+label = "Left Out"
+
+[[steps.tableRows]]
+cells = ["kalman.c, kalman.h", "The filter, and its declaration under a comment made from its docstring, with the struct `kalman_t` that holds its two results."]
+when = "example=kalman&split=true"
+
+[[steps.tableRows]]
+cells = ["helper.h", "The operations on matrices the filter needs, each for its sizes, as `mul_4x4_4x4` and `inv_2x2`."]
+when = "example=kalman&split=true"
+
+[[steps.tableRows]]
+cells = ["kalman_filter.h", "The one file a program in C includes, which includes the others."]
+when = "example=kalman&split=true"
+
+[[steps.tableRows]]
+cells = ["kalman_filter.c, kalman_filter.h", "The filter, its two results as the struct `kalman_t`, and the operations on matrices it needs."]
+when = "example=kalman&split=false"
+
+[[steps.tableRows]]
+cells = ["escape_time.c, escape_time.h", "The function, and its declaration under a comment made from its docstring."]
+when = "example=mandelbrot|julia&split=true"
+
+[[steps.tableRows]]
+cells = ["fractal.h", "The one file a program in C includes, which includes the other."]
+when = "example=mandelbrot|julia&split=true"
+
+[[steps.tableRows]]
+cells = ["fractal.c, fractal.h", "The function, and its declaration under a comment made from its docstring."]
+when = "example=mandelbrot|julia&split=false"
+
+[[steps.tableRows]]
+cells = ["A `.c` and a `.h` for each function", "Your function and those it calls, each in files with its name."]
+when = "example=own&split=true"
+
+[[steps.tableRows]]
+cells = ["helper.h, helper.c", "The operations on arrays they need, when there are any."]
+when = "example=own&split=true"
+
+[[steps.tableRows]]
+cells = ["One `.c` and one `.h`", "Everything, in files with the name of your function followed by `_c`."]
+when = "example=own&split=false"
+
+[[steps]]
+id = "build"
+title = "Build"
+intro = "Compiles the C to a library with the C compiler of this computer, `clang` or `gcc`, with its warnings on, and defines the Julia function that calls it. macOS needs the Command Line Tools, Linux `gcc`, and Windows `gcc` from MinGW-w64."
+code = '''
+using Libdl
+
+# The C compiler on the path, clang or GCC
+compiler = something(Sys.which("cc"), Sys.which("gcc"), Sys.which("clang"), Some(nothing))
+compiler === nothing && error("No C compiler found: on macOS install the Command Line Tools (xcode-select --install); on Linux install gcc; on Windows install MinGW-w64 with its gcc")
+
+# A library Julia has open is closed first, so that the new one takes its place
+if @isdefined(c_library) && c_library !== nothing
+    Libdl.dlclose(c_library)
+    c_library = nothing
+end
+
+# -fwrapv makes integers wrap round as Julia's do; -ffp-contract=off keeps a * b + c a product rounded, then a sum
+c_flags = `-std=c11 -O2 -fwrapv -ffp-contract=off`
+c_sources = filter(endswith(".c"), readdir(joinpath(folder, "out"); join = true))
+library_file = joinpath(folder, "library." * Libdl.dlext)
+rm(library_file; force = true)
+run(`$compiler $c_flags -Wall -Wextra -shared -fPIC -o $library_file $c_sources -lm`)
+c_library = Libdl.dlopen(library_file)
+println("Built ", library_file)
+
+{{?example=mandelbrot|julia}} # The C function called from Julia, with the arguments of the original
+{{?example=mandelbrot|julia}} escape_time_pointer::Ptr{Cvoid} = Libdl.dlsym(c_library, :escape_time)
+{{?example=mandelbrot|julia}} function escape_time_c(zr, zi, cr, ci, maxiter)
+{{?example=mandelbrot|julia}}     return @ccall $escape_time_pointer(zr::Float64, zi::Float64, cr::Float64, ci::Float64, maxiter::Int32)::Int32
+{{?example=mandelbrot|julia}} end
+{{?example=kalman}} # What the C function returns, kalman_t in kalman.h, as Julia lays it out: the same numbers in the same order
+{{?example=kalman}} struct KalmanResult
+{{?example=kalman}}     x::NTuple{4,Float64}
+{{?example=kalman}}     P::NTuple{16,Float64}
+{{?example=kalman}} end
+{{?example=kalman}}
+{{?example=kalman}} # The C function called from Julia, with the arguments and the result of the original. Julia stores a matrix column by
+{{?example=kalman}} # column and C row by row, so each matrix is transposed on its way in and out
+{{?example=kalman}} kalman_pointer::Ptr{Cvoid} = Libdl.dlsym(c_library, :kalman)
+{{?example=kalman}} function kalman_c(x, P, z, F, H, Q, R)
+{{?example=kalman}}     result = @ccall $kalman_pointer(x::Ref{SVector{4,Float64}}, transpose(P)::Ref{SMatrix{4,4,Float64,16}},
+{{?example=kalman}}         z::Ref{SVector{2,Float64}}, transpose(F)::Ref{SMatrix{4,4,Float64,16}}, transpose(H)::Ref{SMatrix{4,2,Float64,8}},
+{{?example=kalman}}         transpose(Q)::Ref{SMatrix{4,4,Float64,16}}, transpose(R)::Ref{SMatrix{2,2,Float64,4}})::KalmanResult
+{{?example=kalman}}     return SVector{4}(result.x), transpose(SMatrix{4,4}(result.P))
+{{?example=kalman}} end
+{{?example=own}} # The C function called from Julia, for a function of numbers, static vectors and static matrices that returns one of
+{{?example=own}} # them. Julia stores a matrix column by column and C row by row, so each matrix is transposed on its way in and out
+{{?example=own}} row_by_row(value::Number) = value
+{{?example=own}} row_by_row(value::StaticVector) = SVector(value)
+{{?example=own}} row_by_row(value::StaticMatrix) = SMatrix(transpose(value))
+{{?example=own}} row_by_row(value) = error("Build calls a C function of numbers, static vectors and static matrices, not of a ", typeof(value), ": the C is in ", joinpath(folder, "out"))
+{{?example=own}} c_type(value::Number) = typeof(value)
+{{?example=own}} c_type(value) = Ref{typeof(row_by_row(value))}
+{{?example=own}}
+{{?example=own}} own_pointer::Ptr{Cvoid} = Libdl.dlsym(c_library, Symbol(first(splitext(basename({{split}} ? c_file : "{{ownFunction}}.c")))))
+{{?example=own}} argument_names = [Symbol(:argument, k) for k in eachindex(own_arguments)]
+{{?example=own}} argument_types = map(c_type, own_arguments)
+{{?example=own}} passed = [:(row_by_row($name)) for name in argument_names]
+{{?example=own}} if julia_result isa Number
+{{?example=own}}     @eval own_function_c($(argument_names...)) = ccall(own_pointer, $(typeof(julia_result)), ($(argument_types...),), $(passed...))
+{{?example=own}} else
+{{?example=own}}     # An array comes back through a last argument, which C fills
+{{?example=own}}     @eval function own_function_c($(argument_names...))
+{{?example=own}}         out = Ref{$(typeof(row_by_row(julia_result)))}()
+{{?example=own}}         ccall(own_pointer, Cvoid, ($(argument_types...), $(c_type(julia_result))), $(passed...), out)
+{{?example=own}}         return row_by_row(out[])
+{{?example=own}}     end
+{{?example=own}} end
+'''
+
+[[steps]]
+id = "compare"
+title = "Compare"
+intro = "Calls the Julia and the C with the same arguments, checks that they give the same result, and then times them. The counts of the Mandelbrot set and the Julia set must be equal at every pixel. The filter may differ in the last digits, because Julia rounds some of its sums and products together. The C is not made to be faster than Julia, which compiles to machine code too: it is for where Julia cannot go."
+code = '''
+using Chairmarks
+
+{{?example=mandelbrot|julia}} c_counts = fractal_counts(escape_time_c, x0, y0, spacing, height, width, julia_set, c, maxiter)
+{{?example=mandelbrot|julia}} println(count(c_counts .!= julia_counts), " of ", length(julia_counts), " pixels have another count in C")
+{{?example=mandelbrot|julia}}
+{{?example=mandelbrot|julia}} # The time of the whole picture, the fastest of several timings
+{{?example=mandelbrot|julia}} julia_seconds = (@b fractal_counts($escape_time, $x0, $y0, $spacing, $height, $width, $julia_set, $c, $maxiter)).time
+{{?example=mandelbrot|julia}} c_seconds = (@b fractal_counts($escape_time_c, $x0, $y0, $spacing, $height, $width, $julia_set, $c, $maxiter)).time
+{{?example=mandelbrot|julia}} println(rpad("Julia", 8), lpad(round(julia_seconds * 1e3, sigdigits = 4), 10), " ms")
+{{?example=mandelbrot|julia}} println(rpad("C", 8), lpad(round(c_seconds * 1e3, sigdigits = 4), 10), " ms   ", round(c_seconds / julia_seconds, sigdigits = 3), " times Julia's")
+{{?example=kalman}} c_state, c_covariance = track(kalman_c, x_start, P_start, measurements, F, H, Q, R)
+{{?example=kalman}} println("Position and velocity in Julia: ", julia_state)
+{{?example=kalman}} println("Position and velocity in C:     ", c_state)
+{{?example=kalman}} println("Largest difference, the covariance included: ", max(maximum(abs, c_state - julia_state), maximum(abs, c_covariance - julia_covariance)))
+{{?example=kalman}} isapprox(c_state, julia_state) && isapprox(c_covariance, julia_covariance) || error("The C gives another result than Julia")
+{{?example=kalman}}
+{{?example=kalman}} # The time of the filter over every measurement, the fastest of several timings
+{{?example=kalman}} julia_seconds = (@b track($kalman, $x_start, $P_start, $measurements, $F, $H, $Q, $R)).time
+{{?example=kalman}} c_seconds = (@b track($kalman_c, $x_start, $P_start, $measurements, $F, $H, $Q, $R)).time
+{{?example=kalman}} println(rpad("Julia", 8), lpad(round(julia_seconds * 1e6, sigdigits = 4), 10), " microseconds")
+{{?example=kalman}} println(rpad("C", 8), lpad(round(c_seconds * 1e6, sigdigits = 4), 10), " microseconds   ", round(c_seconds / julia_seconds, sigdigits = 3), " times Julia's")
+{{?example=own}} c_result = own_function_c(own_arguments...)
+{{?example=own}} println("Julia: ", julia_result)
+{{?example=own}} println("C:     ", c_result)
+{{?example=own}} isequal(c_result, julia_result) ? println("The two are equal to the last digit") :
+{{?example=own}}     isapprox(c_result, julia_result) ? println("The two are equal to rounding") : error("The C gives another result than Julia")
+{{?example=own}}
+{{?example=own}} # The time of one call, the fastest of several timings
+{{?example=own}} julia_seconds = (@b {{ownFunction}}($own_arguments...)).time
+{{?example=own}} c_seconds = (@b own_function_c($own_arguments...)).time
+{{?example=own}} println(rpad("Julia", 8), lpad(round(julia_seconds * 1e9, sigdigits = 4), 10), " nanoseconds")
+{{?example=own}} println(rpad("C", 8), lpad(round(c_seconds * 1e9, sigdigits = 4), 10), " nanoseconds   ", round(c_seconds / julia_seconds, sigdigits = 3), " times Julia's")
+'''
+
+[[steps]]
+id = "program"
+title = "Run It without Julia"
+optional = true
+optionalNote = "Optional: no other step needs it."
+runFirst = false
+needs = ["function", "translate", "build"]
+when = "example!=own"
+intro = "Writes a short program in C that calls the function, compiles it with the C of Step 2, and runs it. Neither Julia nor any library of Julia is in it: its files can go to any computer with a C compiler."
+code = '''
+{{?example=mandelbrot|julia}} # A program in C that draws the Mandelbrot set in characters
+{{?example=mandelbrot|julia}} program_source = joinpath(folder, "main.c")
+{{?example=mandelbrot|julia}} write(program_source, raw"""
+{{?example=mandelbrot|julia}} #include <stdio.h>
+{{?example=mandelbrot|julia}} #include "fractal.h"
+{{?example=mandelbrot|julia}}
+{{?example=mandelbrot|julia}} int main(void) {
+{{?example=mandelbrot|julia}}     for (int row = 0; row < 25; row++) {
+{{?example=mandelbrot|julia}}         for (int column = 0; column < 75; column++) {
+{{?example=mandelbrot|julia}}             double x = -2.2 + column * 3.0 / 74;
+{{?example=mandelbrot|julia}}             double y = -1.2 + row * 2.4 / 24;
+{{?example=mandelbrot|julia}}             putchar(" .:-=+*#%@"[escape_time(0.0, 0.0, x, y, 90) / 10]);
+{{?example=mandelbrot|julia}}         }
+{{?example=mandelbrot|julia}}         putchar('\n');
+{{?example=mandelbrot|julia}}     }
+{{?example=mandelbrot|julia}}     return 0;
+{{?example=mandelbrot|julia}} }
+{{?example=mandelbrot|julia}} """)
+{{?example=kalman}} # A program in C that follows a target moving at 2 metres a second across and 1 up, measured with no noise
+{{?example=kalman}} program_source = joinpath(folder, "main.c")
+{{?example=kalman}} write(program_source, raw"""
+{{?example=kalman}} #include <stdio.h>
+{{?example=kalman}} #include "kalman_filter.h"
+{{?example=kalman}}
+{{?example=kalman}} int main(void) {
+{{?example=kalman}}     const double dt = 0.1;
+{{?example=kalman}}     const double F[4][4] = {{1, 0, dt, 0}, {0, 1, 0, dt}, {0, 0, 1, 0}, {0, 0, 0, 1}};
+{{?example=kalman}}     const double H[2][4] = {{1, 0, 0, 0}, {0, 1, 0, 0}};
+{{?example=kalman}}     const double Q[4][4] = {{1e-4, 0, 0, 0}, {0, 1e-4, 0, 0}, {0, 0, 1e-4, 0}, {0, 0, 0, 1e-4}};
+{{?example=kalman}}     const double R[2][2] = {{0.25, 0}, {0, 0.25}};
+{{?example=kalman}}     kalman_t state = {{0, 0, 0, 0}, {{10, 0, 0, 0}, {0, 10, 0, 0}, {0, 0, 10, 0}, {0, 0, 0, 10}}};
+{{?example=kalman}}     for (int k = 1; k <= 100; k++) {
+{{?example=kalman}}         const double z[2] = {2.0 * k * dt, 1.0 * k * dt};
+{{?example=kalman}}         state = kalman(state.x, state.P, z, F, H, Q, R);
+{{?example=kalman}}         if (k % 20 == 0) {
+{{?example=kalman}}             printf("%5.1f s   position %7.3f %7.3f   velocity %6.3f %6.3f\n", k * dt, state.x[0], state.x[1], state.x[2], state.x[3]);
+{{?example=kalman}}         }
+{{?example=kalman}}     }
+{{?example=kalman}}     return 0;
+{{?example=kalman}} }
+{{?example=kalman}} """)
+# The program and the C of Step 2, compiled together: no library of Julia is linked
+program_file = joinpath(folder, Sys.iswindows() ? "program.exe" : "program")
+run(`$compiler $c_flags -I $(joinpath(folder, "out")) -o $program_file $program_source $c_sources -lm`)
+run(`$program_file`)
+println("The program is ", program_file, ", ", filesize(program_file), " bytes")
+'''

@@ -5,6 +5,7 @@
 
 [meta]
 title = "Copula Estimation"
+code = "COPEST"
 viewType = "pollis.copula"
 defaultModel = "main"
 

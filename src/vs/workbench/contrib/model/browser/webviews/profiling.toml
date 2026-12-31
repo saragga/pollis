@@ -8,6 +8,7 @@
 
 [meta]
 title = "Profiling"
+code = "PROFIL"
 viewType = "pollis.profiling"
 pageCommand = "pollis.profiling"
 style = "timeArrow"

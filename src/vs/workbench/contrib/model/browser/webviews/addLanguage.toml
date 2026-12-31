@@ -5,6 +5,7 @@
 
 [meta]
 title = "Add a Language"
+code = "ADLANG"
 viewType = "pollis.addLanguage"
 defaultModel = "c"
 decisionFirstColumn = "Language"

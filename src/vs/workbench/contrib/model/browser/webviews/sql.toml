@@ -5,6 +5,7 @@
 
 [meta]
 title = "SQL Databases"
+code = "SQLDB"
 viewType = "pollis.sql"
 defaultModel = "query"
 

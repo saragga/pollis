@@ -5,6 +5,7 @@
 
 [meta]
 title = "Direct Search Methods"
+code = "DIRSE"
 viewType = "pollis.ds"
 defaultModel = "nm"
 

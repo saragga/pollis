@@ -5,6 +5,7 @@
 
 [meta]
 title = "Bootstrap Resampling"
+code = "BOOT"
 viewType = "pollis.boot"
 defaultModel = "nonparam"
 

@@ -5,6 +5,7 @@
 
 [meta]
 title = "Dynamic Programming"
+code = "DYNPRO"
 viewType = "pollis.dp"
 defaultModel = "det"
 

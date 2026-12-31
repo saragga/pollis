@@ -5,6 +5,7 @@
 
 [meta]
 title = "Fast Variational Bayesian Inference"
+code = "FVBI"
 viewType = "pollis.rxinfer"
 defaultModel = "gaussian"
 

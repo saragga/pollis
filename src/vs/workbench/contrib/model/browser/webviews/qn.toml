@@ -5,6 +5,7 @@
 
 [meta]
 title = "Quasi-Newton Methods"
+code = "QNEWT"
 viewType = "pollis.qn"
 defaultModel = "bfgs"
 

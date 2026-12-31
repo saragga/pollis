@@ -5,6 +5,7 @@
 
 [meta]
 title = "Regularised Covariance Estimation"
+code = "REGCOV"
 viewType = "pollis.cov-shrinkage"
 defaultModel = "linear"
 

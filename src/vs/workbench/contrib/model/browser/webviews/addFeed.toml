@@ -6,6 +6,7 @@
 
 [meta]
 title = "Add Feed"
+code = "ADFEED"
 viewType = "pollis.addFeed"
 pageCommand = "pollis.monitor.addFeed"
 

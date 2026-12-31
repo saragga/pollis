@@ -5,6 +5,7 @@
 
 [meta]
 title = "Transformers"
+code = "TRFORM"
 viewType = "pollis.transformer"
 defaultModel = "encoder"
 

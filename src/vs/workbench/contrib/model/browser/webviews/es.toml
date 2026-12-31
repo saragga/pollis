@@ -5,6 +5,7 @@
 
 [meta]
 title = "Evolution Strategies"
+code = "EVSTR"
 viewType = "pollis.es"
 defaultModel = "cmaes"
 

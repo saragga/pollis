@@ -5,6 +5,7 @@
 
 [meta]
 title = "SDE Ensemble Analysis"
+code = "SDEA"
 viewType = "pollis.sdea"
 defaultModel = "paths"
 

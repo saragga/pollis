@@ -5,6 +5,7 @@
 
 [meta]
 title = "Ensemble Learning Methods"
+code = "ENSEM"
 viewType = "pollis.ensemble"
 defaultModel = "rf"
 

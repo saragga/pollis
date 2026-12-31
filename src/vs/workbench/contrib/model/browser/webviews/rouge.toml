@@ -5,6 +5,7 @@
 
 [meta]
 title = "ROUGE Evaluation"
+code = "ROUGE"
 viewType = "pollis.rouge"
 defaultModel = "rouge1"
 

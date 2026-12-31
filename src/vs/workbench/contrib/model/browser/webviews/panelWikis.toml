@@ -6,6 +6,7 @@
 
 [meta]
 title = "Panel Documentation"
+code = "PADOC"
 viewType = "pollis.panelWikis"
 pageCommand = "pollis.documentation.panels"
 

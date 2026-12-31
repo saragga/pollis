@@ -5,6 +5,7 @@
 
 [meta]
 title = "Structural Identifiability of ODEs"
+code = "ODEID"
 viewType = "pollis.odeident"
 defaultModel = "struct"
 decisionFirstColumn = "Question"

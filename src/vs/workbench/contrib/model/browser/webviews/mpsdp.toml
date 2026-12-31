@@ -5,6 +5,7 @@
 
 [meta]
 title = "Semidefinite Programming"
+code = "SDP"
 viewType = "pollis.mpsdp"
 defaultModel = "sdp"
 

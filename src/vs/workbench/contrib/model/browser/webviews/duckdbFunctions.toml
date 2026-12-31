@@ -5,6 +5,7 @@
 
 [meta]
 title = "Add Julia and Rust Functions to DuckDB"
+code = "DUCKFN"
 viewType = "pollis.duckdbFunctions"
 defaultModel = "julia"
 decisionFirstColumn = "Way"

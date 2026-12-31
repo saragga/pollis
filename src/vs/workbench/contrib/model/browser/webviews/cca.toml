@@ -5,6 +5,7 @@
 
 [meta]
 title = "Canonical Correlation Analysis"
+code = "CCA"
 viewType = "pollis.cca"
 defaultModel = "cca"
 

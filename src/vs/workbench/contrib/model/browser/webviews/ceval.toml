@@ -5,6 +5,7 @@
 
 [meta]
 title = "Copula Evaluation"
+code = "COPEV"
 viewType = "pollis.ceval"
 defaultModel = "main"
 

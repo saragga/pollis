@@ -5,6 +5,7 @@
 
 [meta]
 title = "Two-Stage Least Squares (2SLS)"
+code = "TSLS"
 viewType = "pollis.tsls"
 defaultModel = "main"
 

@@ -6,6 +6,7 @@
 
 [meta]
 title = "Evaluate Embedding Models"
+code = "EVEMB"
 viewType = "pollis.compareEmbeddings"
 pageCommand = "pollis.compareEmbeddings"
 

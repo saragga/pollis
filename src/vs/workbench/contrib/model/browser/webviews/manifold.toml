@@ -5,6 +5,7 @@
 
 [meta]
 title = "Manifold Learning"
+code = "MANIF"
 viewType = "pollis.manifold"
 defaultModel = "isomap"
 

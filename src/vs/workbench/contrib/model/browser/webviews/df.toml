@@ -5,6 +5,7 @@
 
 [meta]
 title = "Distribution Factories"
+code = "DISTFA"
 viewType = "pollis.df"
 defaultModel = "moments"
 

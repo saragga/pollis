@@ -5,6 +5,7 @@
 
 [meta]
 title = "Descriptive Statistics"
+code = "DSTATS"
 viewType = "pollis.dstats"
 defaultModel = "summ"
 

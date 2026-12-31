@@ -5,6 +5,7 @@
 
 [meta]
 title = "Global Nonlinear Programming"
+code = "GNLP"
 viewType = "pollis.mpgnlp"
 defaultModel = "eago"
 

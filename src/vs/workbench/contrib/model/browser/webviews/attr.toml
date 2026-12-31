@@ -5,6 +5,7 @@
 
 [meta]
 title = "Attractor & Basin Analysis"
+code = "ATTR"
 viewType = "pollis.attr"
 defaultModel = "attract"
 

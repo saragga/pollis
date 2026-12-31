@@ -5,6 +5,7 @@
 
 [meta]
 title = "Policy Gradient Methods"
+code = "PGM"
 viewType = "pollis.pgm"
 defaultModel = "reinforce"
 

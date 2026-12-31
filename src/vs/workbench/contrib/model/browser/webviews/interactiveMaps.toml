@@ -4,6 +4,7 @@
 
 [meta]
 title = "Interactive Maps"
+code = "INTMAP"
 viewType = "pollis.interactiveMaps"
 defaultModel = "place"
 decisionFirstColumn = "Map"

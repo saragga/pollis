@@ -6,6 +6,7 @@
 
 [meta]
 title = "Event Studies"
+code = "EVSTUD"
 viewType = "pollis.eventStudies"
 pageCommand = "pollis.eventStudies.show"
 

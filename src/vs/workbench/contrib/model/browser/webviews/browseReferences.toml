@@ -6,6 +6,7 @@
 
 [meta]
 title = "Browse References"
+code = "BRREF"
 viewType = "pollis.browseReferences"
 pageCommand = "pollis.compose.browseReferences"
 

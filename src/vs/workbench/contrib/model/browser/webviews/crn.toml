@@ -5,6 +5,7 @@
 
 [meta]
 title = "Interaction Network Models"
+code = "CRN"
 viewType = "pollis.crn"
 defaultModel = "chemical"
 

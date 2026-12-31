@@ -5,6 +5,7 @@
 
 [meta]
 title = "Model Calibration"
+code = "MCALIB"
 viewType = "pollis.mc"
 defaultModel = "platt"
 

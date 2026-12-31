@@ -5,6 +5,7 @@
 
 [meta]
 title = "Check a Convergence Order"
+code = "CONVO"
 viewType = "pollis.convergenceOrder"
 defaultModel = "ode"
 decisionFirstColumn = "Order"

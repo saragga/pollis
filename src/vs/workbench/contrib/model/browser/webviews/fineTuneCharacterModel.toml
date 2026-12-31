@@ -8,6 +8,7 @@
 
 [meta]
 title = "Fine-Tune a Character Language Model"
+code = "FTCHAR"
 viewType = "pollis.fineTuneCharacterModel"
 pageCommand = "pollis.fineTuneCharacterModel"
 style = "timeArrow"

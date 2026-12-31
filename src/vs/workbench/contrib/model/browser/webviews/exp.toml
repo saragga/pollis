@@ -5,6 +5,7 @@
 
 [meta]
 title = "Expectations"
+code = "EXPECT"
 viewType = "pollis.exp"
 defaultModel = "main"
 

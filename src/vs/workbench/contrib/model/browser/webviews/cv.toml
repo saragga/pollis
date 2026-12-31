@@ -5,6 +5,7 @@
 
 [meta]
 title = "Cross-Validation Strategies"
+code = "CROSSV"
 viewType = "pollis.cv"
 defaultModel = "main"
 

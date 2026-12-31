@@ -5,6 +5,7 @@
 
 [meta]
 title = "Density Estimation"
+code = "DENSE"
 viewType = "pollis.de"
 defaultModel = "histogram"
 

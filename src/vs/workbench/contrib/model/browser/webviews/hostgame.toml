@@ -6,6 +6,7 @@
 
 [meta]
 title = "Host a Game"
+code = "HOGAME"
 viewType = "pollis.hostgame"
 pageCommand = "pollis.collaboration.hostGame"
 

@@ -5,6 +5,7 @@
 
 [meta]
 title = "Co-Occurrence Matrix"
+code = "COOC"
 viewType = "pollis.com"
 defaultModel = "raw"
 

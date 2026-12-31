@@ -5,6 +5,7 @@
 
 [meta]
 title = "JSON Files"
+code = "JSON"
 viewType = "pollis.json"
 defaultModel = "query"
 

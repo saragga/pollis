@@ -9,6 +9,7 @@
 
 [meta]
 title = "Parse a Document"
+code = "PARDOC"
 viewType = "pollis.parseDocument"
 pageCommand = "pollis.parseDocument"
 style = "timeArrow"

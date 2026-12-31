@@ -5,6 +5,7 @@
 
 [meta]
 title = "Network Flows"
+code = "NETFLO"
 viewType = "pollis.netflow"
 defaultModel = "maxflow"
 

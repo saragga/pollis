@@ -6,6 +6,7 @@
 
 [meta]
 title = "Test Connection"
+code = "TESTCO"
 viewType = "pollis.collaborationTestConnection"
 pageCommand = "pollis.collaboration.testConnection"
 

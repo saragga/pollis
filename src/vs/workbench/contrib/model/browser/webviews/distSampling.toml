@@ -5,6 +5,7 @@
 
 [meta]
 title = "Distribution Sampling"
+code = "DISTSA"
 viewType = "pollis.dist.sampling"
 defaultModel = "discrete"
 

@@ -5,6 +5,7 @@
 
 [meta]
 title = "Jump-Diffusion Processes"
+code = "JDP"
 viewType = "pollis.jdp"
 defaultModel = "cpj"
 

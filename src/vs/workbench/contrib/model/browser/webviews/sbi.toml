@@ -5,6 +5,7 @@
 
 [meta]
 title = "Parameter Estimation by Neural Networks"
+code = "SBI"
 viewType = "pollis.sbi"
 defaultModel = "point"
 

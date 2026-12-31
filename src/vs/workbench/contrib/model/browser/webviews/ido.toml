@@ -5,6 +5,7 @@
 
 [meta]
 title = "Infinite-Dimensional Optimisation"
+code = "IDO"
 viewType = "pollis.ido"
 defaultModel = "ocp"
 

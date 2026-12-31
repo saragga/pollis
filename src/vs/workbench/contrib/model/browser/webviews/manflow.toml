@@ -5,6 +5,7 @@
 
 [meta]
 title = "Flows on Manifolds"
+code = "MANFLO"
 viewType = "pollis.manflow"
 defaultModel = "earthquakes"
 decisionFirstColumn = "Tools"

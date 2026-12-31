@@ -5,6 +5,7 @@
 
 [meta]
 title = "Nonsmooth and Proximal Optimisation"
+code = "PROX"
 viewType = "pollis.prox"
 defaultModel = "sg"
 

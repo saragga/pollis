@@ -5,6 +5,7 @@
 
 [meta]
 title = "Mathematical Programming Lab"
+code = "MPLAB"
 viewType = "pollis.mplab"
 defaultModel = "filtersqp"
 decisionFirstColumn = "Method"

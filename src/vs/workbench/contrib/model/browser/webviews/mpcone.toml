@@ -5,6 +5,7 @@
 
 [meta]
 title = "Second-Order, Exponential and Power Cones"
+code = "CONEP"
 viewType = "pollis.mpcone"
 defaultModel = "socp"
 

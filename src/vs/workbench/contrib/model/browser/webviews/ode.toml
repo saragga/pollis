@@ -5,6 +5,7 @@
 
 [meta]
 title = "Parameter Estimation for ODEs"
+code = "ODEPAR"
 viewType = "pollis.ode"
 defaultModel = "single"
 decisionFirstColumn = "Model"

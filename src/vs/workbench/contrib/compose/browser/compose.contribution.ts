@@ -90,6 +90,7 @@ import { COMPILEXLA_PANEL } from '../../model/browser/commands/compileXla.comman
 import { DUCKDBFUNCTIONS_PANEL } from '../../model/browser/commands/duckdbFunctions.command.js';
 import { FORTRESS_PANEL } from '../../model/browser/commands/fortress.command.js';
 import { FORTRAN_PANEL } from '../../model/browser/commands/fortran.command.js';
+import { TRANSLATEC_PANEL } from '../../model/browser/commands/translateC.command.js';
 import { EXCELSETUP_PANEL } from '../../model/browser/commands/excelSetup.command.js';
 import { CALCSETUP_PANEL } from '../../model/browser/commands/calcSetup.command.js';
 import { ODS_PANEL } from '../../model/browser/commands/ods.command.js';
@@ -753,11 +754,12 @@ MenuRegistry.appendMenuItem(ComparisonsMenu, {
 });
 
 // Compilation Lab, in two groups: Compile Julia (1_compile: a shared library, an executable, MLIR and XLA, WebAssembly) and Other
-// Languages (2_languages: Julia mixed with compiled code, and Julia translated to Rust).
+// Languages (2_languages: Julia mixed with compiled code, and Julia translated to C and to Rust).
 CommandsRegistry.registerCommand('pollis.compilation.sharedLibrary', (accessor: ServicesAccessor) => openScaffoldWebview(accessor, SHAREDLIB_PANEL));
 CommandsRegistry.registerCommand('pollis.compilation.executable', (accessor: ServicesAccessor) => openScaffoldWebview(accessor, COMPILEEXE_PANEL));
 CommandsRegistry.registerCommand('pollis.compilation.mlirXla', (accessor: ServicesAccessor) => openScaffoldWebview(accessor, COMPILEXLA_PANEL));
 CommandsRegistry.registerCommand('pollis.compilation.mix', (accessor: ServicesAccessor) => openScaffoldWebview(accessor, MIXCOMPILED_PANEL));
+CommandsRegistry.registerCommand('pollis.compilation.translateC', (accessor: ServicesAccessor) => openScaffoldWebview(accessor, TRANSLATEC_PANEL));
 CommandsRegistry.registerCommand('pollis.compilation.duckdbFunctions', (accessor: ServicesAccessor) => openScaffoldWebview(accessor, DUCKDBFUNCTIONS_PANEL));
 
 MenuRegistry.appendMenuItem(CompileGaloreMenu, {
@@ -792,8 +794,14 @@ MenuRegistry.appendMenuItem(CompileGaloreMenu, {
 
 MenuRegistry.appendMenuItem(CompileGaloreMenu, {
 	group: '2_languages',
-	command: { id: TRANSLATE_RUST_COMMAND_ID, title: localize('compilation.translateRust', "Translate Julia to Rust...") },
+	command: { id: 'pollis.compilation.translateC', title: localize('compilation.translateC', "Translate Julia to C...") },
 	order: 2,
+});
+
+MenuRegistry.appendMenuItem(CompileGaloreMenu, {
+	group: '2_languages',
+	command: { id: TRANSLATE_RUST_COMMAND_ID, title: localize('compilation.translateRust', "Translate Julia to Rust...") },
+	order: 3,
 });
 
 // Historical Languages: Fortress, no longer developed, built from its source code, and Fortran, from 1957 to today, with LFortran

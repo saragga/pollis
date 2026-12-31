@@ -5,6 +5,7 @@
 
 [meta]
 title = "LLM Text Analysis"
+code = "LLMTA"
 viewType = "pollis.llm-ta"
 defaultModel = "tag"
 

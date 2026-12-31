@@ -6,6 +6,7 @@
 
 [meta]
 title = "Evaluate Reranking Models"
+code = "EVRER"
 viewType = "pollis.compareRerankers"
 pageCommand = "pollis.compareRerankers"
 

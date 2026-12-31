@@ -5,6 +5,7 @@
 
 [meta]
 title = "Second Order Methods"
+code = "SECORD"
 viewType = "pollis.so"
 defaultModel = "newton"
 

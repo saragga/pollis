@@ -5,6 +5,7 @@
 
 [meta]
 title = "Genetic Algorithms"
+code = "GALG"
 viewType = "pollis.galg"
 defaultModel = "ga"
 

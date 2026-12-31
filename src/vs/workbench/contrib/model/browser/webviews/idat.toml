@@ -5,6 +5,7 @@
 
 [meta]
 title = "Interpolate Data"
+code = "INTERP"
 viewType = "pollis.idat"
 defaultModel = "linear"
 

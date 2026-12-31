@@ -5,6 +5,7 @@
 
 [meta]
 title = "Multi-Objective Optimisation Performance Metrics"
+code = "MOPM"
 viewType = "pollis.mpm"
 defaultModel = "hv"
 

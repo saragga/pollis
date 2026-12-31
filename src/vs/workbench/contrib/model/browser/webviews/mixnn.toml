@@ -5,6 +5,7 @@
 
 [meta]
 title = "Mixed-Curvature Networks"
+code = "MIXNN"
 viewType = "pollis.mixnn"
 defaultModel = "rings"
 decisionFirstColumn = "Tools"

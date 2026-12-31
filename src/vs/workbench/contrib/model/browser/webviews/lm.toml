@@ -5,6 +5,7 @@
 
 [meta]
 title = "Linear Regression"
+code = "LINREG"
 viewType = "pollis.lm"
 defaultModel = "standard"
 

@@ -5,6 +5,7 @@
 
 [meta]
 title = "Hierarchical Optimisation"
+code = "HIEROP"
 viewType = "pollis.blv"
 defaultModel = ""
 

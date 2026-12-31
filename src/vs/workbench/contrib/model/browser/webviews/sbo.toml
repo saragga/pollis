@@ -5,6 +5,7 @@
 
 [meta]
 title = "Surrogate-Based Optimisation"
+code = "SBO"
 viewType = "pollis.sbo"
 defaultModel = "rsm"
 

@@ -5,6 +5,7 @@
 
 [meta]
 title = "Learning-Based Anomaly Detection"
+code = "ANDE"
 viewType = "pollis.ande"
 defaultModel = "ae"
 

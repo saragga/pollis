@@ -6,6 +6,7 @@
 
 [meta]
 title = "Configure Model Providers"
+code = "MODPRO"
 viewType = "pollis.modelProviders"
 pageCommand = "pollis.compose.modelProviders"
 

@@ -5,6 +5,7 @@
 
 [meta]
 title = "Symbolic Regression"
+code = "SREG"
 viewType = "pollis.sreg"
 defaultModel = "main"
 

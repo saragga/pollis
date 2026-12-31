@@ -11,6 +11,7 @@
 
 [meta]
 title = "Kenneth French Data Library"
+code = "FFDATA"
 viewType = "pollis.ffd"
 defaultModel = "factors3"
 models = ["factors3", "factors5", "momentum", "portfolios", "industries", "library"]

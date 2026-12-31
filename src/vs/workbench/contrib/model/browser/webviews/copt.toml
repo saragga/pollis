@@ -5,6 +5,7 @@
 
 [meta]
 title = "Constrained Optimisation"
+code = "COPT"
 viewType = "pollis.copt"
 defaultModel = "slsqp"
 

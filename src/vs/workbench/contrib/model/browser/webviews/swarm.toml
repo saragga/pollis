@@ -5,6 +5,7 @@
 
 [meta]
 title = "Swarm Intelligence"
+code = "SWARM"
 viewType = "pollis.swarm"
 defaultModel = "pso"
 

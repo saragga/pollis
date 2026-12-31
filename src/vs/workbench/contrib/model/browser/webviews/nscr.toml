@@ -5,6 +5,7 @@
 
 [meta]
 title = "Net Survival & Competing Risks"
+code = "NSCR"
 viewType = "pollis.nscr"
 defaultModel = "cif"
 

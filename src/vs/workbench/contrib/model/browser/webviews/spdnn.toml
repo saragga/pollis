@@ -5,6 +5,7 @@
 
 [meta]
 title = "SPD Matrix Networks"
+code = "SPDNN"
 viewType = "pollis.spdnn"
 defaultModel = "spdnet"
 decisionFirstColumn = "Layers"

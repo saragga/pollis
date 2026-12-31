@@ -6,6 +6,7 @@
 
 [meta]
 title = "Media Coverage"
+code = "MEDCOV"
 viewType = "pollis.mediaCoverage"
 pageCommand = "pollis.mediaCoverage.show"
 

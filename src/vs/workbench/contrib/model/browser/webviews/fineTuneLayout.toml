@@ -8,6 +8,7 @@
 
 [meta]
 title = "Fine-Tune a Line Detection Model"
+code = "FTLINE"
 viewType = "pollis.fineTuneLayout"
 pageCommand = "pollis.fineTuneLayout"
 style = "timeArrow"

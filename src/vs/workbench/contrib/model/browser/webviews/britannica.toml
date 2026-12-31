@@ -7,6 +7,7 @@
 
 [meta]
 title = "Britannica Through the Editions"
+code = "BRIT"
 viewType = "pollis.britannica"
 pageCommand = "pollis.britannica.open"
 

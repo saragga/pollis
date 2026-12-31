@@ -5,6 +5,7 @@
 
 [meta]
 title = "Nonlinear Mixed Models"
+code = "NLMM"
 viewType = "pollis.nlmm"
 defaultModel = "curves"
 decisionFirstColumn = "Choice"

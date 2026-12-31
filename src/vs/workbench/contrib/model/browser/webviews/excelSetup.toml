@@ -7,6 +7,7 @@
 
 [meta]
 title = "Create a Julia Excel Add-On"
+code = "XLADD"
 viewType = "pollis.excelSetup"
 pageCommand = "pollis.excel.setUp"
 style = "timeArrow"

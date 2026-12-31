@@ -8,6 +8,7 @@
 
 [meta]
 title = "Fine-Tune a Layout Analysis Model"
+code = "FTLAY"
 viewType = "pollis.fineTuneLayoutAnalysis"
 pageCommand = "pollis.fineTuneLayoutAnalysis"
 style = "timeArrow"

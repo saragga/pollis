@@ -4,6 +4,7 @@
 
 [meta]
 title = "Read, Edit and Write Excel Workbooks"
+code = "XLSX"
 viewType = "pollis.xlsx"
 defaultModel = "write"
 models = ["write", "read", "formula", "duckdb"]

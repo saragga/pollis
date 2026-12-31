@@ -5,6 +5,7 @@
 
 [meta]
 title = "Multi-Agent Reinforcement Learning"
+code = "MARL"
 viewType = "pollis.marl"
 defaultModel = "cooperative"
 

@@ -6,6 +6,7 @@
 
 [meta]
 title = "Speed Up a Function"
+code = "SPEEDF"
 viewType = "pollis.speedUp"
 pageCommand = "pollis.profiling.speedUp"
 

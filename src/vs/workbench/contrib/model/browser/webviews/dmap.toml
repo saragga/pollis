@@ -5,6 +5,7 @@
 
 [meta]
 title = "Discrete Maps"
+code = "DISMAP"
 viewType = "pollis.dmap"
 defaultModel = "main"
 

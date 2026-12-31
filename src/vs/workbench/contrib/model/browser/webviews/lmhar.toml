@@ -5,6 +5,7 @@
 
 [meta]
 title = "Linear Models with Heteroskedasticity + AR(1)"
+code = "LMHAR"
 viewType = "pollis.lmhar"
 defaultModel = "sequential"
 

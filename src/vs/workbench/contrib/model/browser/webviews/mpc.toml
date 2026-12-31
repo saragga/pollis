@@ -5,6 +5,7 @@
 
 [meta]
 title = "Model Predictive Control"
+code = "MPC"
 viewType = "pollis.mpc"
 defaultModel = "linmpc"
 

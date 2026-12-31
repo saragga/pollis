@@ -5,6 +5,7 @@
 
 [meta]
 title = "Time a Function"
+code = "TIMEFN"
 viewType = "pollis.timeFunction"
 defaultModel = "chairmarks"
 decisionFirstColumn = "Way to Time"

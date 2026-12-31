@@ -5,6 +5,7 @@
 
 [meta]
 title = "General Convex Programming"
+code = "CVXPRO"
 viewType = "pollis.mpcvx"
 defaultModel = "dcp"
 decisionFirstColumn = "Tab"

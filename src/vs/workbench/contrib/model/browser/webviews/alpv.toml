@@ -4,6 +4,7 @@
 
 [meta]
 title = "Alpha Vantage"
+code = "ALPV"
 viewType = "pollis.alpv"
 defaultModel = "equity"
 models = ["equity", "forex", "crypto", "indicators", "economic"]

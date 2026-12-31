@@ -5,6 +5,7 @@
 
 [meta]
 title = "Diffusion Processes"
+code = "DIFFPR"
 viewType = "pollis.sde"
 defaultModel = "add"
 

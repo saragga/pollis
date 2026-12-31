@@ -8,6 +8,7 @@
 
 [meta]
 title = "Model Zoo"
+code = "MODZOO"
 viewType = "pollis.modelZoo"
 pageCommand = "pollis.competitions.modelZoo"
 

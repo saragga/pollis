@@ -5,6 +5,7 @@
 
 [meta]
 title = "Uncertainty-Set Robust Optimisation"
+code = "ROBOPT"
 viewType = "pollis.ropt"
 defaultModel = "box"
 

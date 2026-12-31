@@ -5,6 +5,7 @@
 
 [meta]
 title = "Online Statistics"
+code = "ONLST"
 viewType = "pollis.oa"
 defaultModel = "desc"
 

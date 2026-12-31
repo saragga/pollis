@@ -5,6 +5,7 @@
 
 [meta]
 title = "Generalized Method of Moments (GMM)"
+code = "GMM"
 viewType = "pollis.gmm"
 defaultModel = "main"
 

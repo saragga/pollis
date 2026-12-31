@@ -5,6 +5,7 @@
 
 [meta]
 title = "Multilevel Monte Carlo"
+code = "MLMC"
 viewType = "pollis.mlmc"
 defaultModel = "mlmc"
 

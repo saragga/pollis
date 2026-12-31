@@ -5,6 +5,7 @@
 
 [meta]
 title = "Rule-Based Methods"
+code = "RULEB"
 viewType = "pollis.rulebased"
 defaultModel = "itemset"
 

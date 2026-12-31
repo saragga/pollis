@@ -5,6 +5,7 @@
 
 [meta]
 title = "Trajectory Optimisation"
+code = "TRAJ"
 viewType = "pollis.traj"
 defaultModel = "direct"
 

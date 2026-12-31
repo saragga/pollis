@@ -5,6 +5,7 @@
 
 [meta]
 title = "Latent Semantic Analysis"
+code = "LSA"
 viewType = "pollis.lsa"
 defaultModel = "main"
 

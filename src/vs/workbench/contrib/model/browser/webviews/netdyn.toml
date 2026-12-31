@@ -5,6 +5,7 @@
 
 [meta]
 title = "Network Dynamics"
+code = "NETDYN"
 viewType = "pollis.netdyn"
 defaultModel = "kuramoto"
 

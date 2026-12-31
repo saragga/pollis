@@ -5,6 +5,7 @@
 
 [meta]
 title = "Linear Mixed-Effects Models"
+code = "LMM"
 viewType = "pollis.lmm"
 defaultModel = "lmm"
 

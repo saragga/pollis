@@ -5,6 +5,7 @@
 
 [meta]
 title = "Statistical Language Model"
+code = "SLM"
 viewType = "pollis.slm"
 defaultModel = "unigram"
 

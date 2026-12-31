@@ -6,6 +6,7 @@
 
 [meta]
 title = "MCP Servers"
+code = "MCPSRV"
 viewType = "pollis.mcpServers"
 pageCommand = "pollis.mcpServers"
 

@@ -5,6 +5,7 @@
 
 [meta]
 title = "Single-Agent Decision Processes"
+code = "MDP"
 viewType = "pollis.mdp"
 defaultModel = "mdp"
 

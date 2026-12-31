@@ -6,6 +6,7 @@
 
 [meta]
 title = "Model Tasks and Routing"
+code = "MODRTG"
 viewType = "pollis.modelRouting"
 pageCommand = "pollis.orchestration.modelRouting"
 

@@ -6,6 +6,7 @@
 
 [meta]
 title = "Set Active Models"
+code = "ACTMOD"
 viewType = "pollis.modelsInstalled"
 pageCommand = "pollis.localModels.installed"
 

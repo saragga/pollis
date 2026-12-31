@@ -5,6 +5,7 @@
 
 [meta]
 title = "Rigid Motion Networks (SO(3) and SE(3))"
+code = "ROTNN"
 viewType = "pollis.rotnn"
 defaultModel = "alignment"
 decisionFirstColumn = "Layers"

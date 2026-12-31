@@ -5,6 +5,7 @@
 
 [meta]
 title = "Spherical Networks"
+code = "SPHNN"
 viewType = "pollis.sphnn"
 defaultModel = "cosine"
 decisionFirstColumn = "Layers"

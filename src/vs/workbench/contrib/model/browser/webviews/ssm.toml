@@ -5,6 +5,7 @@
 
 [meta]
 title = "State-Space Inference Methods"
+code = "SSINF"
 viewType = "pollis.ssm"
 defaultModel = "kf"
 

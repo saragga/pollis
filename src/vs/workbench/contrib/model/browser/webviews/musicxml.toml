@@ -5,6 +5,7 @@
 
 [meta]
 title = "MusicXML Files"
+code = "MUSXML"
 viewType = "pollis.musicxml"
 defaultModel = "read"
 

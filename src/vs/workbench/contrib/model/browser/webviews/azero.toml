@@ -5,6 +5,7 @@
 
 [meta]
 title = "AlphaZero"
+code = "AZERO"
 viewType = "pollis.azero"
 defaultModel = ""
 

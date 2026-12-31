@@ -6,6 +6,7 @@
 
 [meta]
 title = "Benchmark Embedding and Reranking Models"
+code = "BENRET"
 viewType = "pollis.retrievalBenchmarks"
 pageCommand = "pollis.retrievalBenchmarks"
 

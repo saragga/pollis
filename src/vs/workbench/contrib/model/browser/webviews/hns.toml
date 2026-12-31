@@ -5,6 +5,7 @@
 
 [meta]
 title = "Neighbourhood Search"
+code = "NSEAR"
 viewType = "pollis.hns"
 defaultModel = "crs"
 

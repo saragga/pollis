@@ -5,6 +5,7 @@
 
 [meta]
 title = "Q-Learning"
+code = "QLEARN"
 viewType = "pollis.ql"
 defaultModel = "tabular"
 

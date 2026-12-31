@@ -5,6 +5,7 @@
 
 [meta]
 title = "Graph Neural Networks"
+code = "GNN"
 viewType = "pollis.gnn"
 defaultModel = "gcn"
 

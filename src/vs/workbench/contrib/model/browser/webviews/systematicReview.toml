@@ -6,6 +6,7 @@
 
 [meta]
 title = "Systematic Review"
+code = "SYSREV"
 viewType = "pollis.systematicReview"
 pageCommand = "pollis.orchestration.systematicReview"
 

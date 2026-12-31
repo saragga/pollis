@@ -6,6 +6,7 @@
 
 [meta]
 title = "Create a Simulation Game"
+code = "CRGAME"
 viewType = "pollis.creategame"
 pageCommand = "pollis.collaboration.createGame"
 

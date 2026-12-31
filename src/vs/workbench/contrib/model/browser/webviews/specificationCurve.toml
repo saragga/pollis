@@ -6,6 +6,7 @@
 
 [meta]
 title = "Specification Curve"
+code = "SPECCU"
 viewType = "pollis.specificationCurve"
 pageCommand = "pollis.orchestration.specificationCurve"
 

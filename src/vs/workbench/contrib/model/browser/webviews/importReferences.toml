@@ -6,6 +6,7 @@
 
 [meta]
 title = "Import References"
+code = "IMPREF"
 viewType = "pollis.importReferences"
 pageCommand = "pollis.compose.importReferences"
 

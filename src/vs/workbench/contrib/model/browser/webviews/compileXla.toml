@@ -5,6 +5,7 @@
 
 [meta]
 title = "Compile Julia to MLIR and XLA"
+code = "JLXLA"
 viewType = "pollis.compileXla"
 defaultModel = "fractal"
 decisionFirstColumn = "Backend"

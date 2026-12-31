@@ -5,6 +5,7 @@
 
 [meta]
 title = "CSV Files"
+code = "CSV"
 viewType = "pollis.csv"
 defaultModel = "read"
 

@@ -5,6 +5,7 @@
 
 [meta]
 title = "Recurrent Neural Networks"
+code = "RNN"
 viewType = "pollis.rnn"
 defaultModel = "lstm"
 

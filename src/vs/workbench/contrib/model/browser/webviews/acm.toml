@@ -5,6 +5,7 @@
 
 [meta]
 title = "Actor-Critic Methods"
+code = "ACM"
 viewType = "pollis.acm"
 defaultModel = "a2c"
 

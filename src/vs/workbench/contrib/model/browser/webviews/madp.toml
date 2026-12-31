@@ -5,6 +5,7 @@
 
 [meta]
 title = "Multi-Agent Decision Processes"
+code = "MADP"
 viewType = "pollis.madp"
 defaultModel = "dec"
 

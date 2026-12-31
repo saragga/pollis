@@ -10,6 +10,7 @@
 
 [meta]
 title = "World Bank Indicators"
+code = "WBANK"
 viewType = "pollis.wbd"
 defaultModel = "indicator"
 models = ["indicator", "compare", "aggregates", "countries", "search"]

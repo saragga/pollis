@@ -5,6 +5,7 @@
 
 [meta]
 title = "Quasi-Random Numbers Generation"
+code = "QRNG"
 viewType = "pollis.qrng"
 defaultModel = "sobol"
 

@@ -11,6 +11,7 @@
 
 [meta]
 title = "IMF Data"
+code = "IMF"
 viewType = "pollis.imf"
 defaultModel = "weo"
 models = ["weo", "cpi", "fx", "reserves", "commodities"]

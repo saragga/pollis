@@ -5,6 +5,7 @@
 
 [meta]
 title = "Autoencoders"
+code = "AUTOEN"
 viewType = "pollis.autoencoder"
 defaultModel = "ae"
 

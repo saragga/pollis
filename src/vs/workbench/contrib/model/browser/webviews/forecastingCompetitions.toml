@@ -6,6 +6,7 @@
 
 [meta]
 title = "Score Models"
+code = "SCOMOD"
 viewType = "pollis.forecastingCompetitions"
 pageCommand = "pollis.competitions.forecastingCompetitions"
 

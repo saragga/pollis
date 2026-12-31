@@ -8,6 +8,7 @@
 
 [meta]
 title = "Course from Notebooks"
+code = "NBCRSE"
 viewType = "pollis.notebookCourse"
 pageCommand = "pollis.panels.courseFromNotebooks"
 style = "timeArrow"

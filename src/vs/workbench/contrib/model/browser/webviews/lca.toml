@@ -5,6 +5,7 @@
 
 [meta]
 title = "Latent Component Analysis"
+code = "LCA"
 viewType = "pollis.lca"
 defaultModel = "pca"
 

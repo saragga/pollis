@@ -6,6 +6,7 @@
 
 [meta]
 title = "Referee Report"
+code = "REFREP"
 viewType = "pollis.refereeReport"
 pageCommand = "pollis.orchestration.refereeReport"
 

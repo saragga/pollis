@@ -6,6 +6,7 @@
 
 [meta]
 title = "Agent Skills"
+code = "AGSKIL"
 viewType = "pollis.skillsLibrary"
 pageCommand = "pollis.skills.browse"
 

@@ -4,6 +4,7 @@
 
 [meta]
 title = "Read, Edit and Write Calc Spreadsheets"
+code = "CALC"
 viewType = "pollis.ods"
 defaultModel = "write"
 decisionFirstColumn = "Task"

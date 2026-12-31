@@ -5,6 +5,7 @@
 
 [meta]
 title = "Compile Julia to a Shared Library"
+code = "JLLIB"
 viewType = "pollis.sharedLib"
 defaultModel = "juliac"
 decisionFirstColumn = "Tool"

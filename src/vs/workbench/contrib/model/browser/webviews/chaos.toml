@@ -5,6 +5,7 @@
 
 [meta]
 title = "Chaos Characterisation"
+code = "CHAOS"
 viewType = "pollis.chaos"
 defaultModel = "lyap"
 

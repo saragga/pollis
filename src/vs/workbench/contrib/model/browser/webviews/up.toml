@@ -5,6 +5,7 @@
 
 [meta]
 title = "Uncertainty Propagation"
+code = "UNPROP"
 viewType = "pollis.up"
 defaultModel = "main"
 

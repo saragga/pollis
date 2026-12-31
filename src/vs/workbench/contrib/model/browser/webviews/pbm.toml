@@ -5,6 +5,7 @@
 
 [meta]
 title = "Pareto-Based Multi-Objective Optimisation"
+code = "PARETO"
 viewType = "pollis.pbm"
 defaultModel = "nsga2"
 

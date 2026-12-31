@@ -5,6 +5,7 @@
 
 [meta]
 title = "Check Type Stability"
+code = "TYPEST"
 viewType = "pollis.typeStability"
 defaultModel = "warntype"
 decisionFirstColumn = "Check"

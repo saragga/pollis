@@ -8,6 +8,7 @@
 
 [meta]
 title = "Manage Challenge Datasets"
+code = "CHDATA"
 viewType = "pollis.forecastingCatalogue"
 pageCommand = "pollis.competitions.forecastingCatalogue"
 

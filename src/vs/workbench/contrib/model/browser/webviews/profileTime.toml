@@ -5,6 +5,7 @@
 
 [meta]
 title = "Find Where the Time Goes"
+code = "FTIME"
 viewType = "pollis.profileTime"
 defaultModel = "flame"
 decisionFirstColumn = "Report"

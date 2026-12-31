@@ -5,6 +5,7 @@
 
 [meta]
 title = "Ensemble & Parameter Scanning"
+code = "ABMENS"
 viewType = "pollis.abm-ens"
 defaultModel = "ensemble"
 

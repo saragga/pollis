@@ -5,6 +5,7 @@
 
 [meta]
 title = "Compare Package Versions"
+code = "PKGVER"
 viewType = "pollis.pkgVersions"
 defaultModel = "releases"
 decisionFirstColumn = "Versions"

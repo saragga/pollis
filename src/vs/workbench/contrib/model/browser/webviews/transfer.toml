@@ -5,6 +5,7 @@
 
 [meta]
 title = "Transfer Learning and Fine-Tuning"
+code = "TRFER"
 viewType = "pollis.transfer"
 defaultModel = "features"
 decisionFirstColumn = "Tab"

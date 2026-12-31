@@ -5,6 +5,7 @@
 
 [meta]
 title = "Discrete and Combinatorial Optimisation"
+code = "DCO"
 viewType = "pollis.dco"
 defaultModel = "grasp"
 

@@ -5,6 +5,7 @@
 
 [meta]
 title = "Optimisation on Riemannian Manifolds"
+code = "MANOPT"
 viewType = "pollis.mopt"
 defaultModel = "gd"
 

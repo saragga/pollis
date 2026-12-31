@@ -5,6 +5,7 @@
 
 [meta]
 title = "Variational Inequalities"
+code = "VARI"
 viewType = "pollis.vari"
 defaultModel = "vi"
 

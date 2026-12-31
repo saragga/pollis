@@ -11,6 +11,7 @@
 
 [meta]
 title = "US SEC EDGAR"
+code = "EDGAR"
 viewType = "pollis.edgar"
 defaultModel = "submissions"
 models = ["submissions", "facts", "concept", "frames", "search"]

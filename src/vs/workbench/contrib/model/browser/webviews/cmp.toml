@@ -5,6 +5,7 @@
 
 [meta]
 title = "Complementarity Problems"
+code = "CMPL"
 viewType = "pollis.cmp"
 defaultModel = "lcp"
 

@@ -6,6 +6,7 @@
 
 [meta]
 title = "Method Package Vignettes"
+code = "METVIG"
 viewType = "pollis.methodVignettes"
 pageCommand = "pollis.documentation.methodVignettes"
 

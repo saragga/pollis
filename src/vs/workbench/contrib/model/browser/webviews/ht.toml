@@ -5,6 +5,7 @@
 
 [meta]
 title = "Hypothesis Testing"
+code = "HTEST"
 viewType = "pollis.ht"
 defaultModel = "parametric"
 

@@ -5,6 +5,7 @@
 
 [meta]
 title = "Check a Property"
+code = "PROPCK"
 viewType = "pollis.propertyCheck"
 defaultModel = "invariant"
 decisionFirstColumn = "Kind of Property"

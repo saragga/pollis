@@ -5,6 +5,7 @@
 
 [meta]
 title = "ABM Visualisation"
+code = "ABMVIZ"
 viewType = "pollis.abm-viz"
 defaultModel = "static"
 

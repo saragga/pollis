@@ -5,6 +5,7 @@
 
 [meta]
 title = "Random Numbers Generation"
+code = "RNG"
 viewType = "pollis.rng"
 defaultModel = "stable"
 

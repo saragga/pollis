@@ -5,6 +5,7 @@
 
 [meta]
 title = "State Space Models"
+code = "TSSM"
 viewType = "pollis.tssm"
 defaultModel = "lg"
 

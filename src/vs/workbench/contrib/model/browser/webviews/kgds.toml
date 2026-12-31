@@ -11,6 +11,7 @@
 
 [meta]
 title = "Kaggle Datasets"
+code = "KGDS"
 viewType = "pollis.kgds"
 defaultModel = "browse"
 models = ["browse", "info", "files", "download", "load"]

@@ -5,6 +5,7 @@
 
 [meta]
 title = "Hyperparameter Tuning"
+code = "HPT"
 viewType = "pollis.hpt"
 defaultModel = "grid"
 

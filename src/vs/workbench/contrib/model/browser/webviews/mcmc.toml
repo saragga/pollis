@@ -5,6 +5,7 @@
 
 [meta]
 title = "Markov Chain Monte Carlo"
+code = "MCMC"
 viewType = "pollis.mcmc"
 defaultModel = "nuts"
 

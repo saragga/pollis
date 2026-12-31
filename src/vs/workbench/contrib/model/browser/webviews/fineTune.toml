@@ -8,6 +8,7 @@
 
 [meta]
 title = "Fine-Tune a Recognition Model"
+code = "FTREC"
 viewType = "pollis.fineTune"
 pageCommand = "pollis.fineTune"
 style = "timeArrow"

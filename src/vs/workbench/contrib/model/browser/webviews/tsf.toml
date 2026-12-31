@@ -5,6 +5,7 @@
 
 [meta]
 title = "Time-Series Forecasting"
+code = "TSF"
 viewType = "pollis.tsf"
 defaultModel = "loess"
 

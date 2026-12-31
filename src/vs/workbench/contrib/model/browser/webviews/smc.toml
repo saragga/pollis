@@ -5,6 +5,7 @@
 
 [meta]
 title = "Sequential Monte Carlo"
+code = "SMC"
 viewType = "pollis.smc"
 defaultModel = "filter"
 

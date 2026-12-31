@@ -6,6 +6,7 @@
 
 [meta]
 title = "Journal Metrics"
+code = "JOURN"
 viewType = "pollis.journalMetrics"
 pageCommand = "pollis.databases.journalMetrics"
 

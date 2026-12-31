@@ -5,6 +5,7 @@
 
 [meta]
 title = "Compile Julia to an Executable"
+code = "JLEXE"
 viewType = "pollis.compileExe"
 defaultModel = "juliac"
 decisionFirstColumn = "Tool"

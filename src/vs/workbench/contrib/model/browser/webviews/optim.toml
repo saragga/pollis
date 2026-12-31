@@ -5,6 +5,7 @@
 
 [meta]
 title = "Local Optimisation"
+code = "LOCOPT"
 viewType = "pollis.optim"
 defaultModel = "gf"
 

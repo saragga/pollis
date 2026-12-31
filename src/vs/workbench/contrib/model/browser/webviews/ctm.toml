@@ -5,6 +5,7 @@
 
 [meta]
 title = "Correlated Topic Model"
+code = "CTM"
 viewType = "pollis.ctm"
 defaultModel = "ctm"
 

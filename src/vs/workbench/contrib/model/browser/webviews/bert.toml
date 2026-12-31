@@ -5,6 +5,7 @@
 
 [meta]
 title = "BERT Embeddings"
+code = "BERT"
 viewType = "pollis.bert"
 defaultModel = "embed"
 

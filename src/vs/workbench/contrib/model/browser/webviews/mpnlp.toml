@@ -5,6 +5,7 @@
 
 [meta]
 title = "Local Nonlinear Programming"
+code = "LNLP"
 viewType = "pollis.mpnlp"
 defaultModel = "ipopt"
 

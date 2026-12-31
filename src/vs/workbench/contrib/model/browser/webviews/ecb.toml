@@ -10,6 +10,7 @@
 
 [meta]
 title = "ECB Data Portal"
+code = "ECB"
 viewType = "pollis.ecb"
 defaultModel = "exchange"
 models = ["exchange", "rates", "inflation", "money", "yields"]

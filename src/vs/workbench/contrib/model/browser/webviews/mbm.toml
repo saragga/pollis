@@ -5,6 +5,7 @@
 
 [meta]
 title = "Model-Based Methods"
+code = "MBM"
 viewType = "pollis.mbm"
 defaultModel = "cobyla"
 

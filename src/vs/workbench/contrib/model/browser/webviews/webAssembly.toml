@@ -6,6 +6,7 @@
 
 [meta]
 title = "Compile Julia to WebAssembly"
+code = "JLWASM"
 viewType = "pollis.webAssembly"
 pageCommand = "pollis.compilation.webAssembly"
 

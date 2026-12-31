@@ -5,6 +5,7 @@
 
 [meta]
 title = "MEI Files"
+code = "MEI"
 viewType = "pollis.mei"
 defaultModel = "read"
 

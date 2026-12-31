@@ -3,6 +3,7 @@
 
 [meta]
 title = "Weather Forecasts"
+code = "WEATH"
 viewType = "pollis.weather"
 defaultModel = "gfs"
 decisionFirstColumn = "Forecast"

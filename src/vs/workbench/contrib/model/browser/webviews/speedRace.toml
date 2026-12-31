@@ -5,6 +5,7 @@
 
 [meta]
 title = "Run a Speed Race"
+code = "SPRACE"
 viewType = "pollis.speedRace"
 defaultModel = "loop"
 decisionFirstColumn = "Race"

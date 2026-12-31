@@ -6,6 +6,7 @@
 
 [meta]
 title = "Export Notebook as LaTeX"
+code = "NBTEX"
 viewType = "pollis.notebookReport"
 pageCommand = "pollis.reports.notebookLatex"
 

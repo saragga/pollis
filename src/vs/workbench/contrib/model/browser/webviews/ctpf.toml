@@ -5,6 +5,7 @@
 
 [meta]
 title = "Collaborative Topic Poisson Factorisation"
+code = "CTPF"
 viewType = "pollis.ctpf"
 defaultModel = "main"
 

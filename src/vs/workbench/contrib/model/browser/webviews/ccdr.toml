@@ -5,6 +5,7 @@
 
 [meta]
 title = "Chance-Constrained and Distributionally Robust Optimisation"
+code = "CCDRO"
 viewType = "pollis.ccdr"
 defaultModel = "cc"
 

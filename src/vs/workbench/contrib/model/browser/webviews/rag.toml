@@ -8,6 +8,7 @@
 
 [meta]
 title = "Retrieval-Augmented Generation"
+code = "RAG"
 viewType = "pollis.retrievalAugmentedGeneration"
 pageCommand = "pollis.retrievalAugmentedGeneration"
 style = "timeArrow"

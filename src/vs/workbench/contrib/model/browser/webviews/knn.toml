@@ -5,6 +5,7 @@
 
 [meta]
 title = "k-Nearest Neighbours"
+code = "KNN"
 viewType = "pollis.knn"
 defaultModel = "knn"
 

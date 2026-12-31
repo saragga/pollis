@@ -7,6 +7,7 @@
 
 [meta]
 title = "Fortran"
+code = "FORTRN"
 viewType = "pollis.fortran"
 pageCommand = "pollis.historicalLanguages.fortran"
 style = "timeArrow"

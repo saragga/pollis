@@ -9,6 +9,7 @@
 
 [meta]
 title = "Tune GPU Settings"
+code = "GPUSET"
 viewType = "pollis.gpuSettings"
 pageCommand = "pollis.gpuSettings"
 style = "timeArrow"

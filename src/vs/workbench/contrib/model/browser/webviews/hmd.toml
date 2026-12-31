@@ -5,6 +5,7 @@
 
 [meta]
 title = "Handle Missing Data"
+code = "MISDAT"
 viewType = "pollis.hmd"
 defaultModel = "drop"
 

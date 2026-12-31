@@ -8,6 +8,7 @@
 
 [meta]
 title = "Remote Computing"
+code = "REMCOM"
 viewType = "pollis.remoteComputing"
 pageCommand = "pollis.remoteComputing"
 style = "timeArrow"

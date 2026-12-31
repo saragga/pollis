@@ -5,6 +5,7 @@
 
 [meta]
 title = "Classification Performance"
+code = "CLASSP"
 viewType = "pollis.clf"
 defaultModel = "metrics"
 

@@ -5,6 +5,7 @@
 
 [meta]
 title = "Find Allocations"
+code = "FALLOC"
 viewType = "pollis.findAllocs"
 defaultModel = "lines"
 decisionFirstColumn = "Report"

@@ -5,6 +5,7 @@
 
 [meta]
 title = "Parquet Files"
+code = "PARQ"
 viewType = "pollis.parquet"
 defaultModel = "query"
 

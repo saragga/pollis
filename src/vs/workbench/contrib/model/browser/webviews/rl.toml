@@ -5,6 +5,7 @@
 
 [meta]
 title = "Recurrent Layers"
+code = "RECLAY"
 viewType = "pollis.rl"
 defaultModel = "flux"
 

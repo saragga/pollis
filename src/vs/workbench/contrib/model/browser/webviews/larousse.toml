@@ -7,6 +7,7 @@
 
 [meta]
 title = "Larousse Through the Editions"
+code = "LAROU"
 viewType = "pollis.larousse"
 pageCommand = "pollis.larousse.open"
 

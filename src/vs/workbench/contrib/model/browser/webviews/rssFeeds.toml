@@ -6,6 +6,7 @@
 
 [meta]
 title = "RSS Feeds"
+code = "RSS"
 viewType = "pollis.rssFeeds"
 pageCommand = "pollis.monitor.rssFeeds"
 

@@ -9,6 +9,7 @@
 
 [meta]
 title = "Compare Text Recognition Systems"
+code = "CMPTRS"
 viewType = "pollis.compareAtrSystems"
 pageCommand = "pollis.compareAtrSystems"
 style = "timeArrow"

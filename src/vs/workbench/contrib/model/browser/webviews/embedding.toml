@@ -5,6 +5,7 @@
 
 [meta]
 title = "Neighbour Embedding"
+code = "NEMBED"
 viewType = "pollis.embedding"
 defaultModel = "tsne"
 

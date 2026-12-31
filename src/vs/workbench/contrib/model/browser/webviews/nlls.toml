@@ -5,6 +5,7 @@
 
 [meta]
 title = "Nonlinear Least Squares"
+code = "NLLS"
 viewType = "pollis.nlls"
 defaultModel = "lm"
 

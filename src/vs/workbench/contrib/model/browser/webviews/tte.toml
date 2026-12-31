@@ -5,6 +5,7 @@
 
 [meta]
 title = "Time-to-Event Analysis"
+code = "TTE"
 viewType = "pollis.tte"
 defaultModel = "km"
 

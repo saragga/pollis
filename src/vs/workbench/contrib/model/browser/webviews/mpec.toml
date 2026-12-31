@@ -5,6 +5,7 @@
 
 [meta]
 title = "Mathematical Programming with Equilibrium Constraints"
+code = "MPEC"
 viewType = "pollis.mpec"
 defaultModel = ""
 

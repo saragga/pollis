@@ -5,6 +5,7 @@
 
 [meta]
 title = "Bandit Problems"
+code = "BANDIT"
 viewType = "pollis.bndt"
 defaultModel = "egreedy"
 

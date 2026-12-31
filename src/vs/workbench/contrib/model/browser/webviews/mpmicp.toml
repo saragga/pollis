@@ -10,6 +10,7 @@
 
 [meta]
 title = "Mixed-Integer Convex Programming"
+code = "MICP"
 viewType = "pollis.mpmicp"
 defaultModel = "portfolio"
 

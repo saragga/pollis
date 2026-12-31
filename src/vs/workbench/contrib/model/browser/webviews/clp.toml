@@ -5,6 +5,7 @@
 
 [meta]
 title = "Partitional & Density Clustering"
+code = "PDCLUS"
 viewType = "pollis.clp"
 defaultModel = "km"
 

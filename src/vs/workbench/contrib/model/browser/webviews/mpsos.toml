@@ -5,6 +5,7 @@
 
 [meta]
 title = "Semi-Algebraic Optimisation"
+code = "SOS"
 viewType = "pollis.mpsos"
 defaultModel = "sos"
 

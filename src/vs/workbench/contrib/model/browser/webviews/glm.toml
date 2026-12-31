@@ -5,6 +5,7 @@
 
 [meta]
 title = "Generalized Linear Models"
+code = "GLM"
 viewType = "pollis.glm"
 defaultModel = "Bernoulli"
 

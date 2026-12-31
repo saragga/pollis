@@ -5,6 +5,7 @@
 
 [meta]
 title = "Convolutional Neural Networks"
+code = "CNN"
 viewType = "pollis.cnn"
 defaultModel = "conv1d"
 

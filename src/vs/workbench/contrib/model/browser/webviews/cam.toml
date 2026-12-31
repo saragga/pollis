@@ -5,6 +5,7 @@
 
 [meta]
 title = "Curvature-Aware Methods"
+code = "CAM"
 viewType = "pollis.cam"
 defaultModel = "sophia"
 

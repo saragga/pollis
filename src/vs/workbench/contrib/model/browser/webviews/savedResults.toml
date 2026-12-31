@@ -5,6 +5,7 @@
 
 [meta]
 title = "Compare with Saved Results"
+code = "SAVRES"
 viewType = "pollis.savedResults"
 defaultModel = "numbers"
 decisionFirstColumn = "What Is Saved"

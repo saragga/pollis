@@ -5,6 +5,7 @@
 
 [meta]
 title = "Penalised & Projection Regression"
+code = "PENREG"
 viewType = "pollis.lasso"
 defaultModel = "lasso"
 

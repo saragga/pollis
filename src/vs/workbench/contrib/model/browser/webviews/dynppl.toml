@@ -5,6 +5,7 @@
 
 [meta]
 title = "Probabilistic Programming with Turing.jl"
+code = "TURING"
 viewType = "pollis.dynppl"
 defaultModel = "nuts"
 

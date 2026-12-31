@@ -5,6 +5,7 @@
 
 [meta]
 title = "Proximity-Based Outlier Detection"
+code = "OUTLI"
 viewType = "pollis.nod"
 defaultModel = "knn"
 

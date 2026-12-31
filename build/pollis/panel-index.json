@@ -12218,6 +12218,20 @@
 			]
 		},
 		{
+			"id": "translateC",
+			"source": "pollis",
+			"commands": [
+				{
+					"id": "pollis.compilation.translateC",
+					"menuTitles": [
+						"Translate Julia to C..."
+					]
+				}
+			],
+			"portable": false,
+			"reason": "src/vs/workbench/contrib/model/browser/webviews/translateC.template.ts does not call buildScaffoldHtml"
+		},
+		{
 			"id": "tsf",
 			"title": "Time-Series Forecasting",
 			"source": "pollis",

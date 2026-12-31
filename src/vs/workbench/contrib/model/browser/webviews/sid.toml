@@ -5,6 +5,7 @@
 
 [meta]
 title = "Sampling from Intractable Distributions"
+code = "SID"
 viewType = "pollis.sid"
 defaultModel = "main"
 

@@ -6,6 +6,7 @@
 
 [meta]
 title = "Article Methods"
+code = "ARTMET"
 viewType = "pollis.workflowLibrary"
 pageCommand = "pollis.compose.createMethod"
 

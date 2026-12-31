@@ -5,6 +5,7 @@
 
 [meta]
 title = "Distribution Functions"
+code = "DISTFN"
 viewType = "pollis.dist"
 defaultModel = "discrete"
 

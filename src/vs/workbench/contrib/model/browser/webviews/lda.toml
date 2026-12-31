@@ -5,6 +5,7 @@
 
 [meta]
 title = "Latent Dirichlet Allocation"
+code = "LDA"
 viewType = "pollis.lda"
 defaultModel = "lda"
 

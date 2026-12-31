@@ -6,6 +6,7 @@
 
 [meta]
 title = "Knowledge Base"
+code = "KNOWB"
 viewType = "pollis.knowledgeBase"
 pageCommand = "pollis.knowledgeBase"
 

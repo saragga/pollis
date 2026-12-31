@@ -12,6 +12,7 @@
 
 [meta]
 title = "Hugging Face Datasets"
+code = "HFDS"
 viewType = "pollis.hfds"
 defaultModel = "browse"
 models = ["browse", "load", "inspect", "files", "info"]

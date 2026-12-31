@@ -5,6 +5,7 @@
 
 [meta]
 title = "Non-Negative Least Squares (NNLS)"
+code = "NNLS"
 viewType = "pollis.nnls"
 defaultModel = "main"
 

@@ -11,6 +11,7 @@
 
 [meta]
 title = "Hugging Face Models"
+code = "HFMOD"
 viewType = "pollis.hfm"
 defaultModel = "nlp"
 

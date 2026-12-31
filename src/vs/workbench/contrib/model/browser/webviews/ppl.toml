@@ -5,6 +5,7 @@
 
 [meta]
 title = "Sampling-Based Bayesian Inference"
+code = "SAMPBI"
 viewType = "pollis.ppl"
 defaultModel = "gaussian"
 

@@ -6,6 +6,7 @@
 
 [meta]
 title = "Make Slides from a Notebook"
+code = "NBSLID"
 viewType = "pollis.notebookSlides"
 pageCommand = "pollis.reports.notebookSlides"
 

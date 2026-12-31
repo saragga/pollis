@@ -5,6 +5,7 @@
 
 [meta]
 title = "First-Order Methods"
+code = "FOM"
 viewType = "pollis.fo"
 defaultModel = "gd"
 

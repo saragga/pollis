@@ -6,6 +6,7 @@
 
 [meta]
 title = "Evaluate Answering Models"
+code = "EVANS"
 viewType = "pollis.compareModels"
 pageCommand = "pollis.compareModels"
 

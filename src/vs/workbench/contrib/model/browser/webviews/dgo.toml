@@ -5,6 +5,7 @@
 
 [meta]
 title = "Deterministic Global Methods"
+code = "DGO"
 viewType = "pollis.dgo"
 defaultModel = "direct"
 

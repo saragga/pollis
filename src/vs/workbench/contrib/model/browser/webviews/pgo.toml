@@ -5,6 +5,7 @@
 
 [meta]
 title = "Stochastic Search with Local Refinement"
+code = "STOLOC"
 viewType = "pollis.pgo"
 defaultModel = "mlsl"
 

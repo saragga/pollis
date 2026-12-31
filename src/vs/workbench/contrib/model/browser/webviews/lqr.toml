@@ -5,6 +5,7 @@
 
 [meta]
 title = "Linear Optimal Control"
+code = "LQR"
 viewType = "pollis.lqr"
 defaultModel = "sf"
 

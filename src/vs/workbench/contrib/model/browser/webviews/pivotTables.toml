@@ -5,6 +5,7 @@
 
 [meta]
 title = "Interactive Pivot Tables"
+code = "PIVOT"
 viewType = "pollis.pivotTables"
 defaultModel = "titanic"
 decisionFirstColumn = "Dataset"

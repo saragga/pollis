@@ -5,6 +5,7 @@
 
 [meta]
 title = "MIDI Files"
+code = "MIDI"
 viewType = "pollis.midi"
 defaultModel = "read"
 

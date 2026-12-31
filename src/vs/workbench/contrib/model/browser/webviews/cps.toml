@@ -5,6 +5,7 @@
 
 [meta]
 title = "Copula Sampling"
+code = "COPSAM"
 viewType = "pollis.copula-sampling"
 defaultModel = "main"
 

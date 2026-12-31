@@ -5,6 +5,7 @@
 
 [meta]
 title = "Load and Compile Time"
+code = "LOADT"
 viewType = "pollis.loadTime"
 defaultModel = "load"
 decisionFirstColumn = "Measure"

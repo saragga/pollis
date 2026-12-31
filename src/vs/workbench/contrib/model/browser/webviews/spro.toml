@@ -5,6 +5,7 @@
 
 [meta]
 title = "Stochastic Programming"
+code = "SPRO"
 viewType = "pollis.spro"
 defaultModel = "ts"
 

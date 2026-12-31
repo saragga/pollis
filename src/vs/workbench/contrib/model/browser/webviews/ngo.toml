@@ -5,6 +5,7 @@
 
 [meta]
 title = "Network and Graph Optimisation"
+code = "NGO"
 viewType = "pollis.ngo"
 defaultModel = "sp"
 

@@ -5,6 +5,7 @@
 
 [meta]
 title = "AD Log-Likelihood"
+code = "ADLP"
 viewType = "pollis.adlp"
 defaultModel = "dist"
 

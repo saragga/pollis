@@ -6,6 +6,7 @@
 
 [meta]
 title = "Agents' Forecasting Competition"
+code = "AGFC"
 viewType = "pollis.agentForecasting"
 pageCommand = "pollis.orchestration.forecastingCompetition"
 

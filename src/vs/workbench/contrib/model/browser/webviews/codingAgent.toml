@@ -6,6 +6,7 @@
 
 [meta]
 title = "Coding Agents"
+code = "CODEAG"
 viewType = "pollis.codingAgent"
 pageCommand = "pollis.agents.chooseAgent"
 

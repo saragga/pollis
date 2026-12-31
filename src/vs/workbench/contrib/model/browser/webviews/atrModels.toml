@@ -8,6 +8,7 @@
 
 [meta]
 title = "Text Recognition Models by Script Type"
+code = "TRMOD"
 viewType = "pollis.atrModels"
 pageCommand = "pollis.transcription.atrModels"
 

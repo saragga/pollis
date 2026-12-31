@@ -5,6 +5,7 @@
 
 [meta]
 title = "Quadratic Programming"
+code = "QUAPRO"
 viewType = "pollis.qp"
 defaultModel = "qp"
 

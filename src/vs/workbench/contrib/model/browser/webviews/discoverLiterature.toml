@@ -6,6 +6,7 @@
 
 [meta]
 title = "Discover Literature"
+code = "DISLIT"
 viewType = "pollis.literatureRadar"
 pageCommand = "pollis.compose.literatureRadar"
 

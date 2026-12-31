@@ -5,6 +5,7 @@
 
 [meta]
 title = "ColBERT Retrieval"
+code = "COLB"
 viewType = "pollis.clbt"
 defaultModel = "main"
 

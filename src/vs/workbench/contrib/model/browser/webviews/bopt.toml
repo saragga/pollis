@@ -5,6 +5,7 @@
 
 [meta]
 title = "Bayesian Optimisation"
+code = "BOPT"
 viewType = "pollis.bopt"
 defaultModel = "ei"
 

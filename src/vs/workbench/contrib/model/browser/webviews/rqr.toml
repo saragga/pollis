@@ -5,6 +5,7 @@
 
 [meta]
 title = "Robust and Quantile Regression"
+code = "RQR"
 viewType = "pollis.rqr"
 defaultModel = "robust"
 

@@ -5,6 +5,7 @@
 
 [meta]
 title = "Time Sections of Code"
+code = "TIMESE"
 viewType = "pollis.timeSections"
 defaultModel = "sections"
 decisionFirstColumn = "Way to Mark"

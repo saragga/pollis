@@ -5,6 +5,7 @@
 
 [meta]
 title = "Complexity & Entropy"
+code = "CMPLX"
 viewType = "pollis.cmplx"
 defaultModel = "perm"
 

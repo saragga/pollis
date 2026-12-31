@@ -5,6 +5,7 @@
 
 [meta]
 title = "Probabilistic Programming with RxInfer.jl"
+code = "RXINF"
 viewType = "pollis.graphppl"
 defaultModel = "bp"
 

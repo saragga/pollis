@@ -5,6 +5,7 @@
 
 [meta]
 title = "Network Analysis"
+code = "NETAN"
 viewType = "pollis.net"
 defaultModel = "erdos"
 

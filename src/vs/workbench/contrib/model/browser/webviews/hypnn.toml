@@ -5,6 +5,7 @@
 
 [meta]
 title = "Hyperbolic Networks"
+code = "HYPNN"
 viewType = "pollis.hypnn"
 defaultModel = "embedding"
 decisionFirstColumn = "Layers"

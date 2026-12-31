@@ -6,6 +6,7 @@
 
 [meta]
 title = "Replicate an Article"
+code = "REPART"
 viewType = "pollis.replicateArticle"
 pageCommand = "pollis.replication.replicateArticle"
 

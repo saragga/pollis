@@ -5,6 +5,7 @@
 
 [meta]
 title = "Agent-Based Models"
+code = "ABM"
 viewType = "pollis.abm"
 defaultModel = "grid"
 

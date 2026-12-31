@@ -5,6 +5,7 @@
 
 [meta]
 title = "Novelty Detection"
+code = "NOVD"
 viewType = "pollis.novd"
 defaultModel = "ocsvm"
 

@@ -5,6 +5,7 @@
 
 [meta]
 title = "Mix Julia with Compiled Code"
+code = "MIXJL"
 viewType = "pollis.mixCompiled"
 defaultModel = "c"
 decisionFirstColumn = "Crossing"

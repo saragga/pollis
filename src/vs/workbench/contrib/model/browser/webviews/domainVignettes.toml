@@ -6,6 +6,7 @@
 
 [meta]
 title = "Domain Package Vignettes"
+code = "DOMVIG"
 viewType = "pollis.domainVignettes"
 pageCommand = "pollis.documentation.domainVignettes"
 

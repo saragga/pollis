@@ -6,6 +6,7 @@
 
 [meta]
 title = "Ask Pollis Strategies"
+code = "ASKSTR"
 viewType = "pollis.answeringStrategies"
 pageCommand = "pollis.answeringStrategies"
 

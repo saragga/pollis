@@ -5,6 +5,7 @@
 
 [meta]
 title = "Bayesian Inference for ODEs"
+code = "ODEBAY"
 viewType = "pollis.odebayes"
 defaultModel = "nuts"
 decisionFirstColumn = "Sampler"

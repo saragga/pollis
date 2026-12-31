@@ -7,6 +7,7 @@
 
 [meta]
 title = "Panel Templates"
+code = "PATEMP"
 viewType = "pollis.panelTemplates"
 pageCommand = "pollis.panels.templates"
 

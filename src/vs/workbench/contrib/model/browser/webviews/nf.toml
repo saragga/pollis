@@ -5,6 +5,7 @@
 
 [meta]
 title = "Normalising Flows"
+code = "NFLOW"
 viewType = "pollis.nf"
 defaultModel = "realnvp"
 

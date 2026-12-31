@@ -7,6 +7,7 @@
 
 [meta]
 title = "Check and Correct a Transcription"
+code = "CHKTR"
 viewType = "pollis.ocrFiles"
 pageCommand = "pollis.ocrFiles.works"
 

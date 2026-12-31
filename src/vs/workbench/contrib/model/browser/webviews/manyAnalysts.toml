@@ -6,6 +6,7 @@
 
 [meta]
 title = "Many Analysts"
+code = "MANYAN"
 viewType = "pollis.manyAnalysts"
 pageCommand = "pollis.orchestration.manyAnalysts"
 

@@ -5,6 +5,7 @@
 
 [meta]
 title = "Hierarchical Clustering"
+code = "HCLUST"
 viewType = "pollis.clh"
 defaultModel = "ward"
 

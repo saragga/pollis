@@ -6,6 +6,7 @@
 
 [meta]
 title = "New Article Method"
+code = "NEWMET"
 viewType = "pollis.newMethod"
 pageCommand = "pollis.newMethods.create"
 

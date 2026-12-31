@@ -5,6 +5,7 @@
 
 [meta]
 title = "Differential Evolution"
+code = "DIFFEV"
 viewType = "pollis.devol"
 defaultModel = "de"
 

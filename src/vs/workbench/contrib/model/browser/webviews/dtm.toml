@@ -5,6 +5,7 @@
 
 [meta]
 title = "Document-Term Matrix & TF-IDF"
+code = "DTM"
 viewType = "pollis.dtm"
 defaultModel = "dtm"
 

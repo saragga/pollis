@@ -7,6 +7,7 @@
 
 [meta]
 title = "Wharton Research Data Services (WRDS)"
+code = "WRDS"
 viewType = "pollis.wrds"
 pageCommand = "pollis.wrds"
 style = "timeArrow"

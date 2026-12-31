@@ -5,6 +5,7 @@
 
 [meta]
 title = "Continuous Dynamical Systems"
+code = "CDS"
 viewType = "pollis.cds"
 defaultModel = "main"
 

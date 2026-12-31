@@ -5,6 +5,7 @@
 
 [meta]
 title = "Linear Models with Autocorrelation"
+code = "LMAR"
 viewType = "pollis.lmar"
 defaultModel = "pw2step"
 

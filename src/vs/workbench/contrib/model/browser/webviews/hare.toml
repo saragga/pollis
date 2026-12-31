@@ -5,6 +5,7 @@
 
 [meta]
 title = "Linear Models with Heteroskedasticity"
+code = "LMHET"
 viewType = "pollis.hare"
 defaultModel = "exponential"
 

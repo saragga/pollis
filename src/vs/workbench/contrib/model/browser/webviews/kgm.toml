@@ -10,6 +10,7 @@
 
 [meta]
 title = "Kaggle Models"
+code = "KGMOD"
 viewType = "pollis.kgm"
 defaultModel = "nlp"
 

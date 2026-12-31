@@ -6,6 +6,7 @@
 
 [meta]
 title = "Replications"
+code = "REPLIC"
 viewType = "pollis.workflowLibrary"
 pageCommand = "chiara.statistics.wfl_sl"
 

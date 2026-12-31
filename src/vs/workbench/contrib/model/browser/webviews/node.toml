@@ -5,6 +5,7 @@
 
 [meta]
 title = "Neural ODEs and Universal Differential Equations"
+code = "NODE"
 viewType = "pollis.node"
 defaultModel = "node"
 

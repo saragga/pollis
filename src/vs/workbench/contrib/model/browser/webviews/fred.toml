@@ -4,6 +4,7 @@
 
 [meta]
 title = "Federal Reserve Economic Data"
+code = "FRED"
 viewType = "pollis.fred"
 defaultModel = "growth"
 models = ["growth", "inflation", "labor", "rates", "money"]

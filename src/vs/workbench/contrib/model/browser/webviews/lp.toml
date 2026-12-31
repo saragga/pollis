@@ -5,6 +5,7 @@
 
 [meta]
 title = "Linear Programming"
+code = "LINPRO"
 viewType = "pollis.lp"
 defaultModel = "lp"
 

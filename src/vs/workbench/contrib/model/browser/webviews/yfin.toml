@@ -5,6 +5,7 @@
 
 [meta]
 title = "Yahoo Finance"
+code = "YFIN"
 viewType = "pollis.yfin"
 defaultModel = "price"
 models = ["price", "quote", "fundamental", "options", "search"]
