@@ -76,7 +76,7 @@ const SCRIPT = 'vs/workbench/contrib/compose/browser/media/reports/reports.jl';
 // The oldest PollisTeX with every style and citation style that the pages offer (STYLES, CITATION_STYLES), its
 // documents' and its slides', and with the chapters of LaTeX Tools' templates (kind=report, book and thesis): an older
 // one in the environment is upgraded before a report or slides are written, or a .tex file compiled
-const POLLISTEX_MINIMUM = '"PollisTeX" => "0.4.10"';
+const POLLISTEX_MINIMUM = '"PollisTeX" => "0.4.11"';
 // The folder of pollis.bib, every reference in Pollis, which Tectonic searches for \bibliography{pollis}
 const LIBRARY = 'vs/workbench/contrib/model/browser/media/references';
 const WORKFLOWS = 'vs/workbench/contrib/compose/browser/media/workflows';
@@ -262,25 +262,26 @@ export interface IStyleChoice extends IQuickPickItem {
 
 /**
  * The styles of PollisTeX, of its documents (\documentclass{pollis}) and of its slides ({pollisslides}) alike, so
- * that a deck can match its report.
+ * that a deck can match its report, in the order of their names.
  */
 export const STYLES: readonly IStyleChoice[] = [
+	{ id: 'classic', label: localize('reports.styleClassic', "Classical"), description: localize('reports.styleClassicDescription', "Latin Modern, as the classic LaTeX textbook, titles in bold") },
 	{ id: 'pollis', label: localize('reports.stylePollis', "Pollis"), description: localize('reports.stylePollisDescription', "Source Sans Pro, titles in navy, amber accents") },
+	{ id: 'simple', label: localize('reports.styleSimple', "Simple"), description: localize('reports.styleSimpleDescription', "Libertinus, titles in Source Sans Pro, no rules, one muted blue") },
 	{ id: 'tufte', label: localize('reports.styleTufte', "Tufte"), description: localize('reports.styleTufteDescription', "TeX Gyre Pagella, titles in italics, a wide margin on the right, one dark red") },
-	{ id: 'classic', label: localize('reports.styleClassic', "Classic"), description: localize('reports.styleClassicDescription', "Latin Modern, as the classic LaTeX textbook, titles in bold") },
-	{ id: 'discreet', label: localize('reports.styleDiscreet', "Discreet"), description: localize('reports.styleDiscreetDescription', "Libertinus, titles in Source Sans Pro, no rules, one muted blue") },
 ];
 
-/** The citation styles of PollisTeX. */
+/** The citation styles of PollisTeX, in the order of their names. */
 export const CITATION_STYLES: readonly IStyleChoice[] = [
-	{ id: 'pollis', label: localize('reports.citationsPollis', "Pollis") },
-	{ id: 'econometrica', label: localize('reports.citationsEconometrica', "Econometrica") },
-	{ id: 'jf', label: localize('reports.citationsJf', "The Journal of Finance") },
-	{ id: 'jfe', label: localize('reports.citationsJfe', "Journal of Financial Economics") },
 	{ id: 'aer', label: localize('reports.citationsAer', "American Economic Review") },
 	{ id: 'apa', label: localize('reports.citationsApa', "APA, 7th edition") },
 	{ id: 'chicago', label: localize('reports.citationsChicago', "Chicago, author-date") },
+	{ id: 'econometrica', label: localize('reports.citationsEconometrica', "Econometrica") },
 	{ id: 'ieee', label: localize('reports.citationsIeee', "IEEE, numbered") },
+	{ id: 'jf', label: localize('reports.citationsJf', "The Journal of Finance") },
+	{ id: 'jfe', label: localize('reports.citationsJfe', "Journal of Financial Economics") },
+	{ id: 'nature', label: localize('reports.citationsNature', "Nature") },
+	{ id: 'pollis', label: localize('reports.citationsPollis', "Pollis") },
 ];
 
 export const STYLE_KEY = 'pollis.reports.style';
@@ -326,9 +327,17 @@ async function pickSlidesText(quickInputService: IQuickInputService, storageServ
 	return picked;
 }
 
+/** The style or citation style kept under `key`, by its id: Pollis until another is chosen. */
+export function storedChoice(storageService: IStorageService, key: string, choices: readonly IStyleChoice[]): string {
+	const stored = storageService.get(key, StorageScope.PROFILE);
+	// The name that Simple had
+	const id = stored === 'discreet' ? 'simple' : stored;
+	return choices.find(choice => choice.id === id)?.id ?? 'pollis';
+}
+
 /** A choice of `choices`, the one made last time at the top of the list; it is remembered for the next time. */
 async function pickChoice(quickInputService: IQuickInputService, storageService: IStorageService, key: string, choices: readonly IStyleChoice[], placeHolder: string): Promise<string | undefined> {
-	const last = storageService.get(key, StorageScope.PROFILE);
+	const last = storedChoice(storageService, key, choices);
 	const picked = await quickInputService.pick([...choices], { placeHolder, activeItem: choices.find(choice => choice.id === last) });
 	if (picked) {
 		storageService.store(key, picked.id, StorageScope.PROFILE, StorageTarget.USER);

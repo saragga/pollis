@@ -14,7 +14,7 @@ On the Panel Templates page, **Make My Own**, on the row of Standard Wild or Tim
 | Second Level | Section, Group, or Heading in the Text | Step, Part, Sub-Step, or Heading in the Text |
 | Third Level | Section, Group, Card, or Heading in the Text | Step, Sub-Step, or Heading in the Text |
 | When the Panel Opens | All sections open, the first alone, or none; groups and cards open or closed | All steps open, the first alone, or none; sub-steps open or closed |
-| Skin | Pollis, Classic, Discreet, Lecture Hall, or a skin of your own | The same |
+| Skin | Pollis, Classical, Simple, Lecture Hall, or a skin of your own | The same |
 | Code | After its text, or before it | After its text, or before it |
 | Shown | Powered By, Julia Environment, Introduction, Learn More | The same, and a flowchart of the steps |
 
@@ -27,8 +27,8 @@ A skin is the look of a panel: its fonts, sizes and colours, and how its tables,
 | Skin | Suits | Look |
 |---|---|---|
 | **Pollis** | Panels used beside those of Pollis | The font of the interface, a light title, code in grey boxes |
-| **Classic** | Lessons with formulas, read as a textbook | New Computer Modern, the letters of the formulas; bold titles, plain step numbers, tables and code between rules, a narrow column |
-| **Discreet** | Long texts read on the screen | Libertinus Serif under light titles in Source Sans; soft greys, code on a pale ground, theorems beside a thin line |
+| **Classical** | Lessons with formulas, read as a textbook | New Computer Modern, the letters of the formulas; bold titles, plain step numbers, tables and code between rules, a narrow column |
+| **Simple** | Long texts read on the screen | Libertinus Serif under light titles in Source Sans; soft greys, code on a pale ground, theorems beside a thin line |
 | **Lecture Hall** | Panels projected to a class | Large text and code, the strongest contrast, thicker borders, a page as wide as the screen |
 
 Every skin is light or dark as the colour theme is, and in a high contrast theme it changes no colours. Buttons, inputs and the colours of code stay those of the interface. All the panels of a course made in the template have its skin. The fonts come with Pollis, so a panel looks the same on another computer.
@@ -73,7 +73,7 @@ Each template is one TOML file in the templates folder of the Pollis Cabinet, or
 | `suits` | The notebooks it suits, in your words |
 | `headings` | Three values, for the first, second and third level: `section`, `group`, `card` or `text`, or, in Time Arrow, `part`, `step`, `substep` or `text` |
 | `flowchart` | `true` for a flowchart of the steps, in Time Arrow |
-| `skin`, in `[layout]` | `classic`, `discreet` or `lectureHall`; without it, the panel has the look of Pollis |
+| `skin`, in `[layout]` | `classic`, `simple` or `lectureHall`; without it, the panel has the look of Pollis |
 | `[layout.ownSkin]` | A skin of your own, which starts from `skin`, with the fields of its file |
 | `open` | `first` or `none`; without it, all sections or steps are open |
 | `groups` | `open` or `closed`, for groups and cards, or sub-steps |
@@ -87,7 +87,7 @@ A file without a name or a base is not listed, and a notification says what it l
 | Field, in `[skin]` | Values |
 |---|---|
 | `name` | The name of the skin |
-| `base` | The skin it starts from: `pollis`, `classic`, `discreet` or `lectureHall` |
+| `base` | The skin it starts from: `pollis`, `classic`, `simple` or `lectureHall` |
 | `titleFont` and `textFont` | `interface`, `newComputerModern`, `libertinus` or `sourceSans` |
 | `textSize` | A number of pixels, from 11 to 32 |
 | `accent` | A colour, as `#1450c8` |

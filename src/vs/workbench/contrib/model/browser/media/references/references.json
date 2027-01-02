@@ -32160,6 +32160,24 @@
 			"open_access": true
 		},
 		{
+			"key": "Har2026a",
+			"type": "misc",
+			"title": "LegibleC.jl: Julia in, C out: the C you would have written by hand, for numerical code",
+			"authors": [
+				"Harter, Joel T."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2026,
+			"url": "https://github.com/JoelHarter/LegibleC.jl",
+			"abstract": "Julia in, C out: the C you would have written by hand, for numerical code",
+			"abstract_source": "github",
+			"source": "manual",
+			"retrieved": "2026-12-31",
+			"checked": false,
+			"open_access": true
+		},
+		{
 			"key": "Has1970a",
 			"type": "article",
 			"title": "Monte Carlo sampling methods using Markov chains and their applications",
@@ -95463,6 +95481,19 @@
 				"JW2019a",
 				"NNSK2022a",
 				"ZCZX2023a"
+			]
+		},
+		{
+			"id": "translateC",
+			"title": "Translate Julia to C",
+			"commands": [
+				"pollis.compilation.translateC"
+			],
+			"keys": [
+				"Har2026a",
+				"Jul1918a",
+				"Kal1960a",
+				"Man1980a"
 			]
 		},
 		{

@@ -14,7 +14,7 @@
 import { localize } from '../../../../../nls.js';
 import type { IOwnSkin, IPanelLayout, PanelSkin, SkinFont } from './model.types.js';
 import { panelTomlText } from './panelToml.js';
-import { ownSkin, PANEL_SKINS, parseToml, type TomlValue } from './tomlPanelData.js';
+import { ownSkin, panelSkin, parseToml, type TomlValue } from './tomlPanelData.js';
 
 /** A skin of the user's, as its TOML file has it. */
 export interface IOwnSkinFile {
@@ -39,7 +39,7 @@ export interface ISkinLook {
 export const POLLIS_SKIN_LOOKS: Readonly<Record<PanelSkin | 'pollis', ISkinLook>> = {
 	pollis: { titleFont: 'interface', textFont: 'interface', textSize: 13, code: 'box' },
 	classic: { titleFont: 'newComputerModern', textFont: 'newComputerModern', textSize: 16.5, tables: 'rules', code: 'rules' },
-	discreet: { titleFont: 'sourceSans', textFont: 'libertinus', textSize: 17, tables: 'lines', code: 'ground' },
+	simple: { titleFont: 'sourceSans', textFont: 'libertinus', textSize: 17, tables: 'lines', code: 'ground' },
 	lectureHall: { titleFont: 'interface', textFont: 'interface', textSize: 21, code: 'box' },
 };
 
@@ -47,8 +47,8 @@ export const POLLIS_SKIN_LOOKS: Readonly<Record<PanelSkin | 'pollis', ISkinLook>
 export function panelSkinWords(skin: PanelSkin | undefined): { readonly name: string; readonly about: string } {
 	switch (skin) {
 		case undefined: return { name: localize('ownSkins.ofPollis', "Pollis"), about: localize('ownSkins.ofPollisAbout', "The look of every page of Pollis") };
-		case 'classic': return { name: localize('ownSkins.ofClassic', "Classic"), about: localize('ownSkins.ofClassicAbout', "As a textbook: the letters of the formulas, bold titles, tables and code between rules") };
-		case 'discreet': return { name: localize('ownSkins.ofDiscreet', "Discreet"), about: localize('ownSkins.ofDiscreetAbout', "For long reading: a serif text under light titles, soft greys, code on a pale ground") };
+		case 'classic': return { name: localize('ownSkins.ofClassic', "Classical"), about: localize('ownSkins.ofClassicAbout', "As a textbook: the letters of the formulas, bold titles, tables and code between rules") };
+		case 'simple': return { name: localize('ownSkins.ofSimple', "Simple"), about: localize('ownSkins.ofSimpleAbout', "For long reading: a serif text under light titles, soft greys, code on a pale ground") };
 		case 'lectureHall': return { name: localize('ownSkins.ofLectureHall', "Lecture Hall"), about: localize('ownSkins.ofLectureHallAbout', "For projecting: large text and code, strong contrast, the width of the screen") };
 	}
 }
@@ -125,7 +125,7 @@ export function ownSkinFile(id: string, value: TomlValue): IOwnSkinFile {
 	if (!skin) {
 		throw new Error(localize('ownSkins.noName', "The skin has no name."));
 	}
-	const base = PANEL_SKINS.find(name => name === table.base);
+	const base = panelSkin(table.base);
 	return { id, ...(base ? { base } : {}), skin };
 }
 
@@ -139,6 +139,6 @@ export function ownSkinToml(file: IOwnSkinFile): string {
 	const { name, ...changes } = file.skin;
 	return panelTomlText({ skin: { name, base: file.base ?? 'pollis', ...changes } }, [
 		localize('ownSkins.header', "A skin of panels, from Compose > New Panels > Panel Templates... of Pollis."),
-		localize('ownSkins.headerBase', "base: the skin it starts from, pollis, classic, discreet or lectureHall; a field that is not here is as in that skin."),
+		localize('ownSkins.headerBase', "base: the skin it starts from, pollis, classic, simple or lectureHall; a field that is not here is as in that skin."),
 	]);
 }

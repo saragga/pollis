@@ -145,6 +145,12 @@
         "icon": "$(play)"
       },
       {
+        "command": "pollis.latex.clean",
+        "title": "%command.clean%",
+        "category": "LaTeX",
+        "icon": "$(trash)"
+      },
+      {
         "command": "pollis.latex.viewPdf",
         "title": "%command.viewPdf%",
         "category": "LaTeX",

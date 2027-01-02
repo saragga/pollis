@@ -502,7 +502,7 @@ export interface IScaffoldPanelData {
 export type PanelPart = 'introduction' | 'poweredBy' | 'juliaEnvironment' | 'learnMore';
 
 /** How the page of a Wild or Time Arrow panel looks, in place of the look of the pages of Pollis (webviews/panelSkins.ts). */
-export type PanelSkin = 'classic' | 'discreet' | 'lectureHall';
+export type PanelSkin = 'classic' | 'simple' | 'lectureHall';
 
 /** A font that a skin of the user's can have: that of the interface, or one of the fonts of the skins of Pollis. */
 export type SkinFont = 'interface' | 'newComputerModern' | 'libertinus' | 'sourceSans';

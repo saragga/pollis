@@ -10,9 +10,9 @@
 
 import * as crypto from 'node:crypto';
 import * as vscode from 'vscode';
-import { citationStyles, createDocument, documentInUse, documentKinds, documentStyles, nameProblem, setCitations } from './newDocument';
+import { citationStyles, createDocument, documentInUse, documentKinds, nameProblem, setCitations } from './newDocument';
 import { defaultFolder } from './target';
-import { CITATION_STYLES, DOCUMENT_KINDS, DocumentKind, STYLES } from './templates';
+import { CITATION_STYLES, DOCUMENT_KINDS, DocumentKind, stylesOf } from './templates';
 
 /** Where the page opens: at the documents, one of their kinds chosen, or at the references. */
 export interface ITemplatesPlace {
@@ -119,7 +119,7 @@ export class TemplatesPage implements vscode.Disposable {
 			}
 		} else if (message.command === 'create') {
 			const { kind, style, citations, name } = message;
-			if (!isOneOf(DOCUMENT_KINDS, kind) || !isOneOf(STYLES, style) || !isOneOf(CITATION_STYLES, citations) || !this.folder) {
+			if (!isOneOf(DOCUMENT_KINDS, kind) || !isOneOf(stylesOf(kind), style) || !isOneOf(CITATION_STYLES, citations) || !this.folder) {
 				return;
 			}
 			let problem = nameProblem(name);
@@ -145,15 +145,18 @@ export class TemplatesPage implements vscode.Disposable {
 		const data = {
 			pictures: uri('templates'),
 			kinds: documentKinds(),
-			styles: documentStyles(),
 			citations: citationStyles(),
+			// What is chosen at first, until a document has been made
+			first: { style: 'pollis', citations: 'pollis' },
 			text: {
-				enlarge: vscode.l10n.t("Enlarge"),
+				enlarge: vscode.l10n.t("Enlarge (or double-click the picture)"),
+				larger: vscode.l10n.t("Click for the full size"),
+				whole: vscode.l10n.t("Click to see the whole page"),
 				close: vscode.l10n.t("Close"),
 				template: vscode.l10n.t("{0}, {1}"),
 				apply: vscode.l10n.t("Use in {0}"),
 				cites: vscode.l10n.t("{0} cites in the style {1}."),
-				otherClass: vscode.l10n.t("{0} is not a document of PollisTeX, which has these styles."),
+				otherClass: vscode.l10n.t("{0} has none of these styles: it is not a document of PollisTeX."),
 				chosen: vscode.l10n.t("{0} in the style {1}, its references in the style {2}"),
 			},
 		};
@@ -169,7 +172,7 @@ export class TemplatesPage implements vscode.Disposable {
 <body>
 <main>
 <h1>${vscode.l10n.t("LaTeX Templates")}</h1>
-<p class="intro">${vscode.l10n.t("Choose the document by its picture, then how it cites. The two are separate: any document goes with any style of references.")}</p>
+<p class="intro">${vscode.l10n.t("Choose the document by its picture, then how it cites. The two are separate: any document goes with any style of references. A double click on a picture enlarges it.")}</p>
 <section id="documents">
 <h2>${vscode.l10n.t("Document")}</h2>
 <div id="kinds" role="radiogroup" aria-label="${vscode.l10n.t("Document")}"></div>

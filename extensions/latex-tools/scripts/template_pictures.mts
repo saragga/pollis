@@ -15,17 +15,17 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { promisify } from 'node:util';
-import { CITATION_STYLES, DOCUMENT_KINDS, STYLES, templateFiles, type DocumentKind } from '../src/templates.ts';
+import { CITATION_STYLES, DOCUMENT_KINDS, stylesOf, templateFiles, type DocumentKind } from '../src/templates.ts';
 
 const run = promisify(execFile);
 const [tectonic, styles, only = ''] = process.argv.slice(2);
 const out = path.join(import.meta.dirname, '..', 'media', 'templates');
 
 /** The two pages of each kind that show it best: its first, and one of its text; of slides, the title and a slide. */
-const PAGES: Readonly<Record<DocumentKind, readonly [number, number]>> = { article: [1, 2], report: [1, 5], book: [1, 5], thesis: [1, 7], slides: [1, 4] };
+const PAGES: Readonly<Record<DocumentKind, readonly [number, number]>> = { article: [1, 2], report: [1, 5], book: [1, 5], thesis: [1, 7], slides: [1, 4], beamer: [1, 4] };
 
 /** The document whose first lines show a citation style. */
-const cited = (citations: string) => `\\documentclass[style=discreet, citations=${citations}]{pollis}
+const cited = (citations: string) => `\\documentclass[style=simple, citations=${citations}]{pollis}
 \\geometry{paperwidth=112mm, paperheight=50mm, margin=5mm, top=4mm}
 \\pagestyle{empty}
 \\begin{document}\\thispagestyle{empty}\\small\\noindent
@@ -54,7 +54,7 @@ async function template(kind: DocumentKind, style: string, scratch: string): Pro
 	const pdf = await compile(folder, 'main');
 	for (const [i, page] of PAGES[kind].entries()) {
 		const picture = path.join(folder, `page${i}`);
-		await run('pdftocairo', ['-png', '-singlefile', '-f', `${page}`, '-l', `${page}`, '-scale-to-x', '640', '-scale-to-y', '-1', pdf, picture]);
+		await run('pdftocairo', ['-png', '-singlefile', '-f', `${page}`, '-l', `${page}`, '-scale-to-x', kind === 'slides' || kind === 'beamer' ? '1920' : '1600', '-scale-to-y', '-1', pdf, picture]);
 		await run('magick', [`${picture}.png`, '-strip', '-quality', '80', path.join(out, `${kind}-${style}-${i + 1}.webp`)]);
 	}
 }
@@ -65,14 +65,14 @@ async function citation(citations: string, scratch: string): Promise<void> {
 	fs.writeFileSync(path.join(folder, 'cited.tex'), cited(citations));
 	fs.writeFileSync(path.join(folder, 'cited.bib'), work);
 	const pdf = await compile(folder, 'cited');
-	await run('pdftocairo', ['-png', '-singlefile', '-scale-to-x', '900', '-scale-to-y', '-1', pdf, path.join(folder, 'page')]);
+	await run('pdftocairo', ['-png', '-singlefile', '-scale-to-x', '1800', '-scale-to-y', '-1', pdf, path.join(folder, 'page')]);
 	await run('magick', [path.join(folder, 'page.png'), '-strip', '-quality', '80', path.join(out, `citations-${citations}.webp`)]);
 }
 
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'template-pictures-'));
 fs.mkdirSync(out, { recursive: true });
 const jobs = [
-	...DOCUMENT_KINDS.flatMap(kind => STYLES.map(style => ({ name: `${kind}-${style}`, draw: () => template(kind, style, scratch) }))),
+	...DOCUMENT_KINDS.flatMap(kind => stylesOf(kind).map(style => ({ name: `${kind}-${style}`, draw: () => template(kind, style, scratch) }))),
 	...CITATION_STYLES.map(citations => ({ name: `citations-${citations}`, draw: () => citation(citations, scratch) })),
 ].filter(job => job.name.startsWith(only));
 // Four at a time

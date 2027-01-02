@@ -8,7 +8,7 @@
 | **Notebooks** | Jupyter notebooks (`.ipynb`): the user's own, a workflow's or a Notebook Tutorial's |
 | **Written to** | `reports/NAME/report.tex` and `report.pdf` in the Pollis Cabinet, NAME being the notebook's file name |
 | **Also written** | `outputs/cellN.txt`, `figures/cellN.pdf` and `notebook.md` in the same folder |
-| **Styles** | Pollis, Tufte, Classic, Discreet |
+| **Styles** | Classical, Pollis, Simple, Tufte |
 | **Citation styles** | Pollis, Econometrica, The Journal of Finance, Journal of Financial Economics, American Economic Review, APA, Chicago, IEEE |
 | **Compiled with** | PollisTeX.jl (Tectonic), installed in the Julia REPL the first time |
 | **Also opened from** | The notebook's toolbar, Export > LaTeX Report, and Compose > Reports > Report Workflows |

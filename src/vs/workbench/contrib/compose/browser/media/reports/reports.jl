@@ -293,7 +293,7 @@ const SLIDE_SIZES = Dict(
 	"pollis" => (code = 70, text = 95, height = 165),
 	"tufte" => (code = 64, text = 80, height = 154),
 	"classic" => (code = 78, text = 88, height = 151),
-	"discreet" => (code = 75, text = 88, height = 154))
+	"simple" => (code = 75, text = 88, height = 154))
 
 """The height of a line of code, of a line of text, and of the box around the code with the space above it, in points."""
 const CODE_LINE = 11

@@ -705,7 +705,12 @@ function stepActions(value: unknown): IModelAction[] {
 export const PANEL_PARTS: readonly PanelPart[] = ['poweredBy', 'juliaEnvironment', 'introduction', 'learnMore'];
 
 /** The skins a panel's layout can name. */
-export const PANEL_SKINS: readonly PanelSkin[] = ['classic', 'discreet', 'lectureHall'];
+export const PANEL_SKINS: readonly PanelSkin[] = ['classic', 'simple', 'lectureHall'];
+
+/** The skin of Pollis that `value` names, if it does; discreet is the name that simple had. */
+export function panelSkin(value: TomlValue[string]): PanelSkin | undefined {
+	return PANEL_SKINS.find(name => name === (value === 'discreet' ? 'simple' : value));
+}
 
 /** The values a field of a skin of the user's can have. */
 export const SKIN_FONTS: readonly SkinFont[] = ['interface', 'newComputerModern', 'libertinus', 'sourceSans'];
@@ -747,7 +752,7 @@ export function ownSkin(value: unknown): IOwnSkin | undefined {
 export function panelLayout(value: unknown): { readonly layout?: IPanelLayout } {
 	const table = asTable(value);
 	const hidden = PANEL_PARTS.filter(part => asTexts(table.hidden).includes(part));
-	const skin = PANEL_SKINS.find(name => name === table.skin);
+	const skin = panelSkin(table.skin);
 	const own = ownSkin(table.ownSkin);
 	const layout: IPanelLayout = {
 		...(skin ? { skin } : {}),

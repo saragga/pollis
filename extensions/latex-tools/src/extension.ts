@@ -4,10 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 // LaTeX Tools of Pollis: the LaTeX view of the secondary side bar, with Commands (Templates, a new document from one
-// of PollisTeX, chosen by its picture; Build LaTeX Project, which compiles with PollisTeX, Tectonic, as Pollis' Compile LaTeX does; View LaTeX
-// PDF, in Pollis' PDF Viewer; and SyncTeX from Cursor, which shows in the PDF the place of the line of the cursor),
+// of PollisTeX or Beamer, chosen by its picture; Build LaTeX Project, which compiles with PollisTeX, Tectonic, as
+// Pollis' Compile LaTeX does; Clean Up Auxiliary Files, which moves what LaTeX leaves beside the document to the bin;
+// View LaTeX PDF, in Pollis' PDF Viewer; and SyncTeX from Cursor, which shows in the PDF the place of the line of the cursor),
 // Structure (the parts, chapters, sections, figures and tables of the document open, a click going to its line) and
-// Symbols (Character Foundry, mathematics, historical and modern scripts, accents and phonetic symbols, music); the same structure in
+// Symbols (Character Foundry, mathematics, modern and historical scripts, accents and phonetic symbols, music); the same structure in
 // VS Code's Outline view and breadcrumbs; and, from a Cmd or Ctrl click in the PDF, the line of its source.
 
 import * as fs from 'node:fs';
@@ -25,6 +26,15 @@ import { isUnsaved, openFile, readText, rootOf, uriOf } from './target';
 
 /** Pollis' Compile LaTeX (compose/browser/reports.ts), which saves a .tex file and compiles it with PollisTeX. */
 const COMPILE_LATEX_COMMAND = 'pollis.reports.compileLatex';
+
+/**
+ * What LaTeX and its programs write beside NAME.tex and make again at each build. Not NAME.synctex.gz, by which a click
+ * in the PDF finds its line.
+ */
+const AUXILIARY_EXTENSIONS: readonly string[] = [
+	'acn', 'acr', 'alg', 'aux', 'bbl', 'bcf', 'blg', 'fdb_latexmk', 'fls', 'glg', 'glo', 'gls', 'idx', 'ilg', 'ind', 'ist',
+	'loa', 'lof', 'log', 'lot', 'nav', 'out', 'run.xml', 'snm', 'toc', 'vrb', 'xdv',
+];
 
 /** The context key of the commands that need a LaTeX document, set once one has been opened. */
 const ACTIVE_CONTEXT = 'pollis.latex.active';
@@ -73,7 +83,7 @@ function entryLabel(entry: IStructureEntry): string {
 	return entry.number ? `${entry.number} ${entry.title}` : entry.title;
 }
 
-/** The Commands view: Templates, opening into an empty document, the templates and the styles of references, Build LaTeX Project, View LaTeX PDF and SyncTeX from Cursor. */
+/** The Commands view: Templates, opening into an empty document, the templates and the styles of references, Build LaTeX Project, Clean Up Auxiliary Files, View LaTeX PDF and SyncTeX from Cursor. */
 class CommandsProvider implements vscode.TreeDataProvider<vscode.TreeItem> {
 	private readonly templates = new vscode.TreeItem(vscode.l10n.t("Templates"), vscode.TreeItemCollapsibleState.Collapsed);
 
@@ -91,7 +101,7 @@ class CommandsProvider implements vscode.TreeDataProvider<vscode.TreeItem> {
 			};
 			return [
 				row(vscode.l10n.t("Empty Document"), vscode.l10n.t("An untitled editor in LaTeX, with nothing in it"), 'pollis.action.newTexFile'),
-				row(vscode.l10n.t("Document Templates..."), vscode.l10n.t("Choose an article, a report, a book, a thesis or slides by its picture, in one of three styles"), 'pollis.latex.newDocument'),
+				row(vscode.l10n.t("Document Templates..."), vscode.l10n.t("Choose an article, a report, a book, a thesis, slides or Beamer slides by its picture, each in three styles"), 'pollis.latex.newDocument'),
 				row(vscode.l10n.t("Reference Styles..."), vscode.l10n.t("Choose by its picture how a new document, or the one open, cites and lists its references"), 'pollis.latex.referenceStyles'),
 			];
 		}
@@ -102,10 +112,14 @@ class CommandsProvider implements vscode.TreeDataProvider<vscode.TreeItem> {
 		templates.iconPath = new vscode.ThemeIcon('new-file');
 		templates.tooltip = vscode.l10n.t("Start an empty document, or an article, report, book, thesis or slides from a template of PollisTeX, or choose how a document cites");
 		const build = new vscode.TreeItem(vscode.l10n.t("Build LaTeX Project"));
-		// The green of the run triangles, as the editor's Run and Debug start buttons draw them
-		build.iconPath = new vscode.ThemeIcon('play', new vscode.ThemeColor('debugIcon.startForeground'));
+		// The green of the run triangles of the code boxes
+		build.iconPath = new vscode.ThemeIcon('play', new vscode.ThemeColor('testing.runAction'));
 		build.tooltip = vscode.l10n.t("Compile the document with PollisTeX (Tectonic) in the Julia REPL, and show its PDF");
 		build.command = { command: 'pollis.latex.build', title: vscode.l10n.t("Build LaTeX Project") };
+		const clean = new vscode.TreeItem(vscode.l10n.t("Clean Up Auxiliary Files"));
+		clean.iconPath = new vscode.ThemeIcon('trash');
+		clean.tooltip = vscode.l10n.t("Move the files that LaTeX leaves beside the document, such as its .log and .aux, to the bin. The source, the bibliography, the PDF and its SyncTeX file stay.");
+		clean.command = { command: 'pollis.latex.clean', title: vscode.l10n.t("Clean Up Auxiliary Files") };
 		const view = new vscode.TreeItem(vscode.l10n.t("View LaTeX PDF"));
 		view.iconPath = new vscode.ThemeIcon('open-preview');
 		view.tooltip = vscode.l10n.t("Open the document's PDF in the PDF Viewer, beside the source");
@@ -114,7 +128,7 @@ class CommandsProvider implements vscode.TreeDataProvider<vscode.TreeItem> {
 		sync.iconPath = new vscode.ThemeIcon('target');
 		sync.tooltip = vscode.l10n.t("Show in the PDF the place of the line of the cursor. A Cmd or Ctrl click in the PDF goes back to its line in the source.");
 		sync.command = { command: 'pollis.latex.synctexFromCursor', title: vscode.l10n.t("SyncTeX from Cursor") };
-		return [templates, build, view, sync];
+		return [templates, build, clean, view, sync];
 	}
 }
 
@@ -187,6 +201,24 @@ function pdfOf(root: string): string {
 async function showSource(document: vscode.TextDocument): Promise<vscode.TextEditor> {
 	const visible = vscode.window.visibleTextEditors.find(editor => editor.document === document);
 	return vscode.window.showTextDocument(document, { viewColumn: visible?.viewColumn ?? vscode.ViewColumn.One, preserveFocus: false });
+}
+
+/** Clean Up Auxiliary Files: moves those of the document `root`, in its folder and with its name, to the bin. */
+async function cleanUp(root: string): Promise<void> {
+	const { dir, name } = path.parse(root);
+	const files = isUnsaved(root) ? [] : AUXILIARY_EXTENSIONS.map(extension => `${name}.${extension}`).filter(file => fs.existsSync(path.join(dir, file)));
+	if (!files.length) {
+		void vscode.window.showInformationMessage(vscode.l10n.t("{0} has no auxiliary files.", path.basename(root)));
+		return;
+	}
+	try {
+		for (const file of files) {
+			await vscode.workspace.fs.delete(vscode.Uri.file(path.join(dir, file)), { useTrash: true });
+		}
+		void vscode.window.showInformationMessage(vscode.l10n.t("Moved to the bin: {0}.", files.join(', ')));
+	} catch (error) {
+		void vscode.window.showErrorMessage(vscode.l10n.t("The auxiliary files of {0} could not be moved to the bin: {1}", path.basename(root), error instanceof Error ? error.message : String(error)));
+	}
 }
 
 /** SyncTeX from Cursor: the place in the PDF of the line of the cursor, shown in the PDF Viewer beside the source. */
@@ -319,6 +351,15 @@ export function activate(context: vscode.ExtensionContext): void {
 		}
 		await vscode.workspace.saveAll(false);
 		await vscode.commands.executeCommand(COMPILE_LATEX_COMMAND, file);
+	}));
+
+	context.subscriptions.push(vscode.commands.registerCommand('pollis.latex.clean', async () => {
+		const root = current.root();
+		if (!root) {
+			void vscode.window.showInformationMessage(vscode.l10n.t("Open a LaTeX file (.tex) to clean up its auxiliary files."));
+			return;
+		}
+		await cleanUp(root);
 	}));
 
 	context.subscriptions.push(vscode.commands.registerCommand('pollis.latex.viewPdf', async () => {

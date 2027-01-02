@@ -88,7 +88,7 @@ function pollisSizesCss(px: Size): string {
 		.step-pane h4, .wild-text h4, .wild-text h5, .wild-text h6 { font-size: ${px(13)}; }`;
 }
 
-/** Classic: a textbook. New Computer Modern, whose letters are those of the formulas, tables and code between rules, step numbers as those of chapters. */
+/** Classical: a textbook. New Computer Modern, whose letters are those of the formulas, tables and code between rules, step numbers as those of chapters. */
 function classicCss(px: Size): string {
 	return `body.vscode-dark { --skin-accent: #9db7e8; }
 		body.vscode-light { --skin-accent: #1f3f7a; --skin-ink: color-mix(in srgb, var(--vscode-foreground) 35%, #000000); }
@@ -111,8 +111,8 @@ function classicCss(px: Size): string {
 		.wild-theorem-title { font-weight: 700; }`;
 }
 
-/** Discreet: Libertinus Serif under light titles in Source Sans, soft greys, code on a pale ground and theorems beside a thin line. */
-function discreetCss(px: Size): string {
+/** Simple: Libertinus Serif under light titles in Source Sans, soft greys, code on a pale ground and theorems beside a thin line. */
+function simpleCss(px: Size): string {
 	return `body.vscode-dark { --skin-accent: #93b0cb; }
 		body.vscode-light { --skin-accent: #4f6e8c; }
 		.container { max-width: 800px; }
@@ -267,7 +267,7 @@ function accentCss(accent: string | undefined, skin: PanelSkin | undefined): str
 	const themes = ['body.vscode-dark', 'body.vscode-light'];
 	return `body.vscode-dark { --skin-accent: ${on(DARK_GROUND)}; }
 		body.vscode-light { --skin-accent: ${on(LIGHT_GROUND)}; }
-		${LINKS}, ${OPEN_GROUP} { color: var(--skin-accent); }${skin === 'classic' || skin === 'discreet' ? '' : `
+		${LINKS}, ${OPEN_GROUP} { color: var(--skin-accent); }${skin === 'classic' || skin === 'simple' ? '' : `
 		${themes.map(theme => `${theme} .step-number`).join(', ')} { background: var(--skin-accent); }
 		${themes.map(theme => `${theme} .step-number.step-optional`).join(', ')} { color: var(--skin-accent); background: transparent; box-shadow: inset 0 0 0 1.5px var(--skin-accent); }`}`;
 }
@@ -296,7 +296,7 @@ export function panelSkinCss(layout: Pick<IPanelLayout, 'skin' | 'ownSkin'> | un
 	const sizes = () => {
 		switch (skin) {
 			case 'classic': return classicCss(px);
-			case 'discreet': return discreetCss(px);
+			case 'simple': return simpleCss(px);
 			case 'lectureHall': return lectureHallCss(px);
 			case undefined: return ownSkin?.textSize ? pollisSizesCss(px) : '';
 		}

@@ -3,7 +3,7 @@
  *  Licensed under the GNU Affero General Public License v3.0. See LICENSE.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-// The symbols of LaTeX Tools' Symbols view, in five groups: Math Symbols, Historical Scripts, Modern Scripts, Accents
+// The symbols of LaTeX Tools' Symbols view, in five groups: Math Symbols, Modern Scripts, Historical Scripts, Accents
 // and Phonetic Symbols, and Musical Symbols; Math Symbols are LaTeX Workshop's and a few more (mathSymbols.ts). Each symbol is
 // what its tile shows and what it puts in the document, with the packages and the lines of the preamble it needs. A document typeset with unicode-math (four of the five
 // styles of PollisTeX load it) has every mathematical symbol and alphabet already, and amssymb or mathrsfs would clash
@@ -291,6 +291,16 @@ export function symbolGroups(extensionPath: string): ISymbolGroup[] {
 	return [
 		{ id: 'math', title: vscode.l10n.t("Math Symbols"), icon: 'operator', sections: mathSections(extensionPath) },
 		{
+			id: 'modern', title: vscode.l10n.t("Modern Scripts"), icon: 'globe', sections: [
+				{ id: 'modern.latin', title: vscode.l10n.t("Latin"), font: 'text', symbols: LATIN },
+				{ id: 'modern.greek', title: vscode.l10n.t("Greek"), font: 'text', symbols: [...modern('greek.lower'), ...modern('greek.upper')], wrapper: '\\greektext', setup: SCRIPT_SETUPS.greek },
+				{ id: 'modern.cyrillic', title: vscode.l10n.t("Cyrillic"), font: 'text', symbols: [...modern('cyrillic.lower'), ...modern('cyrillic.upper')], wrapper: '\\cyrillictext', setup: SCRIPT_SETUPS.cyrillic },
+				{ id: 'modern.arabic', title: vscode.l10n.t("Arabic"), font: 'text', symbols: [...modern('arabic.letters'), ...modern('arabic.marks'), ...modern('arabic.digits')], wrapper: '\\arabictext', setup: SCRIPT_SETUPS.arabic },
+				{ id: 'modern.hebrew', title: vscode.l10n.t("Hebrew"), font: 'text', symbols: [...modern('hebrew.letters'), ...modern('hebrew.marks')], wrapper: '\\hebrewtext', setup: SCRIPT_SETUPS.hebrew },
+				{ id: 'modern.hangul', title: vscode.l10n.t("Hangul"), font: 'text', symbols: [...modern('hangul.consonants'), ...modern('hangul.vowels'), ...modern('hangul.syllables')], wrapper: '\\koreantext', setup: SCRIPT_SETUPS.korean },
+			],
+		},
+		{
 			id: 'historical', title: vscode.l10n.t("Historical Scripts"), icon: 'library', sections: sections([
 				historical('hieroglf.gardiner', vscode.l10n.t("Egyptian Hieroglyphs, by Gardiner Code (hieroglf)"), ['hieroglf'], '\\textpmhg'),
 				historical('hieroglf.letters', vscode.l10n.t("Egyptian Hieroglyphs, by Letter (hieroglf)"), ['hieroglf'], '\\textpmhg'),
@@ -307,16 +317,6 @@ export function symbolGroups(extensionPath: string): ISymbolGroup[] {
 				historical('greek6cbc.smooth', vscode.l10n.t("Archaic Greek, 6th Century BC (greek6cbc)"), ['greek6cbc'], '\\textgvibc'),
 				historical('greek6cbc.rough', vscode.l10n.t("Archaic Greek, 6th Century BC, Rough Forms (greek6cbc)"), ['greek6cbc'], '\\textgvibc'),
 			]),
-		},
-		{
-			id: 'modern', title: vscode.l10n.t("Modern Scripts"), icon: 'globe', sections: [
-				{ id: 'modern.latin', title: vscode.l10n.t("Latin"), font: 'text', symbols: LATIN },
-				{ id: 'modern.greek', title: vscode.l10n.t("Greek"), font: 'text', symbols: [...modern('greek.lower'), ...modern('greek.upper')], wrapper: '\\greektext', setup: SCRIPT_SETUPS.greek },
-				{ id: 'modern.cyrillic', title: vscode.l10n.t("Cyrillic"), font: 'text', symbols: [...modern('cyrillic.lower'), ...modern('cyrillic.upper')], wrapper: '\\cyrillictext', setup: SCRIPT_SETUPS.cyrillic },
-				{ id: 'modern.arabic', title: vscode.l10n.t("Arabic"), font: 'text', symbols: [...modern('arabic.letters'), ...modern('arabic.marks'), ...modern('arabic.digits')], wrapper: '\\arabictext', setup: SCRIPT_SETUPS.arabic },
-				{ id: 'modern.hebrew', title: vscode.l10n.t("Hebrew"), font: 'text', symbols: [...modern('hebrew.letters'), ...modern('hebrew.marks')], wrapper: '\\hebrewtext', setup: SCRIPT_SETUPS.hebrew },
-				{ id: 'modern.hangul', title: vscode.l10n.t("Hangul"), font: 'text', symbols: [...modern('hangul.consonants'), ...modern('hangul.vowels'), ...modern('hangul.syllables')], wrapper: '\\koreantext', setup: SCRIPT_SETUPS.korean },
-			],
 		},
 		{
 			id: 'phonetic', title: vscode.l10n.t("Accents and Phonetic Symbols"), icon: 'mic', sections: [

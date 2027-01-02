@@ -297,10 +297,10 @@ export function templateDrawing(template: IOwnTemplate): string {
 	const both = (x: number) => layout.code === 'first' ? (code(x), text(x)) : (text(x), code(x));
 	const chevron = (x: number, open: boolean) => shapes.push(`<path d="${open ? `M${x} ${y + 1} l4 4 l4 -4` : `M${x + 2} ${y - 1} l4 4 l-4 4`}" fill="none" stroke="${GREY}" stroke-width="1.8"/>`);
 	const accent = ownSkin?.accent ?? BLUE;
-	const numbers = skin === 'classic' || skin === 'discreet' ? GREY : accent;
-	const circle = (x: number, radius: number, label: string) => shapes.push(`${skin === 'classic' ? '' : `<circle cx="${x}" cy="${y + 3.5}" r="${radius}" fill="none" stroke="${numbers}" stroke-width="${skin === 'discreet' ? 1 : 1.6}"/>`}<text x="${x}" y="${y + 6.8}" font-family="Helvetica, Arial, sans-serif" font-size="${radius + 1.5}" text-anchor="middle" fill="${numbers}">${label}</text>`);
+	const numbers = skin === 'classic' || skin === 'simple' ? GREY : accent;
+	const circle = (x: number, radius: number, label: string) => shapes.push(`${skin === 'classic' ? '' : `<circle cx="${x}" cy="${y + 3.5}" r="${radius}" fill="none" stroke="${numbers}" stroke-width="${skin === 'simple' ? 1 : 1.6}"/>`}<text x="${x}" y="${y + 6.8}" font-family="Helvetica, Arial, sans-serif" font-size="${radius + 1.5}" text-anchor="middle" fill="${numbers}">${label}</text>`);
 
-	const [titleWidth, titleHeight] = skin === 'discreet' ? [128, 5] : skin === 'lectureHall' ? [170, 13] : skin === 'classic' ? [130, 11] : [120, 9];
+	const [titleWidth, titleHeight] = skin === 'simple' ? [128, 5] : skin === 'lectureHall' ? [170, 13] : skin === 'classic' ? [130, 11] : [120, 9];
 	bar(16, titleWidth, titleHeight, 1);
 	y += titleHeight + 7;
 	if (!hidden.has('poweredBy')) {

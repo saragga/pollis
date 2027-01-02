@@ -14,6 +14,7 @@
 	"command.newThesis": "New LaTeX Thesis...",
 	"command.newSlides": "New LaTeX Slides...",
 	"command.build": "Build LaTeX Project",
+	"command.clean": "Clean Up Auxiliary Files",
 	"command.addFromLibrary": "Add from Library...",
 	"command.refreshReferences": "Refresh the References",
 	"command.insertCitet": "Cite in the Text (\\citet)",

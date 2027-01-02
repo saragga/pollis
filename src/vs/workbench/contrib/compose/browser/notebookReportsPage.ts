@@ -34,7 +34,7 @@ import { asWebviewUri } from '../../webview/common/webview.js';
 import { WebviewInput } from '../../webviewPanel/browser/webviewEditorInput.js';
 import { IWebviewWorkbenchService } from '../../webviewPanel/browser/webviewWorkbenchService.js';
 import { compareCss } from './compareShared.js';
-import { chooseNotebook, CITATION_STYLES, CITATIONS_KEY, editorFile, EXPORT_NOTEBOOK_LATEX_COMMAND_ID, IReportKind, IReportPlan, MAKE_NOTEBOOK_SLIDES_COMMAND_ID, notebookFile, REPORT, reportPlan, showPdf, SLIDES, STYLE_KEY, STYLES, writeReport } from './reports.js';
+import { chooseNotebook, CITATION_STYLES, CITATIONS_KEY, editorFile, EXPORT_NOTEBOOK_LATEX_COMMAND_ID, IReportKind, IReportPlan, MAKE_NOTEBOOK_SLIDES_COMMAND_ID, notebookFile, REPORT, reportPlan, showPdf, SLIDES, storedChoice, STYLE_KEY, STYLES, writeReport } from './reports.js';
 
 // Compose > Reports > Export Notebook as LaTeX and Make Slides from a Notebook, two pages in the Minimal style of the
 // scaffold, from this one file: the notebook (the one in the editor when the page opens, or one chosen), where the
@@ -81,12 +81,6 @@ function pageKind(kind: NotebookReportsKind) {
 	return kind === 'report'
 		? { report: REPORT, id: 'notebookReport', metadata: NOTEBOOKREPORT_METADATA.notebookReport }
 		: { report: SLIDES, id: 'notebookSlides', metadata: NOTEBOOKSLIDES_METADATA.notebookSlides };
-}
-
-/** The style or citation style remembered, else the first. */
-function storedChoice(storageService: IStorageService, key: string, choices: readonly { readonly id: string }[]): string {
-	const stored = storageService.get(key, StorageScope.PROFILE);
-	return choices.some(choice => choice.id === stored) ? stored! : choices[0].id;
 }
 
 /** Opens the page of `kind`, or shows it again, with the notebook of the editor if there is one. */

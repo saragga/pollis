@@ -4,17 +4,17 @@
  *--------------------------------------------------------------------------------------------*/
 
 // The templates of New LaTeX Document: an article, a report, a book, a thesis and slides, each in a style of
-// PollisTeX and a citation style, written as a short worked example (headings, mathematics, a figure, a table, a
-// citation and the list of references) that compiles as it is with Build LaTeX Project. A report, a book and a thesis
-// are in chapters (PollisTeX's kind=).
+// PollisTeX, and slides in a theme of Beamer's own. All have a citation style of PollisTeX, and are written as a short
+// worked example (headings, mathematics, a figure, a table, a citation and the list of references) that compiles as it
+// is with Build LaTeX Project. A report, a book and a thesis are in chapters (PollisTeX's kind=).
 
 /** The kinds of document a template gives, in the order New LaTeX Document lists them. */
-export const DOCUMENT_KINDS = ['article', 'report', 'book', 'thesis', 'slides'] as const;
+export const DOCUMENT_KINDS = ['article', 'report', 'book', 'thesis', 'slides', 'beamer'] as const;
 
 /** A kind of document a template gives. */
 export type DocumentKind = typeof DOCUMENT_KINDS[number];
 
-/** What a template is made from: its kind, its style and citation style (PollisTeX's names), and the name of its files. */
+/** What a template is made from: its kind, its style (one of stylesOf its kind) and citation style (PollisTeX's names), and the name of its files. */
 export interface ITemplateChoice {
 	readonly kind: DocumentKind;
 	readonly style: string;
@@ -28,11 +28,19 @@ export interface ITemplateFile {
 	readonly text: string;
 }
 
-/** The styles of PollisTeX (styles/styles.toml) that the templates offer, whose names go in style=. */
-export const STYLES: readonly string[] = ['pollis', 'classic', 'discreet'];
+/** The styles of PollisTeX (styles/styles.toml) that the templates offer, whose names go in style=, in the order of their labels. */
+export const STYLES: readonly string[] = ['classic', 'pollis', 'simple'];
 
-/** The citation styles of PollisTeX (styles/citations.toml), whose names go in citations=. */
-export const CITATION_STYLES: readonly string[] = ['pollis', 'aer', 'apa', 'chicago', 'econometrica', 'ieee', 'jf', 'jfe'];
+/** The themes of Beamer that the templates offer, whose names go in \usetheme. */
+export const BEAMER_THEMES: readonly string[] = ['default', 'Madrid', 'metropolis'];
+
+/** The styles that a document of `kind` can have. */
+export function stylesOf(kind: DocumentKind): readonly string[] {
+	return kind === 'beamer' ? BEAMER_THEMES : STYLES;
+}
+
+/** The citation styles of PollisTeX (styles/citations.toml), whose names go in citations=, in the order of their labels. */
+export const CITATION_STYLES: readonly string[] = ['aer', 'apa', 'chicago', 'econometrica', 'ieee', 'jf', 'jfe', 'nature', 'pollis'];
 
 /** The work every template cites, copied from Pollis' library of references (pollis.bib), with its key there. */
 const REFERENCE = `@article{RM1951a,
@@ -244,9 +252,32 @@ ${APPENDIX}
 }
 
 function slides(choice: ITemplateChoice): string {
-	return `${header(choice, 'Slides')}\\documentclass[style=${choice.style}, citations=${choice.citations}]{pollisslides}
+	return deck(`${header(choice, 'Slides')}\\documentclass[style=${choice.style}, citations=${choice.citations}]{pollisslides}
 \\graphicspath{{figures/}}
+`, `\\begin{frame}[plain,c]
+\\titlepage
+\\end{frame}`, choice);
+}
 
+function beamer(choice: ITemplateChoice): string {
+	return deck(`% Slides in a theme of Beamer. Build LaTeX Project, in the LaTeX view, compiles them and shows their PDF.
+% \\usetheme chooses how they look: Madrid, Berlin, metropolis and many others.
+% The bibliography, ${choice.name}.bib, holds the works they cite; the folder figures holds their figures.
+\\documentclass[aspectratio=169]{beamer}
+\\usetheme{${choice.style}}
+\\usepackage{tikz}
+\\usepackage{booktabs}
+% How they cite, a file of PollisTeX. To build them without Pollis, write \\bibliographystyle{plainnat} in place of \\input.
+\\usepackage{natbib}
+\\input{pollisbib-${choice.citations}}
+\\renewcommand{\\bibsection}{}
+\\graphicspath{{figures/}}
+`, '\\maketitle', choice);
+}
+
+/** The slides that both templates of slides have, after `preamble`, with `title` the one of the title. */
+function deck(preamble: string, title: string, choice: ITemplateChoice): string {
+	return `${preamble}
 \\title{The Title of the Talk}
 \\subtitle{A subtitle, which says in a line what the talk is about}
 \\author{Your Name}
@@ -254,9 +285,7 @@ function slides(choice: ITemplateChoice): string {
 
 \\begin{document}
 
-\\begin{frame}[plain,c]
-\\titlepage
-\\end{frame}
+${title}
 
 \\begin{frame}{The First Slide}
 \\framesubtitle{Each slide is a frame}
@@ -297,7 +326,7 @@ stochastic approximation \\citep{RM1951a}.
 
 /** The files of a template: the document, its bibliography and the figure it draws. */
 export function templateFiles(choice: ITemplateChoice): ITemplateFile[] {
-	const make: Record<DocumentKind, (choice: ITemplateChoice) => string> = { article, report, book, thesis, slides };
+	const make: Record<DocumentKind, (choice: ITemplateChoice) => string> = { article, report, book, thesis, slides, beamer };
 	const document = make[choice.kind](choice);
 	return [
 		{ path: `${choice.name}.tex`, text: document },
@@ -309,14 +338,25 @@ export function templateFiles(choice: ITemplateChoice): ITemplateFile[] {
 /** The \\documentclass line of a document of PollisTeX, not in a comment. */
 const POLLIS_CLASS = /^(?<start>[ \t]*\\documentclass\s*)(?:\[(?<options>[^\]]*)\])?(?<end>\s*\{pollis(?:slides)?\})/m;
 
-/** The citation style of a document of PollisTeX; undefined for a document of another class. */
+/** The line of a document of another class that reads a citation style of PollisTeX, as the template of Beamer has it, not in a comment. */
+const CITATIONS_FILE = /^(?<start>[^%\n]*\\input\s*\{pollisbib-)(?<name>[A-Za-z]+)/m;
+
+/** The citation style of a document of PollisTeX, or of one that reads its citation style; undefined for any other. */
 export function citationsOf(text: string): string | undefined {
+	const file = CITATIONS_FILE.exec(text)?.groups;
+	if (file) {
+		return file.name;
+	}
 	const groups = POLLIS_CLASS.exec(text)?.groups;
 	return groups && (/(?:^|,)\s*citations\s*=\s*(?<name>[A-Za-z]+)/.exec(groups.options ?? '')?.groups?.name ?? 'pollis');
 }
 
-/** The change that gives a document of PollisTeX the citation style `citations`: `text` in place of `length` characters from `offset`. */
+/** The change that gives such a document the citation style `citations`: `text` in place of `length` characters from `offset`. */
 export function citationsEdit(text: string, citations: string): { offset: number; length: number; text: string } | undefined {
+	const file = CITATIONS_FILE.exec(text);
+	if (file?.groups) {
+		return { offset: file.index + file.groups.start.length, length: file.groups.name.length, text: citations };
+	}
 	const match = POLLIS_CLASS.exec(text);
 	if (!match?.groups) {
 		return undefined;

@@ -11,7 +11,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { latexDocument, openFile, rootOf } from './target';
-import { CITATION_STYLES, citationsEdit, citationsOf, DOCUMENT_KINDS, DocumentKind, ITemplateChoice, STYLES, templateFiles } from './templates';
+import { CITATION_STYLES, citationsEdit, citationsOf, DOCUMENT_KINDS, DocumentKind, ITemplateChoice, stylesOf, templateFiles } from './templates';
 
 /** A choice of the page: its name in PollisTeX, and its label and what it is for the reader. */
 export interface INamed<T extends string = string> {
@@ -20,32 +20,40 @@ export interface INamed<T extends string = string> {
 	readonly detail: string;
 }
 
+/** A kind of document, with its styles. */
+export interface IDocumentKind extends INamed<DocumentKind> {
+	readonly styles: readonly INamed[];
+}
+
 /** The kinds of document, in the order of DOCUMENT_KINDS. */
-export function documentKinds(): INamed<DocumentKind>[] {
+export function documentKinds(): IDocumentKind[] {
 	const kinds: Record<DocumentKind, [string, string]> = {
 		article: [vscode.l10n.t("Article"), vscode.l10n.t("Sections, mathematics, a figure, a table, a citation and the list of references")],
 		report: [vscode.l10n.t("Report"), vscode.l10n.t("An article's parts in chapters, with a Contents of its own page")],
 		book: [vscode.l10n.t("Book"), vscode.l10n.t("Front matter numbered i, ii, parts, chapters, an appendix and the references")],
 		thesis: [vscode.l10n.t("Thesis"), vscode.l10n.t("A title page with the degree and the supervisor, a declaration, an abstract, acknowledgements and chapters")],
 		slides: [vscode.l10n.t("Slides"), vscode.l10n.t("A title slide, slides of text, mathematics and a figure, and the references")],
+		beamer: [vscode.l10n.t("Beamer"), vscode.l10n.t("The same slides in a theme of Beamer's own")],
 	};
-	return DOCUMENT_KINDS.map(id => ({ id, label: kinds[id][0], detail: kinds[id][1] }));
+	return DOCUMENT_KINDS.map(id => ({ id, label: kinds[id][0], detail: kinds[id][1], styles: documentStyles(id) }));
 }
 
-/** The styles of PollisTeX, as styles/styles.toml describes them. */
-export function documentStyles(): INamed[] {
+/** The styles of a document of `kind`: those of PollisTeX, as styles/styles.toml describes them, or themes of Beamer. */
+function documentStyles(kind: DocumentKind): INamed[] {
 	const descriptions: Record<string, [string, string]> = {
 		pollis: [vscode.l10n.t("Pollis"), vscode.l10n.t("The look of the Pollis vignettes: Source Sans Pro on one column, headings in navy with amber numbers")],
-		classic: [vscode.l10n.t("Classic"), vscode.l10n.t("The classic LaTeX textbook: Latin Modern on one centred column, numbered headings in bold")],
-		discreet: [vscode.l10n.t("Discreet"), vscode.l10n.t("A quiet, modern look: Libertinus, wide margins, headings in Source Sans Pro")],
+		classic: [vscode.l10n.t("Classical"), vscode.l10n.t("The classic LaTeX textbook: Latin Modern on one centred column, numbered headings in bold")],
+		simple: [vscode.l10n.t("Simple"), vscode.l10n.t("A quiet, modern look: Libertinus, wide margins, headings in Source Sans Pro")],
+		default: [vscode.l10n.t("Default"), vscode.l10n.t("Beamer's own look: a white ground, titles in blue and no bars")],
+		Madrid: [vscode.l10n.t("Madrid"), vscode.l10n.t("Blue bars, with the title above, and the author, the talk, the date and the page below")],
+		metropolis: [vscode.l10n.t("Metropolis"), vscode.l10n.t("Modern and plain: a dark bar for the title and a thin orange line")],
 	};
-	return STYLES.map(id => ({ id, label: descriptions[id][0], detail: descriptions[id][1] }));
+	return stylesOf(kind).map(id => ({ id, label: descriptions[id][0], detail: descriptions[id][1] }));
 }
 
 /** The citation styles of PollisTeX, as styles/citations.toml describes them. */
 export function citationStyles(): INamed[] {
 	const descriptions: Record<string, [string, string]> = {
-		pollis: [vscode.l10n.t("Pollis"), vscode.l10n.t("Author and year, as the Pollis vignettes cite")],
 		aer: [vscode.l10n.t("American Economic Review"), vscode.l10n.t("Author and year")],
 		apa: [vscode.l10n.t("APA, 7th edition"), vscode.l10n.t("Author and year")],
 		chicago: [vscode.l10n.t("Chicago, author-date"), vscode.l10n.t("Author and year, with no comma")],
@@ -53,6 +61,8 @@ export function citationStyles(): INamed[] {
 		ieee: [vscode.l10n.t("IEEE, numbered"), vscode.l10n.t("Numbered in the order cited: [1]")],
 		jf: [vscode.l10n.t("The Journal of Finance"), vscode.l10n.t("Author and year")],
 		jfe: [vscode.l10n.t("Journal of Financial Economics"), vscode.l10n.t("Author and year")],
+		nature: [vscode.l10n.t("Nature"), vscode.l10n.t("Numbered in the order cited, the numbers raised")],
+		pollis: [vscode.l10n.t("Pollis"), vscode.l10n.t("Author and year, as the Pollis vignettes cite")],
 	};
 	return CITATION_STYLES.map(id => ({ id, label: descriptions[id][0], detail: descriptions[id][1] }));
 }
@@ -78,7 +88,7 @@ export async function createDocument(choice: ITemplateChoice, folder: string): P
 	return undefined;
 }
 
-/** The document in use, as the page names it, and its citation style: undefined when its class is not PollisTeX's. */
+/** The document in use, as the page names it, and its citation style: undefined when it has none of PollisTeX's. */
 export interface IDocumentInUse {
 	readonly name: string;
 	readonly citations?: string;
@@ -112,7 +122,7 @@ export async function setCitations(citations: string): Promise<string | undefine
 	}
 	const change = citationsEdit(document.getText(), citations);
 	if (!change) {
-		return vscode.l10n.t("{0} is not a document of PollisTeX: its class is not pollis or pollisslides, which have the citation styles.", path.basename(document.uri.fsPath));
+		return vscode.l10n.t("{0} is not a document of PollisTeX: its class is not pollis or pollisslides, which have the citation styles, and it reads none of them.", path.basename(document.uri.fsPath));
 	}
 	const edit = new vscode.WorkspaceEdit();
 	edit.replace(document.uri, new vscode.Range(document.positionAt(change.offset), document.positionAt(change.offset + change.length)), change.text);

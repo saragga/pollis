@@ -31,7 +31,7 @@ const KINDS: Readonly<Record<string, FontKind>> = {
 
 /** The font each style of PollisTeX sets its text in; Latin Modern, fontspec's own, for any other document. */
 const TEXT_FONTS: Readonly<Record<string, string>> = {
-	pollis: 'SourceSansPro-Regular.otf', classic: 'lmroman10-regular.otf', discreet: 'LibertinusSerif-Regular.otf',
+	pollis: 'SourceSansPro-Regular.otf', classic: 'lmroman10-regular.otf', simple: 'LibertinusSerif-Regular.otf',
 };
 const DEFAULT_TEXT_FONT = 'lmroman10-regular.otf';
 
@@ -100,10 +100,10 @@ function fontDetail(font: ICoverageFont): string {
 		return vscode.l10n.t("Sans serif: the text of the Pollis style");
 	}
 	if (style === 'classic') {
-		return vscode.l10n.t("Serif: the text of the Classic style");
+		return vscode.l10n.t("Serif: the text of the Classical style");
 	}
-	if (style === 'discreet') {
-		return vscode.l10n.t("Serif: the text of the Discreet style");
+	if (style === 'simple') {
+		return vscode.l10n.t("Serif: the text of the Simple style");
 	}
 	switch (KINDS[font.file]) {
 		case 'sans': return vscode.l10n.t("Sans serif");

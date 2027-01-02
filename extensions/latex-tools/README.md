@@ -9,6 +9,7 @@ The **LaTeX** view is in the secondary side bar.
 - **Commands**
   - **Templates** (**New LaTeX Document** in the **File** menu): an empty document, or an article, report, book, thesis or slides of PollisTeX, chosen by its picture. **Reference Styles...** sets how it, or the open document, cites.
   - **Build LaTeX Project**: compiles the document with PollisTeX (Tectonic) and opens its PDF.
+  - **Clean Up Auxiliary Files**: moves the files that LaTeX leaves beside the document, such as its `.log`, to the bin.
   - **View LaTeX PDF**: opens the PDF.
   - **SyncTeX from Cursor** (Cmd+Alt+J or Ctrl+Alt+J): marks in the PDF the cursor's line; a Cmd or Ctrl click in the PDF goes back.
 - **Structure**: the parts, chapters, sections, figures, tables and files of the document. A click goes to the line; it also fills the **Outline**.

@@ -698,7 +698,12 @@ function stepActions(value         )                 {
 export const PANEL_PARTS                       = ['poweredBy', 'juliaEnvironment', 'introduction', 'learnMore'];
 
 /** The skins a panel's layout can name. */
-export const PANEL_SKINS                       = ['classic', 'discreet', 'lectureHall'];
+export const PANEL_SKINS                       = ['classic', 'simple', 'lectureHall'];
+
+/** The skin of Pollis that `value` names, if it does; discreet is the name that simple had. */
+export function panelSkin(value                   )                        {
+	return PANEL_SKINS.find(name => name === (value === 'discreet' ? 'simple' : value));
+}
 
 /** The values a field of a skin of the user's can have. */
 export const SKIN_FONTS                      = ['interface', 'newComputerModern', 'libertinus', 'sourceSans'];
@@ -740,7 +745,7 @@ export function ownSkin(value         )                       {
 export function panelLayout(value         )                                     {
 	const table = asTable(value);
 	const hidden = PANEL_PARTS.filter(part => asTexts(table.hidden).includes(part));
-	const skin = PANEL_SKINS.find(name => name === table.skin);
+	const skin = panelSkin(table.skin);
 	const own = ownSkin(table.ownSkin);
 	const layout               = {
 		...(skin ? { skin } : {}),
